@@ -172,7 +172,20 @@ const itemPrice=it=>nice(it.price*Math.max(starOff(),wealthX()/(it.v&&it.v.cf1?1
 function deckPrice(k){ return itemPrice(DECKS[k]); }
 const lockWhy=it=>it.set?'🧩 '+(TTHEMES[it.set]||{}).name:it.tier?'🎟️ '+tierName(it.tier):it.stars?'⭐'.repeat(Math.min(3,it.stars))+(it.stars>3?' ×'+it.stars:''):'';
 const BODY_VARS=['t1','t2','t3','r1','r2','re1','re2','bk1','bk2','z1','z2','wh','cf1','cf2','ci','cr','cb','cl','cm','da','k1','k2','k3','k4','k5'];
+function themeStyle(key,it){const n=(key+' '+it.name).toLowerCase();
+  if(/pine|lodge|cabin|campfire|rustic|wood|forest|bamboo|coffee|tea house/.test(n))return 'timber';
+  if(/neon|arcade|cyber|laser|electric|matrix|bowling|pixel/.test(n))return 'neon';
+  if(/sea|ocean|lagoon|coral|beach|tropical|aqua|rainy|water/.test(n))return 'ocean';
+  if(/snow|winter|arctic|ice|frost|holiday|northern/.test(n))return 'frost';
+  if(/galaxy|star|space|moon|cosmic|nebula|solar|infinity/.test(n))return 'cosmic';
+  if(/royal|crown|gold|diamond|luxury|platinum|vip|palace|emerald|ruby/.test(n))return 'deco';
+  if(/diner|bbq|denim|vintage|retro|disco|lemonade|bubblegum|mint/.test(n))return 'retro';
+  if(/flower|lavender|cherry|garden|pumpkin|sunflower|golf/.test(n))return 'botanical';
+  if(/desert|canyon|sunset|volcano|lava|fire/.test(n))return 'ember';
+  return ({fountain:'deco',rain:'frost',ring:'retro',float:'ocean',spiral:'cosmic',zig:'neon',pulse:'botanical',comet:'ember'})[it.anim]||'deco';
+}
 function themeApply(){ const on=S.mode==='casino'&&S.ctab!=='ranks', b=document.body, T=TTHEMES[curTheme()], D=DECKS[curDeck()];
+  if(on){b.dataset.tstyle=themeStyle(curTheme(),T);b.dataset.tgame=S.ctab;}else{delete b.dataset.tstyle;delete b.dataset.tgame;}
   BODY_VARS.forEach(v=>b.style.removeProperty('--'+v));
   if(on&&T.v){ b.dataset.ttheme=curTheme(); for(const [k,v] of Object.entries(T.v)) if(k!=='k') b.style.setProperty('--'+k,v); } else delete b.dataset.ttheme;
   if(on&&D.v){ b.dataset.cdeck=curDeck(); for(const [k,v] of Object.entries(D.v)) if(k!=='k'&&k!=='fx') b.style.setProperty('--'+k,v); } else delete b.dataset.cdeck;
@@ -203,7 +216,7 @@ function themePick(){ const isT=TP.kind==='theme', LIST=isT?TTHEMES:DECKS, ok=is
     ${(()=>{ const it=LIST[cur]; return isT?`<div class="th-now"><b>${it.icon} ${esc(it.name)}</b><span>${(it.fx||[]).join(' ')} ${TH_ANIM[it.anim]||''}${it.sym?`<br>🎰 ${it.sym.join(' ')}`:''}</span><em>${it.bonus?bonusTxt(it)+' wins':'No bonus'}</em></div>`
       :`<div class="th-now"><b>${it.icon} ${esc(it.name)}</b><span>${it.v?DANIM_N[it.v.da]||'':'Classic deal'}</span><em>Chips follow your table</em></div>`; })()}
     <div class="tchips"><span>${own} / ${Object.keys(LIST).length} unlocked</span><span>🎟️ ${esc(tierName(myTier()))}</span><span>⭐ ${myStars()}</span></div>
-    <div class="th-grid">${items.map(([k,it],i)=>{ const have=ok(k), buy=!have&&it.price; return `<button class="th-tile ${cur===k?'on':''} ${have?'':'lock'}" style="--d:${Math.min(i,24)*20}ms;${isT&&it.v?`--a:${it.v.t1};--b:${it.v.t3};--c:${it.v.r1}`:''}${!isT&&it.v?`--bk:${it.v.cb};--bl:${it.v.cl};--mk:${it.v.cm}`:''}" data-a="${have?(isT?'themeSet':'deckSet'):buy?(isT?'themeBuy':'deckBuy'):'themeLocked'}" data-v="${k}">
+    <div class="th-grid">${items.map(([k,it],i)=>{ const have=ok(k), buy=!have&&it.price; return `<button data-style="${isT?themeStyle(k,it):'deck'}" class="th-tile ${cur===k?'on':''} ${have?'':'lock'}" style="--d:${Math.min(i,24)*20}ms;${isT&&it.v?`--a:${it.v.t1};--b:${it.v.t3};--c:${it.v.r1}`:''}${!isT&&it.v?`--bk:${it.v.cb};--bl:${it.v.cl};--mk:${it.v.cm}`:''}" data-a="${have?(isT?'themeSet':'deckSet'):buy?(isT?'themeBuy':'deckBuy'):'themeLocked'}" data-v="${k}">
       ${isT?`<i></i><span>${have?it.icon:'🔒'}</span>`:`<b class="th-card"></b>`}<small>${esc(it.name)}</small>${isT&&it.bonus?`<u>+${it.bonus.p}% ${TH_GAMES[it.bonus.g].split(' ')[0]}</u>`:''}${have?'':buy?`<em>${k$(itemPrice(it))}</em>`:`<em>${lockWhy(it)}</em>`}</button>`; }).join('')||'<div class="gd-empty">Nothing here yet</div>'}</div>`); }
 Object.assign(ACT,{
   themePick:()=>themePick(), tpKind:el=>{ TP.kind=el.dataset.v; themePick(); }, tpCat:el=>{ TP.cat=el.dataset.v; themePick(); },

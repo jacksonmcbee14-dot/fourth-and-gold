@@ -88,7 +88,7 @@ function wdGen(){ if(WORLD) return WORLD; const {W,H}=WD, N=W*H, map=new Uint8Ar
 /* ---------- 8-bit painting ---------- */
 function px(x,X,Y,c){ x.fillStyle=c; x.fillRect(X,Y,1,1); }
 function wdTile(x,X,Y,t,R,vv,nb){ const g=R.g, rnd=k=>(Math.imul(vv+1,(k+3)*2654435761)>>>8)%16;
-  const ground=()=>{ x.fillStyle=g[0]; x.fillRect(X,Y,16,16); for(let k=0;k<7;k++) px(x,X+rnd(k),Y+rnd(k+9),k%2?g[1]:g[2]); if(vv%5===0){ px(x,X+rnd(20),Y+rnd(21),g[1]); px(x,X+rnd(20),Y+Math.max(0,rnd(21)-1),g[1]); px(x,X+Math.min(15,rnd(20)+2),Y+Math.max(0,rnd(21)-1),g[2]); } };
+  const ground=()=>{ x.fillStyle=g[0]; x.fillRect(X,Y,16,16); for(let k=0;k<7;k++) px(x,X+rnd(k),Y+rnd(k+9),k%2?g[1]:g[2]); if(vv%4===0){const ax=X+3+rnd(25)%9,ay=Y+4+rnd(26)%9;px(x,ax,ay,g[2]);px(x,ax-1,ay+1,g[1]);px(x,ax+1,ay-1,g[1]);} if(vv%5===0){ px(x,X+rnd(20),Y+rnd(21),g[1]); px(x,X+rnd(20),Y+Math.max(0,rnd(21)-1),g[1]); px(x,X+Math.min(15,rnd(20)+2),Y+Math.max(0,rnd(21)-1),g[2]); } };
   const water=(c1,c2)=>{ x.fillStyle=c1; x.fillRect(X,Y,16,16); x.fillStyle=c2; for(let k=0;k<3;k++) x.fillRect(X+Math.min(12,rnd(k)),Y+rnd(k+5),4,1);
     x.fillStyle='rgba(255,255,255,.5)'; if(nb[0]) x.fillRect(X,Y,16,1); if(nb[3]) x.fillRect(X,Y,1,16); if(nb[1]) x.fillRect(X+15,Y,1,16); if(nb[2]){ x.fillStyle='rgba(0,0,0,.18)'; x.fillRect(X,Y+15,16,1); } };
   switch(t){
@@ -118,7 +118,7 @@ function wdTree(x,X,Y,type,vv){ x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(X+3,Y+
   else if(type==='willow'){ x.fillStyle='#4a3a28'; x.fillRect(X+7,Y+9,2,6); x.fillStyle='#4a6a2a'; x.fillRect(X+3,Y+2,10,5); x.fillStyle='#6a8a3a'; for(let k=0;k<6;k++) x.fillRect(X+2+k*2,Y+4,1,6+((vv+k)%4)); x.fillStyle='#8aaa4a'; x.fillRect(X+5,Y+2,5,1); }
   else if(type==='crystal'){ for(const [a,h,c,c2] of [[4,9,'#3ad0f0','#bff6ff'],[8,12,'#c05ae0','#ffc0ff'],[11,7,'#3ad0f0','#bff6ff']]){ x.fillStyle=c; x.fillRect(X+a,Y+15-h,3,h); x.fillStyle=c2; x.fillRect(X+a,Y+15-h,1,h-1); px(x,X+a+1,Y+14-h,c2); } } }
 function wdBld(x,o,X,Y){ const w=o.w*16, h=o.h*16, D=(o.door[0]-o.x)*16;
-  const logs=(x0,y0,ww,hh,c1,c2)=>{ for(let yy=0;yy<hh;yy+=4){ x.fillStyle=yy%8?c1:c2; x.fillRect(x0,y0+yy,ww,4); x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(x0,y0+yy+3,ww,1); } };
+  const logs=(x0,y0,ww,hh,c1,c2)=>{ for(let yy=0;yy<hh;yy+=4){ x.fillStyle=yy%8?c1:c2; x.fillRect(x0,y0+yy,ww,4); x.fillStyle='rgba(255,228,184,.18)';x.fillRect(x0,y0+yy,ww,1);x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(x0,y0+yy+3,ww,1);for(let xx=8+(yy%3)*3;xx<ww-4;xx+=19)x.fillRect(x0+xx,y0+yy+2,3,1); } };
   const roof=(x0,y0,ww,hh,c1,c2,snow)=>{ for(let k=0;k<hh;k++){ const inset=Math.round(k*(ww/2)/hh); x.fillStyle=k%3?c1:c2; x.fillRect(x0+inset,y0+hh-k-1,ww-inset*2,1); } if(snow){ x.fillStyle='#f4f8ff'; x.fillRect(x0+ww/2-3,y0,6,2); } };
   const win=(wx,wy)=>{ x.fillStyle='#3a2414'; x.fillRect(wx-1,wy-1,8,8); x.fillStyle='#ffcf5a'; x.fillRect(wx,wy,6,6); x.fillStyle='#fff0a0'; x.fillRect(wx,wy,2,2); x.fillStyle='#3a2414'; x.fillRect(wx+3,wy,1,6); x.fillRect(wx,wy+3,6,1); };
   const door=c=>{ x.fillStyle=c||'#3a1e0e'; x.fillRect(X+D+3,Y+h-12,10,12); px(x,X+D+11,Y+h-6,'#ffd84a'); };
@@ -182,6 +182,7 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
   GR.cam[0]=Math.max(0,Math.min(WD.W*T-VW,Math.round(m.x-VW/2))); GR.cam[1]=Math.max(0,Math.min(WD.H*T-VH,Math.round(m.y-VH/2-10)));
   const [cx,cy]=GR.cam; x.fillStyle='#000'; x.fillRect(0,0,VW,VH);
   for(let gy=Math.floor(cy/(T*CH));gy<=Math.floor((cy+VH)/(T*CH));gy++) for(let gx=Math.floor(cx/(T*CH));gx<=Math.floor((cx+VW)/(T*CH));gx++) x.drawImage(wdChunk(gx,gy),gx*T*CH-cx,gy*T*CH-cy);
+  if(m.path&&m.path.length){const [px,py]=m.path[m.path.length-1], ax=px*T+8-cx,ay=py*T+8-cy; if(ax>=0&&ay>=0&&ax<VW&&ay<VH){x.strokeStyle='#ffe6a2';x.globalAlpha=.5+.25*Math.sin(t*7);x.strokeRect(ax-5,ay-5,10,10);x.globalAlpha=1;}}
   const t0x=Math.floor(cx/T), t0y=Math.floor(cy/T);
   for(let ty=t0y;ty<=t0y+VH/T+1;ty++) for(let tx=t0x;tx<=t0x+VW/T+1;tx++){ if(tx>=WD.W||ty>=WD.H) continue; const i=Wd.I(tx,ty), tt=Wd.map[i]; if(tt!==T_.WATER&&tt!==T_.DEEP&&tt!==T_.HOT) continue; if(!regOpen(Wd.reg[i])) continue;
     const ph=(t*1.6+Wd.v[i]*.05)%3; if(ph<1){ x.fillStyle='rgba(255,255,255,.7)'; x.fillRect(tx*T-cx+(Wd.v[i]%10)+Math.floor(ph*4),ty*T-cy+(Wd.v[i]%12)+2,3,1); }
@@ -267,16 +268,22 @@ function wdLookout(o){ const Wd=wdGen(), R=REG[o.reg], sw=96, sh=72, x0=Math.max
   el.addEventListener('pointerup',()=>drag=null); el.querySelector('.wd-look-x').onclick=()=>el.remove(); }
 
 /* ---------- map and pack ---------- */
-function wdMapOpen(){ const Wd=wdGen(), W=wdState(), s=2, c=document.createElement('canvas'); c.width=WD.W*s; c.height=WD.H*s; const x=c.getContext('2d'), cols=Math.ceil(WD.W/8);
+function wdDiscovered(o,W=wdState()){const cols=Math.ceil(WD.W/8);return [o.door,[o.x,o.y]].some(([x,y])=>W.seen[Math.floor(y/8)*cols+Math.floor(x/8)]==='1');}
+function wdMapDestinations(Wd,W){return [['golf','Golf courses','⛳'],['track','Horse racing','🏇'],['marsh','Duck Hunt','🦆']].map(([kind,title,icon])=>{
+  const all=Wd.L.filter(o=>o.k===kind), found=all.filter(o=>wdDiscovered(o,W)&&regOpen(o.reg));
+  return `<section class="wd-dest"><header><strong>${icon} ${title}</strong><small>${found.length} / ${all.length} found</small></header>${found.length?found.map(o=>`<button class="wd-dest-btn" data-a="wdMapTravel" data-i="${Wd.L.indexOf(o)}"><span>${esc(wdName(o))}</span><b>Visit ›</b></button>`).join(''):'<p>Explore the Grounds to discover destinations.</p>'}</section>`;
+}).join('');}
+ACT.wdMapTravel=el=>{if(!GR.open)return;const o=wdGen().L[Number(el.dataset.i)];if(!o||!['golf','track','marsh'].includes(o.k)||!regOpen(o.reg)||!wdDiscovered(o))return;closeModal();wdWalkTo(o.door[0],o.door[1],()=>{if(GR.open&&!GR.paused&&regOpen(o.reg)&&wdDiscovered(o))wdAct(o);});};
+function wdMapOpen(){ const Wd=wdGen(), s=2, c=document.createElement('canvas'); let W=wdState(); c.width=WD.W*s; c.height=WD.H*s; const x=c.getContext('2d'), cols=Math.ceil(WD.W/8);
   const col={1:'#c8a06a',2:'#3a7ad0',3:'#1e5a2a',4:'#7a7a88',5:'#2a1c3c',6:'#8a5a2a',8:'#6a7a2a',9:'#a85a3a',10:'#bfe2f6',11:'#3ad0c8',12:'#ecd6a0',13:'#163a7a',14:'#a85a3a'};
-  if(W.seen.length!==cols*Math.ceil(WD.H/8)) wdSee(0,0,0);
+  if(W.seen.length!==cols*Math.ceil(WD.H/8)){wdSee(0,0,0);W=wdState();}
   for(let y=0;y<WD.H;y++) for(let xx=0;xx<WD.W;xx++){ const i=Wd.I(xx,y), seen=W.seen[Math.floor(y/8)*cols+Math.floor(xx/8)]==='1', R=REG[Wd.reg[i]];
     x.fillStyle=!seen?'#0c0a1a':(col[Wd.map[i]]||R.g[0]); x.fillRect(xx*s,y*s,s,s); if(seen&&!regOpen(Wd.reg[i])){ x.fillStyle='rgba(12,10,26,.6)'; x.fillRect(xx*s,y*s,s,s); } }
-  x.font='11px sans-serif'; x.textAlign='center'; for(const L of Wd.L){ if(W.seen[Math.floor(L.y/8)*cols+Math.floor(L.x/8)]!=='1') continue; x.fillText(L.ic,(L.x+L.w/2)*s,(L.y+L.h/2)*s+4); }
+  x.font='11px sans-serif'; x.textAlign='center'; for(const L of Wd.L){ if(!wdDiscovered(L,W)) continue; if(regOpen(L.reg))x.fillText(L.ic,(L.x+L.w/2)*s,(L.y+L.h/2)*s+4); }
   x.fillStyle='#fff'; x.fillRect(GR.me.x/16*s-3,GR.me.y/16*s-3,7,7); x.fillStyle='#e0203a'; x.fillRect(GR.me.x/16*s-2,GR.me.y/16*s-2,5,5);
   const seenN=[...W.seen].filter(v=>v==='1').length;
   modal(`<div class="fgm-k">🗺️ The Grounds</div><div class="wd-map"></div><div class="tchips"><span>🧭 ${Math.round(seenN/W.seen.length*100)}% explored</span><span>🧰 ${W.chests.length}/${Wd.chests.length} chests</span><span>🦆 ${Object.values(W.marsh).filter(v=>v.beat).length}/${HU_MARSH.length} marshes</span></div>
-    <div class="wd-legend">${REG.map((R,i)=>`<span class="${regOpen(i)?'':'lock'}">${regOpen(i)?'':'⭐'+R.stars+' '}${esc(R.name)}</span>`).join('')}</div>`);
+    <div class="wd-destinations">${wdMapDestinations(Wd,W)}</div><div class="wd-legend">${REG.map((R,i)=>`<span class="${regOpen(i)?'':'lock'}">${regOpen(i)?'':'⭐'+R.stars+' '}${esc(R.name)}</span>`).join('')}</div>`);
   const box=document.querySelector('.fgm .wd-map'); if(box){ c.className='wd-map-c'; box.appendChild(c); } }
 function wdPackOpen(){ const W=wdState(), P=huMine(), Wd=wdGen(), wins=HU_MARSH.filter((M,i)=>W.marsh[i]&&W.marsh[i].beat);
   modal(`<div class="fgm-k">🎒 Your pack</div><div class="tchips"><span>🧰 ${W.chests.length}/${Wd.chests.length} chests</span><span>🗿 ${W.items.length}/${TRINKETS.length} treasures</span><span>🔫 ${P.guns.length}/${Object.keys(HU_GUNS).length} guns</span></div>

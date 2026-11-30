@@ -70,9 +70,18 @@ function drawHubStatic(){
   // armchairs
   for(const ax of [54,116]){ rect(x,ax,186,22,6,LP.wal5); rect(x,ax,192,22,12,'#4a2618'); rect(x,ax+2,190,18,4,'#5e3220'); rect(x,ax,186,4,20,'#3a1d12'); rect(x,ax+18,186,4,20,'#3a1d12'); rect(x,ax+2,204,2,4,LP.wal0); rect(x,ax+18,204,2,4,LP.wal0); }
   // staircase up to My Room
-  for(let i=0;i<7;i++){ const sy=258-i*10, sx=156+i*5; rect(x,sx,sy,PW-sx,10,LP.wal4); rect(x,sx,sy,PW-sx,2,LP.wal5); rect(x,sx,sy+9,PW-sx,1,LP.wal1); }
-  for(let i=0;i<34;i++) rect(x,156+i,250-i*2,1,2,LP.brass1);
-  for(let i=0;i<7;i++) rect(x,158+i*5,252-i*10,1,8,LP.brass0);
+  rect(x,156,192,36,76,'#26160f');
+  rect(x,159,193,31,75,LP.wal2);
+  for(let i=0;i<8;i++){const sy=258-i*8,sx=157+i%2;
+    rect(x,sx,sy,192-sx,8,LP.wal4);rect(x,sx,sy,192-sx,2,LP.wal6);
+    rect(x,sx,sy+3,192-sx,1,LP.wal3);rect(x,sx,sy+7,192-sx,1,LP.wal0);
+    rect(x,sx+2,sy+2,2,5,LP.brass0);
+  }
+  rect(x,157,196,3,67,LP.wal1);rect(x,157,196,1,67,LP.brass1);
+  rect(x,188,191,3,72,LP.wal1);rect(x,188,191,1,72,LP.brass1);
+  rect(x,157,259,35,4,LP.wal6);rect(x,155,264,37,3,LP.wal0);
+  rect(x,159,188,30,9,LP.wal0);rect(x,160,189,28,7,LP.brass1);
+  ptext(x,'ROOM',166,190,LP.ink);
   // slot machine cabinet (lights drawn live)
   rect(x,166,124,24,58,LP.cran0); rect(x,167,125,22,56,LP.cran1); rect(x,166,120,24,6,LP.brass1); rect(x,169,136,18,12,LP.ink); rect(x,170,154,16,4,LP.brass0); rect(x,168,170,20,10,LP.cran0); rect(x,190,140,2,14,LP.st3); rect(x,189,138,4,3,LP.cran3);
   // merchant table (the merchant stands behind it, drawn live)
@@ -131,12 +140,16 @@ function makeHub(host,onSpot){
     rect(ctx,138,86,24,14,SEASON.snow?LP.snow1:'#3f7a3a'); rect(ctx,141,84,10,4,SEASON.snow?'#9fd0b0':'#72c86c'); rect(ctx,147,72,1,13,LP.snow2); rect(ctx,148,72,4,3,Math.sin(t*5)>0?LP.cran3:LP.cran2);
     winSnow[1].draw(ctx,dt,SEASON.fall); rect(ctx,149,30,2,70,LP.wal4); rect(ctx,138,62,24,2,LP.wal4);
     if(Math.sin(t*2.3)>.7) rect(ctx,46,37,1,1,'#ffffff');
-    // fire
-    for(let col=0;col<28;col++){ const xx=82+col, h=10+Math.round(8*Math.abs(Math.sin(t*6+col*.7))+5*Math.abs(Math.sin(t*13+col*1.9))+(col>6&&col<22?8:0));
-      for(let y=0;y<h;y++){ const k=y/h; rect(ctx,xx,178-y,1,1,k<.25?LP.emb4:k<.5?LP.emb3:k<.75?LP.emb1:LP.emb0); } }
-    rect(ctx,84,176,24,4,LP.wal1); rect(ctx,88,174,16,2,LP.wal2);
-    for(let i=0;i<4;i++){ const k=((t*.7+i*.27)%1); rect(ctx,88+i*5+Math.sin(t*3+i)*2,170-k*34,1,1,k<.7?LP.emb2:LP.emb0); }
-    ctx.globalAlpha=.10+.04*Math.sin(t*7); rect(ctx,54,180,84,40,LP.emb1); ctx.globalAlpha=1;
+    // A layered hearth: tapered tongues, ember bed and drifting sparks.
+    for(let i=0;i<5;i++){const bx=85+i*5, h=12+8*Math.abs(Math.sin(t*4.1+i*1.9))+10*Math.abs(Math.sin(t*2.7+i));
+      for(let yy=0;yy<h;yy++){const f=yy/h, lean=Math.sin(t*5+i+f*3)*f*4, w=Math.max(1,Math.round(4.5*(1-f)));
+        rect(ctx,bx+lean-w,176-yy,w*2,1,f>.72?'#a83b20':f>.38?'#ed7628':'#f7b74b');
+        if(f<.7)rect(ctx,bx+lean-Math.max(0,w-2),176-yy,Math.max(1,w*2-4),1,f<.28?'#fff0ad':'#ffd371');
+      }
+    }
+    rect(ctx,82,176,28,3,LP.ink);rect(ctx,84,176,12,2,LP.wal3);rect(ctx,100,175,9,3,LP.wal2);
+    for(let i=0;i<12;i++){const q=(t*.55+i*.137)%1;rect(ctx,83+i*2+Math.sin(t*2+i)*2,176-q*34,q<.15?2:1,1,q<.55?LP.emb3:LP.emb0);}
+    ctx.globalAlpha=.07+.045*Math.sin(t*5);rect(ctx,54,180,84,40,LP.emb1);ctx.globalAlpha=1;
     // TV picture
     if(t-tvAt>5){ tv=tvInfo(); tvAt=t; }
     rect(ctx,75,61,42,30,LP.pine2); rect(ctx,75,61,42,6,LP.pine3); ptext(ctx,'LIVE',77,62,LP.cran3);
@@ -174,6 +187,7 @@ function makeHub(host,onSpot){
     const bob=!moving&&Math.sin(t*2)>.6?1:0, fr=moving?'walk'+((me.walkT*10|0)%4):(Math.sin(t*.8)>.97?'idle1':'idle0');
     drawPerson(ctx,'player',fr,lodgeLook(),me.x,me.y+bob,me.face);
     drawHeld(ctx,me.x,me.y+bob,me.face,t);
+    if(moving){const k=.5+.3*Math.sin(t*7);ctx.globalAlpha=k;rect(ctx,me.tx-4,me.ty,9,1,LP.brass2);rect(ctx,me.tx-4,me.ty-2,1,3,LP.brass2);rect(ctx,me.tx+4,me.ty-2,1,3,LP.brass2);ctx.globalAlpha=1;}
     // tap flash
     if(flash){ const k=(performance.now()-flash.at)/350; if(k>=1) flash=null; else { ctx.globalAlpha=.45*(1-k); rect(ctx,flash.x,flash.y,flash.w,flash.h,LP.brass2); ctx.globalAlpha=1; } }
   });

@@ -81,7 +81,9 @@ function drawHomeBg(tier,room,wins,cams){
   const W=ROOM_WARDROBE; rect(x,W.x,W.y,W.w,W.h,LP.wal4); rect(x,W.x,W.y,W.w,4,LP.wal5); rect(x,W.x+2,W.y+6,14,W.h-10,LP.wal3); rect(x,W.x+18,W.y+6,14,W.h-10,LP.wal3);
   rect(x,W.x+14,W.y+40,2,6,LP.brass1); rect(x,W.x+18,W.y+40,2,6,LP.brass1); rect(x,W.x+4,W.y+10,10,24,'#3d5560'); rect(x,W.x+5,W.y+12,2,8,'#7fa8c0');
   if(room==='main'){ const T=ROOM_SHELF; for(const sy of [T.y+28,T.y+58]){ rect(x,T.x,sy,T.w,4,LP.wal5); rect(x,T.x,sy,T.w,1,LP.wal6); } ptext(x,'TROPHIES',T.x+T.w/2-ptextW('TROPHIES')/2,T.y-1,LP.brass1); }
-  const D=ROOM_STAIRS; rect(x,D.x,D.y,D.w,D.h,LP.ink); for(let i=0;i<4;i++) rect(x,D.x,D.y+6+i*10,D.w-i*8,3,LP.wal4); rect(x,D.x+D.w-2,D.y-10,2,D.h+10,LP.brass1); rect(x,D.x,D.y-10,D.w,2,LP.brass1); ptext(x,'DOWN',6,D.y-8,LP.brass2);
+  const D=ROOM_STAIRS; rect(x,D.x,D.y,D.w,D.h,LP.ink); for(let i=0;i<5;i++){const sy=D.y+3+i*Math.floor((D.h-4)/5);rect(x,D.x+2,sy,D.w-4,5,LP.wal4);rect(x,D.x+2,sy,D.w-4,1,LP.wal6);rect(x,D.x+2,sy+4,D.w-4,1,LP.wal0);} rect(x,D.x+D.w-2,D.y-10,2,D.h+10,LP.brass1); rect(x,D.x,D.y-10,D.w,2,LP.brass1); ptext(x,'DOWN',6,D.y-8,LP.brass2);
+  // Room-specific wall trim is decorative, never a change to layout or saved furniture.
+  if(!steel&&!turf){for(let xx=8;xx<PW;xx+=20){rect(x,xx,154,14,1,P.trim);rect(x,xx,155,1,10,P.wl);rect(x,xx+13,155,1,10,P.wl);}}
   // what makes each room itself
   if(steel){ for(let yy=-26;yy<=26;yy++)for(let xx=-26;xx<=26;xx++){ const d=xx*xx+yy*yy; if(d<=676) rect(x,118+xx,92+yy,1,1,d>560?'#8a929e':'#5a5a64'); }
     for(let a=0;a<8;a++){ const an=a/8*6.283; rect(x,118+Math.cos(an)*16,92+Math.sin(an)*16,3,3,'#cfd9e0'); } rect(x,114,88,8,8,LP.brass1); ptext(x,'VAULT',118-ptextW('VAULT')/2,124,'#cfd9e0'); }

@@ -72,7 +72,7 @@ function drawRoomStatic(){
   ptext(x,'DOWN',6,D.y-8,LP.brass2);
   return ROOM_BG=c;
 }
-const placed=()=>S.lodge.room=(S.lodge.room||[]).filter(p=>owns(p.id));
+const placed=()=> (Array.isArray(S.lodge.room)?S.lodge.room:[]).filter(p=>p&&ITEM[p.id]&&owns(p.id)); // Rendering must never prune a saved layout.
 function clampDecor(it,x,y){
   if(it.wall) return [clamp(x,44,PW-it.w-2), clamp(y,92,150-it.h+8)];
   return [clamp(x,it.floor?4:44,PW-it.w-2), clamp(y,174,300-it.h)];
@@ -98,6 +98,7 @@ function makeRoom(host){
       drawPerson(ctx,'player',mv?'walk'+((me.walkT*10|0)%4):(Math.sin(t*.8)>.97?'idle1':'idle0'),lodgeLook(),me.x,me.y,me.face); drawHeld(ctx,me.x,me.y,me.face,t); meDrawn=true; };
     for(const p of list){ const it=ITEM[p.id];
       if(!meDrawn&&!it.wall&&!it.floor&&p.y+it.h>me.y) drawMe();
+      if(!it.wall&&!it.floor){ctx.globalAlpha=.22;rect(ctx,p.x+1,p.y+it.h-2,Math.max(1,it.w-1),3,'#100c08');ctx.globalAlpha=1;}
       DECOR_ART[p.id]&&DECOR_ART[p.id](ctx,p.x,p.y,t);
       if(ED.on){ ctx.globalAlpha=ED.sel===p?.9:.35; rect(ctx,p.x-1,p.y-1,it.w+2,1,LP.emb2); rect(ctx,p.x-1,p.y+it.h,it.w+2,1,LP.emb2); rect(ctx,p.x-1,p.y-1,1,it.h+2,LP.emb2); rect(ctx,p.x+it.w,p.y-1,1,it.h+2,LP.emb2); ctx.globalAlpha=1; } }
     if(!meDrawn) drawMe();
@@ -160,8 +161,8 @@ function makeRoom(host){
     setEdit(on){ ED.on=on; ED.sel=null; ED.drag=null; let box=LODGE.el.querySelector('.lg-tray');
       if(on&&!box){ box=document.createElement('div'); box.className='lg-tray'; LODGE.el.querySelector('.lg-stage').appendChild(box); }
       if(!on&&box) box.remove(); if(on) roomTray(); save(); },
-    place(id){ const it=ITEM[id]; if(!it||!owns(id)||placed().some(p=>p.id===id)) return; const n=placed().length, [x,y]=clampDecor(it,Math.round(96-it.w/2)+(n%3-1)*24,(it.wall?100:226)+(n%2)*14); const p={id,x,y}; S.lodge.room=placed().concat(p); ED.sel=p; ED.min=true; save(); tone(784,.08,'square',.04); roomTray(); },
-    store(){ if(!ED.sel) return; S.lodge.room=placed().filter(p=>p!==ED.sel); ED.sel=null; save(); roomTray(); },
+    place(id){ const it=ITEM[id]; if(!it||!owns(id)||placed().some(p=>p.id===id)) return; const n=placed().length, [x,y]=clampDecor(it,Math.round(96-it.w/2)+(n%3-1)*24,(it.wall?100:226)+(n%2)*14); const p={id,x,y}; S.lodge.room=(Array.isArray(S.lodge.room)?S.lodge.room:[]).concat(p); ED.sel=p; ED.min=true; save(); tone(784,.08,'square',.04); roomTray(); },
+    store(){ if(!ED.sel) return; S.lodge.room=(Array.isArray(S.lodge.room)?S.lodge.room:[]).filter(p=>p!==ED.sel); ED.sel=null; save(); roomTray(); },
   };
   return api;
 }

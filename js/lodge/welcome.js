@@ -54,11 +54,16 @@ function drawExteriorStatic(){
   rect(x,126,60,20,5,LP.snow2);
   // windows
   for(const wx of [46,122]){ rect(x,wx-2,150,28,30,LP.wal1); rect(x,wx,152,24,26,LP.emb2); rect(x,wx+6,156,12,18,LP.emb3); rect(x,wx+11,152,2,26,LP.wal1); rect(x,wx,164,24,2,LP.wal1); rect(x,wx-3,180,30,3,LP.snow2); }
+  // Timber portico and window shutters add depth within the original doorway geometry.
+  for(const wx of [46,122]){for(const sx of [wx-7,wx+25]){rect(x,sx,151,5,28,LP.wal0);for(let yy=153;yy<177;yy+=4)rect(x,sx+1,yy,3,1,LP.wal4);}}
+  for(const px of [35,153]){rect(x,px,132,5,103,LP.wal1);rect(x,px,132,2,103,LP.wal5);}
+  rect(x,34,128,124,3,LP.wal0);rect(x,34,128,124,1,LP.brass0);
   // door frame, sign, porch
   rect(x,78,180,36,58,LP.wal0); rect(x,80,182,32,56,LP.emb1);
   rect(x,68,138,56,10,LP.wal5); rect(x,68,138,56,1,LP.wal6); rect(x,68,147,56,1,LP.wal1);
   ptext(x,'FOURTH & GOLD',96-ptextW('FOURTH & GOLD')/2,140,LP.brass2);
   rect(x,70,238,52,4,LP.st2); rect(x,66,242,60,4,LP.st1); rect(x,66,238,60,1,LP.snow2);
+  for(const px of [70,120]){rect(x,px,191,2,43,LP.wal1);rect(x,px-2,193,6,8,LP.wal0);rect(x,px-1,194,4,5,LP.emb3);}
   // Light from the windows spills onto the original porch and snow.
   for(const gx of [58,134]){
     const g=x.createRadialGradient(gx,166,6,gx,166,29);

@@ -50,9 +50,10 @@ function overlay(html,cls){const el=$('#bigwin');el.className='bw on '+cls;el.in
 function bigWin(win,tier,title){
   return new Promise(res=>{
     const T={big:['Big Win',3000,70],mega:['Mega Win',4300,130],epic:['Sleigh Ride Win',5600,200],jackpot:['Grand Jackpot',7000,320]}[tier];
-    const el=overlay(`<div class="bw-k">${title?'Golden Star':'Ho ho ho'}</div><div class="bw-t">${title||T[0]}</div><div class="bw-amt mono" id="bwAmt">$0</div><div class="bw-sub">Tap to collect</div>`,'t-'+tier);
+    const el=overlay(`<div class="bw-medallion" aria-hidden="true">✦</div><div class="bw-k">${title?'Golden Star':'Fourth &amp; Gold'}</div><div class="bw-t">${title||T[0]}</div><div class="bw-amt mono" id="bwAmt">$0</div><div class="bw-sub">Tap to collect</div>`,'t-'+tier);
     document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');
     const cab=$('#cab');if(cab)cab.classList.add('party');
+    if(typeof deckWinFx==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)deckWinFx(true);
     SND.gong();setTimeout(SND.jingle,350);fx.coins(T[2],T[1]);
     if(tier!=='big'){fx.snow(180);setTimeout(sleigh,500);}
     if(tier==='epic'||tier==='jackpot')fireworks(tier==='jackpot'?10:6);
@@ -145,7 +146,7 @@ const spinEase=(()=>{const x1=.18,y1=.12,x2=.22,y2=1.07,cx=3*x1,bx=3*(x2-x1)-cx,
   return x=>{if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,s=x;for(let i=0;i<24;i++){if(X(s)<x)lo=s;else hi=s;s=(lo+hi)/2;}return Y(s);};})();
 function reelSpin(st,strip,nw,t,h,dur){
   const L=strip.length,uses=[...st.querySelectorAll('use')];let el=0,last=performance.now(),rate=1,base=null,raf=0,resolve;
-  const o={playState:'running',finished:new Promise(r=>resolve=r),updatePlaybackRate(r){rate=r;},stop(){cancelAnimationFrame(raf);o.playState='finished';}};
+  const o={playState:'running',finished:new Promise(r=>resolve=r),updatePlaybackRate(r){rate=r;},stop(){cancelAnimationFrame(raf);o.playState='finished';resolve();}};
   const paint=q=>{const b=Math.floor(q);
     if(b!==base){base=b;for(let i=0;i<5;i++)uses[i].setAttribute('href','#s-'+strip[((nw+b-1+i)%L+L)%L]);}
     st.style.transform=`translate3d(0,${(-(q-b+1)*h).toFixed(2)}px,0)`;};
@@ -184,6 +185,7 @@ async function slotSpin(){
     return Promise.race([a.finished,sleep(dur+500)]).then(()=>{a.stop();
       el.classList.remove('antic');
       el.innerHTML=`<div class="strip">${[0,1,2].map(k=>cellHTML(grid[r][k],grid[r][k]==='BONUS'?'land':'')).join('')}</div>`;
+      el.classList.remove('landed');void el.offsetWidth;el.classList.add('landed');
       SND.stop();if(scR[r])SND.scatter();
     });
   });

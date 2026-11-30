@@ -1,0 +1,51 @@
+
+/* Phase two: period materials, distinct theme families and navigation fit. */
+body[data-tstyle],.th-tile[data-style]{--theme-pattern:repeating-linear-gradient(135deg,#fff0 0 9px,#ffffff0b 9px 10px);--theme-radius:20px;--theme-edge:var(--r1,#c8a45c)}
+body[data-tstyle=timber],.th-tile[data-style=timber]{--theme-pattern:repeating-linear-gradient(2deg,#0003 0 1px,#fff0 1px 5px,#ffffff0c 5px 7px);--theme-radius:8px}
+body[data-tstyle=neon],.th-tile[data-style=neon]{--theme-pattern:repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 22px),repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 22px);--theme-radius:6px}
+body[data-tstyle=ocean],.th-tile[data-style=ocean]{--theme-pattern:repeating-radial-gradient(ellipse at 15% -30%,transparent 0 13px,#ffffff15 14px 15px,transparent 16px 27px);--theme-radius:30px}
+body[data-tstyle=frost],.th-tile[data-style=frost]{--theme-pattern:repeating-linear-gradient(60deg,#ffffff12 0 1px,transparent 1px 20px),repeating-linear-gradient(-60deg,#ffffff0d 0 1px,transparent 1px 20px);--theme-radius:13px}
+body[data-tstyle=cosmic],.th-tile[data-style=cosmic]{--theme-pattern:radial-gradient(circle,#ffffff50 0 1px,transparent 1.5px),radial-gradient(circle at 65% 35%,#ffffff25,transparent 44%);--theme-radius:30px}
+body[data-tstyle=deco],.th-tile[data-style=deco]{--theme-pattern:repeating-linear-gradient(45deg,#ffffff10 0 1px,transparent 1px 18px),repeating-linear-gradient(-45deg,#ffffff10 0 1px,transparent 1px 18px);--theme-radius:4px}
+body[data-tstyle=retro],.th-tile[data-style=retro]{--theme-pattern:repeating-linear-gradient(135deg,transparent 0 12px,#ffffff17 12px 16px,transparent 16px 26px);--theme-radius:24px}
+body[data-tstyle=botanical],.th-tile[data-style=botanical]{--theme-pattern:radial-gradient(ellipse at 15% 20%,#ffffff13 0 3px,transparent 4px),radial-gradient(ellipse at 75% 80%,#ffffff13 0 2px,transparent 3px);--theme-radius:14px}
+body[data-tstyle=ember],.th-tile[data-style=ember]{--theme-pattern:repeating-radial-gradient(ellipse at 50% 110%,#ffffff0d 0 2px,transparent 2px 18px);--theme-radius:10px}
+body[data-tstyle] #view .felt{border-radius:var(--theme-radius);background:var(--theme-pattern) padding-box,radial-gradient(ellipse at top,var(--t1,#23523a),var(--t2,#153323) 55%,var(--t3,#071810)) padding-box,linear-gradient(135deg,var(--r1,#d5b576),var(--r2,#745122),var(--r1,#d5b576)) border-box!important}
+body[data-tstyle] #view .cab,body[data-tstyle] #view .pb-stage{border-radius:var(--theme-radius);background:var(--theme-pattern),linear-gradient(145deg,var(--t2,#36231b),var(--t3,#170e0c));border-color:var(--theme-edge);box-shadow:0 12px 32px #0008,inset 0 0 0 1px var(--theme-edge)}
+body[data-tstyle] #view .cactions .btn,body[data-tstyle] #themeChip{border-radius:var(--theme-radius);border:1px solid color-mix(in srgb,var(--theme-edge) 55%,transparent)}
+body[data-tstyle] #view .ghead h2{color:var(--theme-edge);background:none;text-shadow:0 2px 0 #0008}
+body[data-tstyle=neon] #view .felt,body[data-tstyle=neon] #view .cab{box-shadow:0 0 16px color-mix(in srgb,var(--theme-edge) 45%,transparent),inset 0 0 22px #0009}
+body[data-tstyle=deco] #view .felt{outline:1px solid var(--theme-edge);outline-offset:4px}
+body[data-tstyle=timber] #view .felt{border-width:7px}
+body[data-tstyle=frost] #view .felt{box-shadow:0 0 0 2px #ffffff30,0 15px 25px #0007}
+body[data-tstyle] .th-tile[data-style] i,.th-tile[data-style] i{background:var(--theme-pattern),radial-gradient(circle,var(--a,#1a4232),var(--b,#123024));border-radius:min(12px,var(--theme-radius,10px));background-size:auto}
+body[data-tstyle] .th-tile[data-style=cosmic] i,.th-tile[data-style=cosmic] i{background-size:8px 9px,100% 100%,100% 100%}
+body[data-tgame=slots] #themeChip{border-left:4px solid var(--theme-edge)}
+body[data-tgame=blackjack] .felt{border-bottom-left-radius:45%;border-bottom-right-radius:45%}
+body[data-tgame=roulette] .felt{border-top-left-radius:50px;border-top-right-radius:50px}
+body[data-tgame=poker] .felt{border-style:double}
+body[data-tgame=craps] .felt{border-top:8px solid var(--theme-edge)}
+body[data-tgame=pinball] .pb-stage{border:3px solid var(--theme-edge)}
+.reel .strip{will-change:transform;backface-visibility:hidden}
+.reel.landed{animation:reelSettle .22s ease-out}
+@keyframes reelSettle{0%{transform:translateY(-2px)}55%{transform:translateY(2px)}100%{transform:none}}
+.bw-medallion{font-size:clamp(38px,13vw,76px);line-height:1;color:#ffdc7a;text-shadow:0 0 22px #ff8a20;animation:medalIn .7s cubic-bezier(.15,.8,.3,1.2) both}
+@keyframes medalIn{from{opacity:0;transform:scale(.2) rotate(-35deg)}to{opacity:1;transform:none}}
+.bw.on .bw-amt{animation:medalIn .65s .12s both}
+.bw.on .bw-in{position:relative;isolation:isolate}
+.bw.on .bw-in:before{content:"";position:absolute;z-index:-1;inset:-24px -10px;border:2px solid #e4b95888;border-radius:18px;box-shadow:0 0 35px #d2913066,inset 0 0 40px #d2913033;pointer-events:none}
+.wd-destinations{display:grid;gap:9px;margin:12px 0}
+.wd-dest{border:1px solid var(--line2);background:#241a13;border-radius:9px;padding:10px}
+.wd-dest header{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--gold2)}
+.wd-dest header small{color:var(--dimtext);font-size:11px;white-space:nowrap}
+.wd-dest p{font-size:12px;color:var(--dimtext);margin:9px 0 0}
+.wd-dest-btn{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:8px;border-radius:6px;background:#ffffff0a;border:1px solid #ffffff18;color:#fcebd4}
+.wd-dest-btn b{font-size:11px;color:var(--gold2);white-space:nowrap}
+.lodge .lg-stage{flex:0 0 auto;overflow:hidden}.lodge[data-mode=hub] .lg-stage,.lodge[data-mode=room] .lg-stage{max-height:calc(100dvh - 116px)}
+.lg-scene canvas{image-rendering:pixelated}
+.lg-directory-list button:active,.wd-dest-btn:active{transform:translateY(1px);background:#594326}
+@media(max-width:430px){body:has(#mode.casino) .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px}body:has(#mode.casino) .tabbar button{font-size:11px;min-height:46px;padding:4px 2px}body:has(#mode.casino) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 128px)}}
+@media(prefers-reduced-motion:reduce){.reel.landed,.bw-medallion,.bw.on .bw-amt{animation:none!important}}
+
+body[data-tstyle=cosmic] #view .felt{background-size:25px 31px,100% 100%,100% 100%,100% 100%!important}
+body[data-tstyle=cosmic] #view .cab,body[data-tstyle=cosmic] #view .pb-stage{background-size:25px 31px,100% 100%,100% 100%}

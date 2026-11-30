@@ -54,6 +54,11 @@ function personSprite(who,frame,colors){
   const rows=BODY_TOP.map((r,i)=>frame==='idle1'&&i===6?r.replace(/k/g,'s'):r).concat(TORSO[t],LEGS[l]);
   const c=document.createElement('canvas'); c.width=12; c.height=rows.length; const x=c.getContext('2d');
   rows.forEach((r,y)=>[...r].forEach((ch,xx)=>{ if(ch!=='.'&&pal[ch]){ x.fillStyle=pal[ch]; x.fillRect(xx,y,1,1); } }));
+  // Subtle directional shading only on opaque sprite pixels; outfits and gear remain unchanged.
+  x.globalCompositeOperation='source-atop';
+  x.fillStyle='rgba(255,232,184,.085)';x.fillRect(2,1,2,rows.length-2);
+  x.fillStyle='rgba(22,12,20,.18)';x.fillRect(8,2,2,rows.length-2);
+  x.globalCompositeOperation='source-over';
   if(colors&&colors._gear&&typeof drawGear==='function') drawGear(x,colors._gear,frame);   // hats, glasses, watch, carried item (js/lodge/shop.js)
   return SPR_CACHE[key]=c;
 }
