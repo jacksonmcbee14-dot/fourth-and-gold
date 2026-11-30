@@ -28,3 +28,5 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .lg-directory-list button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:62px;gap:3px;padding:8px 14px 8px 8px;border:1px solid #c8a45c40;border-radius:5px;background:#342519;text-align:left;color:#f7e6c1}
 .lg-directory-list strong{font-size:13px;line-height:1.15}.lg-directory-list span{font-size:10px;color:#c8b79a;line-height:1.2}.lg-directory-list i{position:absolute;right:5px;top:50%;transform:translateY(-50%);font-style:normal;color:#c8a45c}
 @media(prefers-reduced-motion:reduce){.lg-title,.lg-choice,.view{animation-duration:.01ms!important}.tabbar button,.mode .pill,.sheet,.scrim{transition-duration:.01ms!important}}
+
+.lodge .lg-choice .lg-btn:not(.lg-gold){background:#24170f;color:#fff0ce;border:1px solid #c8a45c}

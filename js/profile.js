@@ -84,7 +84,7 @@ function profileStart(){
   else if(!(typeof lodgeActive==='function'&&lodgeActive())) setTimeout(profileWelcome,600);   // with the lodge, it waits until you pick Lodge or app
   loadBoard();
 }
-function profileWelcome(){ if(!cloudOn()||PROF.me) return; let seen=false; try{seen=!!localStorage.getItem(WELCOME_KEY);}catch(e){} if(seen)return; if(document.querySelector('#fgModal.on')||$('#sheet').classList.contains('on')||document.querySelector('.lvlup')){setTimeout(profileWelcome,1500);return;} openSheetHTML(profileForm('up')); }
+function profileWelcome(){ if(!cloudOn()||PROF.me) return; let seen=false; try{seen=!!localStorage.getItem(WELCOME_KEY);}catch(e){} if(seen)return; if(document.querySelector('#fgModal.on')||$('#sheet').classList.contains('on')||document.querySelector('.lg-labels.on,.lg-shop,.lg-dialog.on,.lvlup')){setTimeout(profileWelcome,1500);return;} openSheetHTML(profileForm('up')); }
 const pfMsg=t=>{const m=$('#pfMsg');if(m)m.textContent=t;};
 const pfVals=()=>({name:($('#pfName')||{}).value||'',pin:($('#pfPin')||{}).value||'',pin2:($('#pfPin2')||{}).value||''});
 Object.assign(ACT,{

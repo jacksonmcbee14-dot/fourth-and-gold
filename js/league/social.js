@@ -152,7 +152,7 @@ function socStart(){
   setTimeout(()=>{ if(!(typeof lodgeActive==='function'&&lodgeActive())) socWelcomeInvite(); },1800);
   if(socOn()){ socUsePending().catch(()=>{}); }
   // the daily bonus pops up once you're in (after the lodge welcome)
-  const tryDaily=()=>{ if(!dailyReady()) return; if(document.querySelector('.lvlup')||document.body.classList.contains('in-golf')||document.querySelector('#fgModal.on')||$('#sheet').classList.contains('on')||(LODGE.el&&LODGE.el.dataset.mode==='welcome')||(LODGE.el&&LODGE.el.dataset.mode==='choice')){ setTimeout(tryDaily,2500); return; } dailyShow(); };
+  const tryDaily=()=>{ if(!dailyReady()) return; if(document.querySelector('.lg-labels.on,.lg-shop,.lg-dialog.on,.lvlup')||document.body.classList.contains('in-golf')||document.querySelector('#fgModal.on')||$('#sheet').classList.contains('on')||(LODGE.el&&LODGE.el.dataset.mode==='welcome')||(LODGE.el&&LODGE.el.dataset.mode==='choice')){ setTimeout(tryDaily,2500); return; } dailyShow(); };
   setTimeout(tryDaily,4000);
   setInterval(()=>{ if(socOn()&&!document.hidden) socRefresh(false).then(()=>{ if(S.mode==='league'&&!SLIP&&!document.querySelector('#fgModal.on')) render(); }); },60e3);
   socBadge();
