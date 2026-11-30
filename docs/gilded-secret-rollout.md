@@ -14,3 +14,8 @@
 
 ## Planned / not released
 - Full 30–50-hour season, complete NPC schedules and branching dialogue, faction headquarters and choices, full cooperative investigations, expanded safe-house upgrades, underground region, scripted endings, server-gated future chapters. Private canon is intentionally not in the public repository.
+
+## Independent investigation progression (v2)
+- Fresh and established-profile fixtures traverse all 14 released evidence gates with identical results. Non-story profile data remains byte-equivalent in the fixture test.
+- Invitation fallback in casino options; contact standing and four entitlements derived from evidence only. Home stations are additive overlays, not replacements for owned furniture. Nearby player presence permits meeting and comparing observations; synchronized collaborative quests are future work.
+- Run `node tools/gilded-progression-check.cjs` for the deterministic regression. Real signed-in two-device QA and unreleased chapters remain pending.
