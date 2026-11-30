@@ -25,7 +25,7 @@ function render(){
   m.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));
   const casino=S.mode==='casino', direct=['slots','blackjack','ranks'], cur=S.mode==='football'?S.ftab:S.ctab;
   const other=CTABS.find(t=>t[0]===cur&&!direct.includes(cur));
-  const tabs=casino?[CTABS[0],CTABS[2],['games',other?other[1]:'Games ▾',other?other[2]:'dice'],CTABS[6]]:FTABS;
+  const tabs=casino?[CTABS[0],CTABS[2],['games',other?other[1]+' ▾':'Games ▾',other?other[2]:'dice'],CTABS[6]]:FTABS;
   const tabbar=$('#tabbar');
   const existing=Array.from(tabbar.querySelectorAll('button[data-v]'));
   if(existing.length!==tabs.length||existing.some((b,i)=>b.dataset.v!==tabs[i][0]||b.dataset.label!==tabs[i][1])){

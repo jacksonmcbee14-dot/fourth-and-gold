@@ -216,6 +216,7 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
     x.fillStyle=(t*4+f.n)%2<1?'#fff6c0':'#ffd84a'; x.fillRect(X-1,Y-3,2,7); x.fillRect(X-3,Y-1,7,2); x.fillStyle='#ffffff'; x.fillRect(X,Y,1,1);
     if(Math.abs(m.x-(f.x*T+8))<10&&Math.abs(m.y-(f.y*T+15))<12) wdForageGet(f); }
   wdLife(x,t,cx,cy,Wd,VW,VH);
+  if(typeof presenceDraw==='function')presenceDraw(x,t,dt,cx,cy,VW,VH);
   const fr=(m.path&&m.path.length)||m.moving?'walk'+((m.walk*8|0)%4):'idle0', spr=personSprite('player',fr,typeof lodgeLook==='function'?lodgeLook():null);
   // your pet trots along on a leash a few steps behind (drawn behind or in front of you by depth)
   const P=S.pet, pp=GR.pet; if(P&&pp){ const dx=m.x-pp.x, dy=m.y-pp.y, d=Math.hypot(dx,dy); pp.moving=d>18; if(d>18){ const st=Math.min(d-16,(d>60?160:95)*dt); pp.x+=dx/d*st; pp.y+=dy/d*st; if(Math.abs(dx)>1) pp.face=dx<0?-1:1; pp.walk+=dt; pp.dist+=st; }
