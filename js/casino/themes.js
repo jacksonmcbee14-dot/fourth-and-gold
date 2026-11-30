@@ -194,6 +194,86 @@ function themeApply(){ const on=S.mode==='casino'&&S.ctab!=='ranks', b=document.
 const bonusTxt=it=>it&&it.bonus?`+${it.bonus.p}% ${TH_GAMES[it.bonus.g]}`:'';
 // Original scalable resort illustration. No remote images, so each theme stays crisp on Retina screens.
 const VENUES={slots:['Jingle Arcade','slot'],blackjack:['The Fireside Club','card'],roulette:['The Grand Salon','wheel'],poker:['The Library Lounge','card'],craps:['The Hazard Room','dice'],pinball:['The Neon Arcade','pin']};
+
+function themeSubject(key,it){
+  // Each shop edition has an illustrated subject as well as its palette and family landscape.
+  const subjects=['cabin','grill','burger','bowling','denim','lemon','bubble','icecream','rain','fire','flower','sprig','blossom','pumpkin','shell','palm','coral','whale','snow','aurora','cactus','canyon','bird','bamboo','zen','tea','lantern','coffee','chocolate','candy','bolt','guitar','sax','disco','paint','film','tent','ferris','fireworks','ghost','hat','castle','dragon','tower','ship','treasure','western','mine','race','stadium','ski','elephant','gear','cocktail','yacht','tower','lantern','slot','palm','mask','pyramid','temple','rocket','planet','comet','vortex','crystal','shell','champagne','yacht'];
+  const shapes={
+    cabin:'M4 24 24 5 44 24H39V43H9V24ZM18 43V30H27V43M12 26H17V31H12ZM31 26H36V31H31Z',
+    grill:'M8 22H40Q39 36 24 36T8 22ZM13 36 9 46M35 36 40 46M24 36V46M14 15Q9 9 15 3M24 15Q19 9 25 3M34 15Q29 9 35 3',
+    burger:'M5 21Q5 5 24 5T43 21ZM4 26H44M5 32H43Q42 43 35 43H13Q6 43 5 32ZM11 16h2M20 12h2M30 15h2M36 12h2',
+    bowling:'M13 4Q8 4 9 10L13 19Q4 32 12 43H24Q30 32 21 19L25 10Q26 4 21 4ZM11 12H23M13 16H21M30 28A9 9 0 1 0 48 28A9 9 0 1 0 30 28M35 24h1M41 24h1M39 28h1',
+    denim:'M12 3H36L43 44H29L24 21 19 44H5ZM12 9H36M24 9V20M13 9Q13 18 19 18M35 9Q35 18 29 18',
+    lemon:'M7 24Q8 11 18 10L24 4 30 10Q40 11 41 24T30 38L24 44 18 38Q8 37 7 24ZM24 13V35M13 24H35M17 17 31 31M31 17 17 31',
+    bubble:'M7 33A13 13 0 1 0 33 33A13 13 0 1 0 7 33M27 12A9 9 0 1 0 45 12A9 9 0 1 0 27 12M13 24Q18 19 22 21',
+    icecream:'M13 23H35L24 46ZM10 22A14 14 0 1 1 38 22ZM17 29L30 37M31 29L21 38',
+    rain:'M5 17Q8 9 17 12 20 3 29 7 38 7 39 15 47 19 42 26H6Q1 22 5 17ZM12 31 8 39M24 31 20 41M36 31 32 39',
+    fire:'M24 2Q12 16 20 25 7 18 7 32 7 46 24 46T41 32Q41 20 31 14 34 28 24 29 31 17 24 2ZM24 28Q15 36 24 43 33 36 24 28Z',
+    flower:'M24 17A7 7 0 1 0 24 31A7 7 0 1 0 24 17M24 3Q15 6 20 17M24 3Q33 6 28 17M45 24Q42 15 31 20M45 24Q42 33 31 28M24 45Q15 42 20 31M24 45Q33 42 28 31M3 24Q6 15 17 20M3 24Q6 33 17 28',
+    sprig:'M24 45V4M24 32Q6 35 7 20 21 20 24 32ZM24 25Q42 28 41 13 27 13 24 25ZM24 15Q11 17 12 4 21 4 24 15Z',
+    blossom:'M24 24Q10 2 5 16 1 28 24 24Q46 2 43 16 47 29 24 24Q12 46 9 36 6 24 24 24Q36 46 39 36 42 24 24 24M24 24V6',
+    pumpkin:'M24 10V3Q32 1 33 7M24 10Q3 6 4 28 4 44 24 44T44 28Q45 6 24 10ZM24 10Q12 20 16 36L24 44M24 10Q36 20 32 36L24 44',
+    shell:'M24 43 5 24Q1 6 24 6T43 24ZM24 43 12 12M24 43V7M24 43 36 12M24 43 5 24M24 43 43 24',
+    palm:'M24 45Q29 28 25 16M25 16Q9 3 3 19 12 12 25 16M25 16Q30 1 45 9 31 8 25 16M25 16Q42 13 45 25 34 18 25 16M25 16Q13 14 10 29 20 19 25 16',
+    coral:'M24 45V7M24 35 10 25V10M24 25 36 15V4M10 25 3 20M36 15 45 10M24 42 39 34V23M24 19 17 13V3',
+    whale:'M3 25Q13 5 32 16L44 9 41 21 46 29 32 27Q20 44 3 30ZM11 24h1M18 15Q15 8 12 4M18 15Q21 8 24 4',
+    snow:'M24 3V45M3 24H45M9 9 39 39M39 9 9 39M18 8 24 14 30 8M18 40 24 34 30 40M8 18 14 24 8 30M40 18 34 24 40 30',
+    aurora:'M2 31Q12 6 18 19T32 8 46 14M2 36Q12 11 18 24T32 13 46 19M2 41Q12 16 18 29T32 18 46 24',
+    cactus:'M20 45V29H10Q5 29 5 23V14H11V23H20V7Q20 2 24 2T28 7V20H37V10H43V21Q43 26 37 26H28V45Z',
+    canyon:'M3 45V18L12 16 15 6H33L36 15 45 17V45M3 27 14 25 17 15H31L34 24 45 26M3 35 17 33 20 23H28L31 32 45 34',
+    bird:'M5 35Q9 17 25 18L31 7Q41 5 43 15L48 17 40 21Q39 40 19 40ZM24 20Q9 8 3 14 9 26 24 28',
+    bamboo:'M12 45V4M24 45V2M36 45V6M8 14H16M20 20H28M32 12H40M8 30H16M20 36H28M32 28H40M24 16 10 5M36 24 47 12',
+    zen:'M3 34Q16 20 29 34T47 34M3 40Q16 26 29 40T47 40M15 26Q14 15 24 13 34 15 33 26ZM20 13Q16 4 24 3 32 4 28 13Z',
+    tea:'M10 15H38V30Q38 40 24 40T10 30ZM38 20H43Q47 20 45 28L38 31M5 45H43M18 10Q14 4 20 1M28 10Q24 4 30 1',
+    lantern:'M17 4H31M24 4V10M13 10H35Q44 24 35 37H13Q4 24 13 10ZM15 10Q9 24 15 37M24 10V37M33 10Q39 24 33 37M17 37H31M24 37V45',
+    coffee:'M8 17H37V30Q37 40 23 40T8 30ZM37 20H43Q48 20 45 29L37 31M3 44H43M15 12Q9 5 17 2M25 12Q19 5 27 2',
+    chocolate:'M10 3H38V45H10ZM10 17H38M10 31H38M24 3V45M13 6H21V14H13ZM27 20H35V28H27Z',
+    candy:'M24 23A15 15 0 1 0 24 22M24 23V46M24 9Q4 23 24 33 40 21 25 14 13 20 24 26',
+    bolt:'M27 2 6 27H21L17 46 43 18H27Z',
+    guitar:'M30 6 36 2 45 7 33 22 29 18 18 30Q24 43 13 46 1 48 2 35 3 25 16 26L29 14ZM12 33 17 39M27 12 35 20',
+    sax:'M31 3H41V9H35L25 25Q31 38 19 45 4 48 3 34L8 20H17L14 32Q12 38 18 40 25 40 21 29ZM18 18 29 25',
+    disco:'M24 4V9M24 9A18 18 0 1 0 24 45A18 18 0 1 0 24 9M7 22H41M7 32H41M24 9Q12 27 24 45Q36 27 24 9M14 12 34 42',
+    paint:'M24 5Q3 5 3 25T24 44Q39 45 41 35 43 29 36 27 28 26 33 20 44 9 24 5ZM12 18h2M20 11h2M30 12h2M11 28h2M19 36h2',
+    film:'M4 12H44V44H4ZM4 20H44M4 12 9 3 45 8 44 17M13 4 17 13M25 6 29 15M36 8 40 17M20 27 31 33 20 39Z',
+    tent:'M4 44 24 3 44 44ZM24 3V44M12 44 24 23 36 44M24 3L39 7 24 11',
+    ferris:'M24 4A20 20 0 1 0 24 44A20 20 0 1 0 24 4M24 4V44M4 24H44M10 10 38 38M38 10 10 38M24 24 10 46H38Z',
+    fireworks:'M24 2V15M24 33V46M2 24H15M33 24H46M7 7 17 17M31 31 41 41M41 7 31 17M17 31 7 41M24 20 28 24 24 28 20 24Z',
+    ghost:'M7 43V20Q7 4 24 4T41 20V43L33 37 24 44 15 37ZM17 20h2M29 20h2M21 30h6',
+    hat:'M6 39H43L34 33 26 4 19 20 14 33ZM15 33H35M26 10 35 12',
+    castle:'M4 44V14H14V4H20V14H28V4H34V14H44V44ZM18 44V30Q24 24 30 30V44M8 22H12M36 22H40',
+    dragon:'M5 38Q8 15 24 21L33 5 41 9 35 17 45 22 34 26Q30 44 14 44ZM24 23 8 4 13 22 4 19 5 32M34 13h2',
+    tower:'M12 45H36V17L24 3 12 17ZM8 17H40M18 45V31H30V45M20 22H28V27H20Z',
+    ship:'M3 33H45L36 43H12ZM24 4V33M23 5L5 29H23ZM27 8 42 29H27Z',
+    treasure:'M4 18Q4 5 24 5T44 18V44H4ZM4 18H44M4 27H44M19 20H29V31H19ZM9 20V44M39 20V44',
+    western:'M3 31Q5 24 14 25L18 8H30L34 25Q43 24 45 31 36 40 24 40T3 31ZM14 25H34M18 15H30',
+    mine:'M5 38H43L36 18H12ZM8 42H40M11 42v3M37 42v3M14 18 24 6 34 18M24 6V18',
+    race:'M4 29 11 16H30L38 29H45V39H3V29ZM12 29H34M10 39a5 5 0 1 0 10 0M28 39a5 5 0 1 0 10 0',
+    stadium:'M3 16H45V39H3ZM8 22H40V34H8ZM3 16V4M45 16V4M2 5H13M35 5H46M24 22V34',
+    ski:'M9 4 37 41Q44 47 46 40M19 4 42 34Q47 39 48 32M4 10 34 44M14 8 44 42',
+    elephant:'M5 16Q12 4 30 9L40 15V38Q40 44 33 44V29H27V43H20V29H12V43H5ZM36 18h1M24 13Q14 12 15 23 23 28 27 21',
+    gear:'M24 5 29 5 31 11 37 10 41 16 37 21 43 24 41 31 34 32 32 38 25 39 21 33 14 36 9 30 12 24 6 21 9 14 15 14 18 7ZM24 15A9 9 0 1 0 24 33A9 9 0 1 0 24 15',
+    cocktail:'M6 5H42L25 26V42H36M13 42H25M12 12H36M29 5 38 0',
+    yacht:'M3 32H45L38 42H10ZM17 32V22H34V32M23 22V15H29V22M27 15V5M7 45H44',
+    slot:'M6 4H42V44H6ZM11 11H37V28H11ZM19 11V28M28 11V28M14 34H34M42 15H48V28',
+    mask:'M4 10Q15 7 24 13 33 7 44 10V29Q34 45 24 35 14 45 4 29ZM10 19 19 22 10 25ZM38 19 29 22 38 25Z',
+    pyramid:'M2 42 24 5 46 42ZM24 5 30 42M9 31H32M16 20H27',
+    temple:'M3 15 24 3 45 15ZM6 17H42M10 18V39M19 18V39M29 18V39M38 18V39M4 40H44M2 45H46',
+    rocket:'M24 3Q37 16 35 31H13Q11 16 24 3ZM13 25 5 38 13 35M35 25 43 38 35 35M20 34 24 46 28 34M24 14a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+    planet:'M24 6A18 18 0 1 0 24 42A18 18 0 1 0 24 6M3 34Q-2 26 21 18T45 15Q50 22 27 30T3 34',
+    comet:'M31 5A13 13 0 1 0 44 18A13 13 0 1 0 31 5M20 26 2 44M18 19 4 29M28 31 17 46',
+    vortex:'M24 24Q30 17 34 24T24 36Q10 36 10 24T24 10Q43 10 43 24T24 46Q2 46 2 24T24 2',
+    crystal:'M24 3 39 16 36 36 24 45 12 36 9 16ZM24 3 24 45M9 16 24 22 39 16M12 36 24 22 36 36',
+    champagne:'M17 3H31L34 13 28 28H20L14 13ZM24 28V44M14 44H34M17 12H31',
+    crown:'M4 12 15 23 24 5 33 23 44 12 39 38H9ZM9 32H39',
+    trophy:'M14 4H34V22Q34 32 24 32T14 22ZM14 9H5Q4 22 15 24M34 9H43Q44 22 33 24M24 32V42M12 44H36',
+    star:'M24 3 30 17 45 18 34 29 37 44 24 36 11 44 14 29 3 18 18 17Z',
+    shield:'M24 3 43 10V27Q40 40 24 46 8 40 5 27V10ZM24 8V40M10 24H38',
+    clock:'M24 4A20 20 0 1 0 24 44A20 20 0 1 0 24 4M24 9V24L34 30M24 40V43M5 24H8M40 24H43',
+  };
+  const idx=/^t(\d+)$/.exec(key);let name=idx?subjects[+idx[1]]:({lodge:'cabin',golf:'trophy',neon:'bolt',security:'shield',pennants:'trophy',cabin:'fire',holiday:'snow',arcade:'slot',art:'paint',crowns:'crown',watches:'clock',star1:'star',star2:'mask',star3:'trophy',star4:'flower',star5:'star',star6:'bolt',star7:'star',star8:'vortex'})[key];
+  if(!name&&key.startsWith('vip'))name=['trophy','crown','crystal','sprig','flower','planet','crystal','vortex','clock','crown','aurora','comet'][(+key.slice(3)||1)-1];
+  const path=shapes[name]||shapes.star;return `<g transform="translate(59 20) scale(1)" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="27" fill="rgba(0,0,0,.62)" stroke-width=".8"/><path d="${path}"/></g>`;
+}
 function resortThemeArt(key,it){
   const family=themeStyle(key,it), a=it.v?.t1||'#244737', b=it.v?.t3||'#101f19', c=it.v?.r1||'#d8b477';
   let seed=0;for(const ch of key)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
@@ -211,7 +291,7 @@ function resortThemeArt(key,it){
   else if(family==='botanical')motif=Array.from({length:6},(_,i)=>{let x=12+i*27,y=22+(seed+i*19)%40;return `<path d="M${x} 94Q${x-13} 64 ${x} ${y}" stroke="currentColor" fill="none" stroke-width="2"/><ellipse cx="${x-5}" cy="${y+15}" rx="8" ry="3" transform="rotate(40 ${x-5} ${y+15})" fill="currentColor" opacity=".65"/><g transform="translate(${x} ${y})">${[0,90,180,270].map(r=>`<ellipse cx="0" cy="-5" rx="3" ry="6" transform="rotate(${r})" fill="currentColor"/>`).join('')}<circle r="3" fill="${b}"/></g>`}).join('');
   else if(family==='ember')motif=sun(119,28,20)+`<path d="M0 73 41 44 67 62 101 35 166 70V94H0Z" fill="${b}"/><path d="M0 81 40 62 68 80 107 58 166 81V94H0Z" fill="currentColor" opacity=".48"/><path d="M18 72Q1 53 15 37Q12 58 29 47 46 72 18 84Z" fill="currentColor"/>`;
   else motif=`<path d="M0 94 83 8 166 94M12 94 83 20 154 94M30 94 83 38 136 94M48 94 83 57 118 94" stroke="currentColor" stroke-width="2" fill="none"/><path d="M83 8 111 48 83 85 55 48Z" fill="${b}" stroke="currentColor" stroke-width="2"/><path d="M83 20 99 48 83 73 67 48Z" fill="currentColor" opacity=".5"/>`;
-  return `<svg viewBox="0 0 166 94" aria-hidden="true" focusable="false" style="color:${c}" xmlns="http://www.w3.org/2000/svg"><rect width="166" height="94" rx="3" fill="${a}"/><g opacity=".85">${motif}</g><path d="M3 3H163V91H3Z M7 7H159V87H7Z" stroke="currentColor" stroke-width=".8" fill="none" opacity=".8"/><path d="M9 12h12M9 12v12M157 82h-12M157 82V70" stroke="currentColor" stroke-width="2"/><text x="156" y="85" text-anchor="end" font-size="6" font-family="monospace" fill="currentColor">${(seed%999).toString().padStart(3,'0')}</text></svg>`;
+  return `<svg viewBox="0 0 166 94" aria-hidden="true" focusable="false" style="color:${c}" xmlns="http://www.w3.org/2000/svg"><rect width="166" height="94" rx="3" fill="${a}"/><g opacity=".52">${motif}</g>${themeSubject(key,it)}<path d="M3 3H163V91H3Z M7 7H159V87H7Z" stroke="currentColor" stroke-width=".8" fill="none" opacity=".8"/><path d="M9 12h12M9 12v12M157 82h-12M157 82V70" stroke="currentColor" stroke-width="2"/><text x="156" y="85" text-anchor="end" font-size="6" font-family="monospace" fill="currentColor">${(seed%999).toString().padStart(3,'0')}</text></svg>`;
 }
 function venueIcon(kind){
   const paths={slot:'M5 5h38v30H5zM9 11h30v15H9zM19 11v15M29 11v15M15 39h18M43 13h6v12M48 10h4',card:'M10 5h29v36H10zM5 11h5M17 14l7-5 7 5-7 6zM23 24v8M19 28h8',wheel:'M25 3a21 21 0 1 0 0 42 21 21 0 1 0 0-42zM25 10a14 14 0 1 0 0 28 14 14 0 1 0 0-28zM25 3v42M4 24h42M10 9l30 30M40 9 10 39',dice:'M4 6h28v28H4zM23 16h23v27H23zM10 12h3v3h-3zM22 25h3v3h-3zM29 22h3v3h-3zM39 35h3v3h-3z',pin:'M5 3h40v42H5zM17 10h16M13 18h5M30 18h5M12 34l10 6M38 34l-10 6M23 23h4v4h-4z'};
