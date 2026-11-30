@@ -33,6 +33,9 @@ async function cloudPush(){
 function adoptState(st,backup=true){
   if(!st||typeof st!=='object')return;
   if(backup)try{checkpoint(localStorage.getItem(KEY),'Before cloud update',true);}catch(e){}
+  // Story-only evidence merges monotonically for the same profile; no economy fields are merged.
+  if(backup&&S.story&&st.story&&typeof gsMerge==='function')st={...st,story:gsMerge(S.story,st.story)};
+  if(!backup&&!Object.prototype.hasOwnProperty.call(st,'story'))delete S.story;
   S=Object.assign(S,st); migrate();
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   applyMyTeams(); baseModels(); NFLM_S=null; CFBM_S=null; settleBets(); render();
@@ -89,7 +92,7 @@ function profileStart(){
   else if(!(typeof lodgeActive==='function'&&lodgeActive())) setTimeout(profileWelcome,600);   // with the lodge, it waits until you pick Lodge or app
   loadBoard();
 }
-function profileWelcome(){ if(!cloudOn()||PROF.me) return; let seen=false; try{seen=!!localStorage.getItem(WELCOME_KEY);}catch(e){} if(seen)return; if(document.querySelector('#fgModal.on')||$('#sheet').classList.contains('on')||document.querySelector('.lg-labels.on,.lg-shop,.lg-dialog.on,.lvlup')){setTimeout(profileWelcome,1500);return;} openSheetHTML(profileForm('up')); }
+function profileWelcome(){ if(!cloudOn()||PROF.me) return; let seen=false; try{seen=!!localStorage.getItem(WELCOME_KEY);}catch(e){} if(seen)return; if(document.body.classList.contains('in-golf')||document.querySelector('.gs-safe,.fgm.on,.lg-labels.on,.lg-shop,.lg-dialog.on,.lvlup')||$('#sheet').classList.contains('on')||(typeof LODGE!=='undefined'&&LODGE.hub?.me?.arrive)){setTimeout(profileWelcome,1500);return;} openSheetHTML(profileForm('up')); }
 const pfMsg=t=>{const m=$('#pfMsg');if(m)m.textContent=t;};
 const pfVals=()=>({name:($('#pfName')||{}).value||'',pin:($('#pfPin')||{}).value||'',pin2:($('#pfPin2')||{}).value||''});
 Object.assign(ACT,{

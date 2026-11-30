@@ -28,7 +28,7 @@ function rkRate(no,t,name,sub,score,fill,tier,me,i){ return `<div class="rk-rate
 
 viewRanks=function(){ const {net,football,casino}=plSplit(), si=statusFor(net), nx=STATUS[si+1], prog=nx?clamp((net-STATUS[si][0])/(nx[0]-STATUS[si][0]),0,1):1;
   if(cloudOn()&&(!PROF.board||Date.now()-PROF.boardAt>60e3)) loadBoard().then(rkSwap);
-  return `<div class="gd rk ${S.mode==='casino'?'rk-hall':''}">${S.mode==='casino'?`<div class="hall-scene"><img src="assets/venues/ranks.jpg?v=1" alt="" width="543" height="362" decoding="async"><div class="hall-sign"><small>FOURTH &amp; GOLD</small><strong>The Grand Trophy Hall</strong><span>Honours · standings · player portraits</span></div></div>`:lgChips()}
+  return `<div class="gd rk ${S.mode==='casino'?'rk-hall':''}">${S.mode==='casino'?`<div class="hall-scene"><img src="assets/venues/ranks.jpg?v=1" alt="" width="543" height="362" decoding="async"><span class="room-motion room-motion-ranks" aria-hidden="true">${Array.from({length:5},(_,i)=>`<i style="--n:${i}"></i>`).join('')}</span><div class="hall-sign"><small>FOURTH &amp; GOLD</small><strong>The Grand Trophy Hall</strong><span>Honours · standings · player portraits</span></div></div>`:lgChips()}
     <section class="rk-status"><div class="rk-shine"></div><small>YOUR STATUS</small><b>${esc(STATUS[si][1])}</b><em class="rk-count" data-to="${Math.round(net)}">${bank$(net)}</em>
       <div class="rk-bar"><u style="--p:${prog}"></u></div>${nx?`<small class="rk-next">⬆️ ${esc(nx[1])} in ${bank$(nx[0]-net)}</small>`:'<small class="rk-next">👑 Top of the house</small>'}
       <div class="gd-chips"><span class="gd-chip">🎰 ${signed$(casino)}</span><span class="gd-chip">🏈 ${signed$(football)}</span><span class="gd-chip">🎟️ ${S.picks.w}–${S.picks.l}</span></div></section>

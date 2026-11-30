@@ -133,7 +133,7 @@ const _slUIE=slUI; slUI=function(){ if(!SL.spinning&&!(SL.fs>0)&&S.slotBet<slotM
 /* ---------- Showing it ---------- */
 const _gameHeadE=gameHead;
 gameHead=function(key,title){ const t=vipTier(); vipLook();
-  return _gameHeadE(key,title)+`<button class="tblmin t-${t.id}" style="--vc:${t.color}" data-a="vipOpen" title="Choose your table"><i>${t.icon}</i>${t.name} · <b class="mono">${cmp$(t.min)}–${cmp$(t.min*100)}</b>${heatPill()}<span class="tblmin-c">Change ▾</span></button>`; };
+  return _gameHeadE(key,title)+`<button class="tblmin casino-options t-${t.id}" style="--vc:${t.color}" data-a="casinoOptions" aria-label="Table and game options"><span class="co-table"><small>TABLE</small><strong>${esc(t.name)}</strong><span>${cmp$(t.min)}–${cmp$(t.min*100)}</span></span><span class="co-streak" id="coStreak">${S.heat?'Streak +'+S.heat*10+'%':'No streak'}</span><span class="co-more">Options ›</span></button>`; };
 const _renderV=render; render=function(){ _renderV(); if(S.mode!=='casino') document.body.classList.remove('vip-silver','vip-gold','vip-diamond'); };
 const _renderSlipE=renderSlip;
 renderSlip=function(){ _renderSlipE(); const m=tableMin(); if(m>1000&&$('#sheet').classList.contains('on')){ const a=$('#sheet .amts'); if(a) a.insertAdjacentHTML('beforebegin',`<div class="small muted" style="margin:10px 0 -4px">${vipTier().name} table minimum: <b class="gold">${fmt$(m)}</b></div>`); } };
@@ -215,6 +215,7 @@ const heatPill=()=>S.heat>0?`<span class="heatp">🔥+${S.heat*10}%</span>`:'';
 function heatUI(){ let el=document.getElementById('heatChip');
   if(!el){ el=document.createElement('div'); el.id='heatChip'; document.body.appendChild(el); }
   const on=S.mode==='casino'&&S.heat>0&&!(typeof lodgeActive==='function'&&lodgeActive());
+  const status=document.getElementById('coStreak');if(status)status.textContent=S.heat?'Streak +'+S.heat*10+'%':'No streak';
   el.className=on?'on':''; el.innerHTML=on?`${'🔥'.repeat(Math.min(S.heat,5))}<b>+${S.heat*10}%</b>`:''; }
 // Slots: a spin that pays at least your bet heats you up; a small win just keeps your heat.
 function slotHeat(win,bet){ if(!(win>0)) return win; if(win<bet){ heatWonSince=true; return win; } return heatWin(win,win); }

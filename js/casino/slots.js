@@ -46,7 +46,7 @@ function showWins(wins,res){
   const seq=wins.map(w=>({pos:w.pos,w})).concat(res.scat?[{pos:res.scPos,w:null}]:[]);
   if(seq.length>1){let i=0;SL.lineTimer=setInterval(()=>{const s=seq[i++%seq.length];mark(s.pos);setText('#slMsg',s.w?`${s.w.n}× ${SYMNAME[s.w.sym]} · ${s.w.ways} way${s.w.ways>1?'s':''} · ${fmt$(s.w.amt)}`:`${res.sc} gift boxes · free games!`);},1500);}
 }
-function overlay(html,cls){const el=$('#bigwin');el.className='bw on '+cls;el.innerHTML=`<div class="rays"></div><div class="bw-in">${html}</div>`;return el;}
+function overlay(html,cls){const el=$('#bigwin');el.className='bw on '+cls;el.innerHTML=`<div class="bw-scene" aria-hidden="true"></div><div class="rays"></div><div class="bw-in"><div class="bw-crest">${typeof resortThemeArt==='function'?resortThemeArt(curTheme(),TTHEMES[curTheme()]):''}</div>${html}</div>`;return el;}
 function bigWin(win,tier,title){
   return new Promise(res=>{
     const T={big:['Big Win',3000,70],mega:['Mega Win',4300,130],epic:['Sleigh Ride Win',5600,200],jackpot:['Grand Jackpot',7000,320]}[tier];

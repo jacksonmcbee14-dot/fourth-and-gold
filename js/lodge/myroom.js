@@ -103,6 +103,7 @@ function makeRoom(host){
       DECOR_ART[p.id]&&DECOR_ART[p.id](ctx,p.x,p.y,t);
       if(ED.on){ ctx.globalAlpha=ED.sel===p?.9:.35; rect(ctx,p.x-1,p.y-1,it.w+2,1,LP.emb2); rect(ctx,p.x-1,p.y+it.h,it.w+2,1,LP.emb2); rect(ctx,p.x-1,p.y-1,1,it.h+2,LP.emb2); rect(ctx,p.x+it.w,p.y-1,1,it.h+2,LP.emb2); ctx.globalAlpha=1; } }
     if(!meDrawn) drawMe();
+    if(typeof storyRoomDraw==='function')storyRoomDraw(ctx,t,ED.on);
     if(ED.on){ ctx.globalAlpha=.08+.04*Math.sin(t*4); rect(ctx,0,0,PW,PH,LP.emb2); ctx.globalAlpha=1; }
   });
   const toRoom=e=>{ const b=c.getBoundingClientRect(); return [(e.clientX-b.left)/b.width*PW,(e.clientY-b.top)/b.height*PH]; };
@@ -118,6 +119,7 @@ function makeRoom(host){
   c.addEventListener('click',e=>{
     if(ED.on) return;
     const [px,py]=toRoom(e);
+    if(typeof storyRoomTap==='function'&&storyRoomTap(px,py,walk))return;
     if(inR(ROOM_WARDROBE,px,py)){ walk(30,186,()=>openShop('closet')); return; }
     if(inR(ROOM_SHELF,px,py)){ walk(150,190,openTrophies); return; }
     if(inR(ROOM_STAIRS,px,py)){ walk(30,274,()=>lodgeHub()); return; }
@@ -166,6 +168,7 @@ function makeRoom(host){
     place(id){ const it=ITEM[id]; if(!it||!owns(id)||placed().some(p=>p.id===id)) return; const n=placed().length, [x,y]=clampDecor(it,Math.round(96-it.w/2)+(n%3-1)*24,(it.wall?100:226)+(n%2)*14); const p={id,x,y}; remember(); S.lodge.room=(Array.isArray(S.lodge.room)?S.lodge.room:[]).concat(p); ED.sel=p; ED.min=true; save(); tone(784,.08,'square',.04); roomTray(); },
     store(){ if(!ED.sel) return; remember(); S.lodge.room=(Array.isArray(S.lodge.room)?S.lodge.room:[]).filter(p=>p!==ED.sel); ED.sel=null; save(); roomTray(); },
   };
+  if(typeof storyMountRoom==='function')storyMountRoom(host,walk,ED);
   return api;
 }
 function openTrophies(){

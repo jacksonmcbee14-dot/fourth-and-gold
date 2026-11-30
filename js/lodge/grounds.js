@@ -216,6 +216,7 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
     x.fillStyle=(t*4+f.n)%2<1?'#fff6c0':'#ffd84a'; x.fillRect(X-1,Y-3,2,7); x.fillRect(X-3,Y-1,7,2); x.fillStyle='#ffffff'; x.fillRect(X,Y,1,1);
     if(Math.abs(m.x-(f.x*T+8))<10&&Math.abs(m.y-(f.y*T+15))<12) wdForageGet(f); }
   wdLife(x,t,cx,cy,Wd,VW,VH);
+  if(typeof storyGroundDraw==='function')storyGroundDraw(x,t,cx,cy,VW,VH);
   if(typeof presenceDraw==='function')presenceDraw(x,t,dt,cx,cy,VW,VH);
   const fr=(m.path&&m.path.length)||m.moving?'walk'+((m.walk*8|0)%4):'idle0', spr=personSprite('player',fr,typeof lodgeLook==='function'?lodgeLook():null);
   // your pet trots along on a leash a few steps behind (drawn behind or in front of you by depth)
@@ -234,6 +235,7 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
   if(R.dark){ const g=x.createRadialGradient(m.x-cx,m.y-cy-10,12,m.x-cx,m.y-cy-10,95); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,10,.72)'); x.fillStyle=g; x.fillRect(0,0,VW,VH); }
   wdWeather(x,t,dt,R);
   wdAtmosphere(x,t,dt,R,VW,VH);
+  if(!S.resortEco){for(let i=0;i<5;i++){const xx=((i*93+t*3)% (VW+18))-9,yy=(i*41+Math.sin(t*.5+i)*5)%VH;rect(x,xx,yy,1,1,'rgba(255,240,175,.32)');}}
   if(typeof resortFootstep==='function'&&((m.path&&m.path.length)||m.moving))resortFootstep(Wd.map[Wd.I(mtx,mty)]);
   if(ri!==GR.ri){ GR.ri=ri; GR.atmosLabel=''; wdHud(true); }
   const nl=wdNearL(), act=GR.el.querySelector('.gr-act'), key=nl?nl.k+(nl.m??nl.course??nl.track??''):''; if(act.dataset.v!==key){ act.dataset.v=key; act.innerHTML=nl?`${nl.ic} <b>${esc(wdName(nl))}</b>`:''; act.classList.toggle('on',!!nl); }
@@ -307,10 +309,10 @@ function wdMapOpen(){ const Wd=wdGen(), s=2, c=document.createElement('canvas');
     <div class="wd-destinations">${wdMapDestinations(Wd,W)}</div><div class="wd-legend">${REG.map((R,i)=>`<span class="${regOpen(i)?'':'lock'}">${regOpen(i)?'':'⭐'+R.stars+' '}${esc(R.name)}</span>`).join('')}</div>`);
   const box=document.querySelector('.fgm .wd-map'); if(box){ c.className='wd-map-c'; box.appendChild(c); } }
 function wdPackOpen(){ const W=wdState(), P=huMine(), Wd=wdGen(), wins=HU_MARSH.filter((M,i)=>W.marsh[i]&&W.marsh[i].beat);
-  modal(`<div class="fgm-k">🎒 Your pack</div><div class="tchips"><span>🧰 ${W.chests.length}/${Wd.chests.length} chests</span><span>🗿 ${W.items.length}/${TRINKETS.length} treasures</span><span>🔫 ${P.guns.length}/${Object.keys(HU_GUNS).length} guns</span></div>
-    <div class="gd-h">🏆 Marsh prizes</div><div class="wd-grid">${wins.length?wins.map(M=>`<span>${M.reward.ic}<small>${esc(M.reward.name)}</small></span>`).join(''):'<div class="gd-empty">Beat a marsh to win its prize</div>'}</div>
-    <div class="gd-h">🗿 Treasures</div><div class="wd-grid">${TRINKETS.map(t=>W.items.includes(t)?`<span>${t.split(' ')[0]}<small>${esc(t.slice(t.indexOf(' ')+1))}</small></span>`:'<span class="lock">❔</span>').join('')}</div>
-    <div class="gd-h">🔫 Guns</div><div class="wd-grid">${Object.entries(HU_GUNS).map(([k,G])=>P.guns.includes(k)?`<span>${G.icon}<small>${esc(G.name)}</small></span>`:'<span class="lock">❔</span>').join('')}</div>`); }
+  modal(`<div class="fgm-k">Your pack</div>${typeof gsStarted==='function'&&gsStarted()?'<button class="btn wide" data-a="gsJournal">The Blackwood Files ›</button>':''}<div class="tchips"><span>🧰 ${W.chests.length}/${Wd.chests.length} chests</span><span>🗿 ${W.items.length}/${TRINKETS.length} treasures</span><span>🔫 ${P.guns.length}/${Object.keys(HU_GUNS).length} guns</span></div>
+    <details class="co-locked"><summary>Marsh prizes · ${wins.length}</summary><div class="wd-grid">${wins.length?wins.map(M=>`<span>${M.reward.ic}<small>${esc(M.reward.name)}</small></span>`).join(''):'<div class="gd-empty">Beat a marsh to win its prize</div>'}</div></details>
+    <details class="co-locked"><summary>Treasures · ${W.items.length}/${TRINKETS.length}</summary><div class="wd-grid">${TRINKETS.map(t=>W.items.includes(t)?`<span>${t.split(' ')[0]}<small>${esc(t.slice(t.indexOf(' ')+1))}</small></span>`:'<span class="lock">❔</span>').join('')}</div></details>
+    <details class="co-locked"><summary>Equipment · ${P.guns.length}</summary><div class="wd-grid">${Object.entries(HU_GUNS).map(([k,G])=>P.guns.includes(k)?`<span>${G.icon}<small>${esc(G.name)}</small></span>`:'<span class="lock">❔</span>').join('')}</div></details>`); }
 
 /* ---------- open / close ---------- */
 function wdHud(flash){ if(!GR.el) return; const R=REG[Math.max(0,GR.ri)], W=wdState();
@@ -319,17 +321,18 @@ function wdHud(flash){ if(!GR.el) return; const R=REG[Math.max(0,GR.ri)], W=wdSt
 function wdSize(){ const w=innerWidth, h=innerHeight, sc=Math.max(2,Math.round(Math.min(w,h*.62)/185)); GR.sc=sc; GR.VW=Math.ceil(w/sc); GR.VH=Math.ceil(h/sc); GR.c.width=GR.VW; GR.c.height=GR.VH; GR.c.style.width=GR.VW*sc+'px'; GR.c.style.height=GR.VH*sc+'px'; GR.ctx.imageSmoothingEnabled=false; GR.parts=[]; }
 function grDom(){ if(GR.el) return; const el=document.createElement('div'); el.className='grounds'; el.innerHTML=`<canvas class="wd-c"></canvas>
   <div class="gr-top"><button class="gr-back" data-gr="close">← Lodge</button><div class="gr-zone"></div><div class="wd-btns"><button data-gr="map" aria-label="Map">🗺️</button><button data-gr="pack" aria-label="Pack">🎒</button></div></div>
-  <button class="gr-act" data-gr="act"></button><div class="gr-tip">Use the stick or tap to walk · tap a building, chest or marsh to go there</div><div class="wd-joy"><i></i></div>`;
+  <button class="gr-story-act" data-gr="story"></button><button class="gr-act" data-gr="act"></button><div class="gr-tip">Use the stick or tap to walk · tap a building, chest or marsh to go there</div><div class="wd-joy"><i></i></div>`;
   document.body.appendChild(el); GR.el=el; GR.c=el.querySelector('canvas'); GR.ctx=GR.c.getContext('2d'); GR.loop=makeLoop(wdDraw);
   GR.c.addEventListener('pointerdown',e=>{ const r=GR.c.getBoundingClientRect(), wx=GR.cam[0]+(e.clientX-r.left)/GR.sc, wy=GR.cam[1]+(e.clientY-r.top)/GR.sc, tx=Math.floor(wx/16), ty=Math.floor(wy/16); el.querySelector('.gr-tip').classList.add('off');
     if(GR.pet&&S.pet&&Math.abs(wx-GR.pet.x)<10&&wy<GR.pet.y+3&&wy>GR.pet.y-16){ const pp=GR.pet; pp.hearts=(pp.hearts||[]).concat([{t:0,ox:-4},{t:-.15,ox:3},{t:-.3,ox:0}]); tone(880,.06,'triangle',.04); tone(1175,.08,'triangle',.03,.08);
       if(Date.now()-(pp.petAt||0)>60e3){ pp.petAt=Date.now(); if(typeof petTick==='function') petTick(); S.pet.happy=Math.min(100,(S.pet.happy||0)+3); save(); toast(`🐾 ${esc(S.pet.name||'Your pet')} loves that`,'gold'); } return; }
+    if(typeof storyGroundTap==='function'&&storyGroundTap(tx,ty))return;
     const Wd=wdGen(), ch=Wd.chests.find(c=>c.x===tx&&c.y===ty&&regOpen(c.reg));
     if(ch){ wdWalkTo(ch.x,ch.y,()=>wdOpenChest(ch)); tone(660,.04,'square',.03); return; }
     const L=wdLandAt(tx,ty); if(L&&regOpen(L.reg)){ wdWalkTo(L.door[0],L.door[1],()=>wdAct(L)); tone(660,.04,'square',.03); return; }
     if(tx>=0&&ty>=0&&tx<WD.W&&ty<WD.H&&!regOpen(Wd.reg[Wd.I(tx,ty)])){ const R=REG[Wd.reg[Wd.I(tx,ty)]]; toast(`⭐ ${R.name} opens at prestige ${R.stars}`,'gold'); return; }
     wdWalkTo(tx,ty); tone(520,.03,'square',.02); });
-  el.addEventListener('click',e=>{ const b=e.target.closest('[data-gr]'); if(!b) return; const a=b.dataset.gr; if(a==='close') closeGrounds(); else if(a==='map') wdMapOpen(); else if(a==='pack') wdPackOpen(); else if(a==='act'){ const L=wdNearL(); if(L) wdAct(L); } });
+  el.addEventListener('click',e=>{ const b=e.target.closest('[data-gr]'); if(!b) return; const a=b.dataset.gr; if(a==='close') closeGrounds(); else if(a==='map') wdMapOpen(); else if(a==='pack') wdPackOpen(); else if(a==='story'&&typeof gsGroundAct==='function')gsGroundAct(); else if(a==='act'){ const L=wdNearL(); if(L) wdAct(L); } });
   // the joystick: drag from its centre; the knob follows your thumb (up to the rim)
   const joy=el.querySelector('.wd-joy'), knob=joy.querySelector('i'); let jp=null;
   const jmove=e=>{ const r=joy.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, R=r.width/2-14; let dx=e.clientX-cx, dy=e.clientY-cy; const d=Math.hypot(dx,dy); if(d>R){ dx*=R/d; dy*=R/d; }
