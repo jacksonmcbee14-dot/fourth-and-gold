@@ -45,9 +45,11 @@ setTimeout(()=>{ if(typeof socRefresh==='function') socRefresh(true); },4000);
 
 /* ---------- Drawing the rooms ---------- */
 const HOME_BG={};
-function drawHomeBg(tier,room,wins,cams){
-  const key=[tier,room,wins,cams].join('|'); if(HOME_BG[key]) return HOME_BG[key];
-  const P=HOME_PAL[tier]||HOME_PAL[0], c=document.createElement('canvas'); c.width=PW; c.height=PH; const x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+const ROOM_FINISHES={original:null,walnut:{w1:'#49301e',w2:'#3d281c',wl:'#291a11',f1:'#765031',f2:'#634225',fl:'#392619',floor:'boards'},alpine:{w1:'#42645a',w2:'#345449',wl:'#29463b',f1:'#a58862',f2:'#8b7150',fl:'#5d4a33',floor:'herring'},champagne:{w1:'#786143',w2:'#675136',wl:'#4d3d29',f1:'#e3d7b9',f2:'#bbae90',fl:'#8c7c5d',floor:'marble'},midnight:{w1:'#242c47',w2:'#1b233a',wl:'#121a2b',f1:'#65566a',f2:'#504151',fl:'#392f40',floor:'boards'}};
+function roomFinish(room){const k=(S.lodge.finishes||{})[room];return Object.hasOwn(ROOM_FINISHES,k)?k:'original';}
+function drawHomeBg(tier,room,wins,cams,finish='original'){
+  const key=[tier,room,wins,cams,finish].join('|'); if(HOME_BG[key]) return HOME_BG[key];
+  const P=Object.assign({},HOME_PAL[tier]||HOME_PAL[0],ROOM_FINISHES[finish]||{}), c=document.createElement('canvas'); c.width=PW; c.height=PH; const x=c.getContext('2d'); x.imageSmoothingEnabled=false;
   const steel=room==='vault', turf=room==='green';
   // walls
   for(let xx=0;xx<PW;xx+=7){ rect(x,xx,0,7,172,steel?((xx/7)%2?'#3a3a44':'#34343d'):(xx/7)%2?P.w1:P.w2); rect(x,xx,0,1,172,steel?'#2a2a30':P.wl); }
@@ -92,7 +94,7 @@ function drawHomeBg(tier,room,wins,cams){
   if(room==='bed'){ ptext(x,'BEDROOM',96-ptextW('BEDROOM')/2,16,P.trim); }
   return HOME_BG[key]=c;
 }
-drawRoomStatic=function(){ return drawHomeBg(homeTier(),curRoom(),home().windows,Math.min(home().windows,camsOwned())); };
+drawRoomStatic=function(){ return drawHomeBg(homeTier(),curRoom(),home().windows,Math.min(home().windows,camsOwned()),roomFinish(curRoom())); };
 // Visitors can look around every room of your home except the vault room, in your home's style.
 drawFriendRoom=function(cv,d){
   const r=d.viewRoom&&d.viewRoom!=='vault'?d.viewRoom:'main', deco=r==='main'?d.room:(d.rooms||{})[r];

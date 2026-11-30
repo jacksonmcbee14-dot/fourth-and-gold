@@ -27,3 +27,16 @@ const SND={
   gong:()=>{tone(98,2.4,'sine',.22);tone(147,2,'triangle',.07);tone(196,1.6,'sine',.06,.02);tone(392,1.2,'sine',.03,.03);SND.drum(0,.4);},
 };
 
+
+// Optional, quiet original procedural ambience; no downloaded audio, loops stop when hidden.
+let RESORT_AUDIO={lastStep:0,lastNote:0,step:0,noise:null};
+function ambientNote(freq,duration,volume,type='sine'){const a=AC;if(!a||a.state!=='running')return;try{const o=a.createOscillator(),g=a.createGain(),now=a.currentTime;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(volume,now+.07);g.gain.exponentialRampToValueAtTime(.0001,now+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(now+duration+.02);}catch(e){}}
+function resortNoise(dur,volume,hz){const a=AC;if(!a||a.state!=='running')return;try{if(!RESORT_AUDIO.noise){const buf=a.createBuffer(1,a.sampleRate,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;RESORT_AUDIO.noise=buf;}const src=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain(),now=a.currentTime;src.buffer=RESORT_AUDIO.noise;filter.type='lowpass';filter.frequency.value=hz;gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(.0001,now+dur);src.connect(filter);filter.connect(gain);gain.connect(a.destination);src.start(now,Math.random()*.5,dur);}catch(e){}}
+function resortFootstep(tile){if(!S.resortAmbient||document.hidden||performance.now()-RESORT_AUDIO.lastStep<270)return;RESORT_AUDIO.lastStep=performance.now();resortNoise(.12,.035,tile===1||tile===6?600:tile===10?1800:1100);}
+document.addEventListener('pointerdown',()=>{if(S.resortAmbient&&(!AC||AC.state==='suspended'))ac();},{passive:true});
+setInterval(()=>{if(!S.resortAmbient||document.hidden||!AC||AC.state!=='running')return;
+  const n=Date.now(),ground=typeof GR!=='undefined'&&GR.open&&!GR.paused,lodge=typeof lodgeActive==='function'&&lodgeActive();
+  if(ground){if(Math.random()<.45)resortNoise(.45,.018,420);if(n-RESORT_AUDIO.lastNote>7000){RESORT_AUDIO.lastNote=n;ambientNote(880+Math.random()*250,.24,.012);}}
+  else if(lodge){if(Math.random()<.8)resortNoise(.23,.027,550+Math.random()*800);}
+  else if(S.mode==='casino'&&n-RESORT_AUDIO.lastNote>1100){RESORT_AUDIO.lastNote=n;const notes=[130.81,164.81,196,220,174.61,146.83,196,164.81],f=notes[RESORT_AUDIO.step++%notes.length];ambientNote(f,.8,.025,'triangle');if(RESORT_AUDIO.step%2===0)ambientNote(f*2,.6,.012);}
+},450);

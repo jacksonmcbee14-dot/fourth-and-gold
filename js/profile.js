@@ -3,6 +3,7 @@
 const PROFILE_KEY='fg_profile_v1', WELCOME_KEY='fg_welcome_seen';
 const PROF={me:null, board:null, boardAt:0, saveT:null, writing:false, pending:false};
 try{PROF.me=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');}catch(e){}
+PROF.ready=!PROF.me; PROF.pulling=false;
 const cloudOn=()=>!!(SUPABASE_URL&&SUPABASE_KEY);
 
 async function rpc(fn,args){
@@ -12,36 +13,40 @@ async function rpc(fn,args){
   return r.json();
 }
 const cloudArgs=()=>({p_state:S,p_upd:S.upd||Date.now(),p_bank:scoreNow(),p_peak:S.peak,p_resets:S.resets||0,p_nfl:myN(),p_cfb:myC()});
-function setMe(me){PROF.me=me;try{me?localStorage.setItem(PROFILE_KEY,JSON.stringify(me)):localStorage.removeItem(PROFILE_KEY);}catch(e){}}
+function setMe(me){try{checkpoint(localStorage.getItem(KEY),'Before profile change',true);}catch(e){} PROF.me=me;PROF.ready=true;try{me?localStorage.setItem(PROFILE_KEY,JSON.stringify(me)):localStorage.removeItem(PROFILE_KEY);}catch(e){}}
 
 // Called by save(): send the game to your profile a moment after it changes.
-function cloudSave(){ if(!cloudOn()||!PROF.me)return; clearTimeout(PROF.saveT); PROF.saveT=setTimeout(cloudPush,1500); }
+function cloudSave(){ if(!cloudOn()||!PROF.me)return; clearTimeout(PROF.saveT); PROF.saveT=setTimeout(()=>PROF.ready?cloudPush():cloudPull(false),1500); }
 async function cloudPush(){
-  if(!cloudOn()||!PROF.me)return;
+  if(!cloudOn()||!PROF.me||!PROF.ready)return;
   if(PROF.writing){PROF.pending=true;return;}
   PROF.writing=true;
   try{ const a=cloudArgs(); const r=await rpc('fg_save',{p_token:PROF.me.token,p_state:a.p_state,p_upd:a.p_upd,p_bank:a.p_bank,p_peak:a.p_peak,p_resets:a.p_resets,p_nfl:a.p_nfl,p_cfb:a.p_cfb});
+    PROF.needsRetry=false;
     if(r&&r.error==='signed_out'){setMe(null);toast('Signed out of your profile','loss');}
     else if(r&&r.stale) cloudPull(true);
-  }catch(e){}
+  }catch(e){PROF.needsRetry=true;}
   PROF.writing=false;
   if(PROF.pending){PROF.pending=false;cloudPush();}
 }
 // Take your profile's saved game when it's newer than this device's.
-function adoptState(st){
+function adoptState(st,backup=true){
   if(!st||typeof st!=='object')return;
+  if(backup)try{checkpoint(localStorage.getItem(KEY),'Before cloud update',true);}catch(e){}
   S=Object.assign(S,st); migrate();
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   applyMyTeams(); baseModels(); NFLM_S=null; CFBM_S=null; settleBets(); render();
   loadMySchedules().then(()=>{applyMyTeams();baseModels();render();});
 }
 async function cloudPull(force){
-  if(!cloudOn()||!PROF.me)return;
-  try{ const r=await rpc('fg_load',{p_token:PROF.me.token});
-    if(!r){setMe(null);return;}
-    if(r.state&&(force||(r.upd||0)>LOADED_UPD)) adoptState(r.state); else cloudPush();
-  }catch(e){}
+  if(!cloudOn()||!PROF.me||PROF.pulling)return;
+  PROF.pulling=true;const token=PROF.me.token;
+  try{const r=await rpc('fg_load',{p_token:token});if(!PROF.me||PROF.me.token!==token)return;
+    if(!r){setMe(null);return;}PROF.ready=true;PROF.needsRetry=false;
+    if(r.state&&(force||(r.upd||0)>LOADED_UPD))adoptState(r.state);else cloudPush();
+  }catch(e){PROF.needsRetry=true;}finally{PROF.pulling=false;}
 }
+addEventListener('online',()=>{if(PROF.me&&PROF.needsRetry){if(PROF.ready)cloudPush();else cloudPull(false);}});
 async function loadBoard(){
   if(!cloudOn())return;
   try{ PROF.board=await rpc('fg_leaderboard'); PROF.boardAt=Date.now(); }catch(e){}
@@ -107,7 +112,7 @@ Object.assign(ACT,{
     try{ const r=await rpc('fg_login',{p_name:v.name,p_pin:v.pin});
       if(r.error){el.disabled=false;return pfMsg(r.error==='no_player'?'No profile with that name.':r.error==='locked'?'Too many wrong PINs. Try again in 15 minutes.':'Wrong PIN.');}
       setMe({token:r.token,name:r.name});try{localStorage.setItem(WELCOME_KEY,'1');}catch(e){}
-      closeSheet(); if(r.state) adoptState(r.state); else cloudPush(); loadBoard().then(render); toast('Signed in as '+r.name,'gold');
+      closeSheet(); if(r.state) adoptState(r.state,false); else cloudPush(); loadBoard().then(render); toast('Signed in as '+r.name,'gold');
     }catch(e){el.disabled=false;pfMsg('Couldn’t reach the server. Check your connection.');}},
   pfSignOut:()=>{ if(!confirm('Sign out? This device will start fresh at $1,000,000. Your profile keeps its own bankroll.'))return;
     setMe(null); try{localStorage.removeItem(KEY);localStorage.removeItem(WELCOME_KEY);}catch(e){} location.reload(); },
@@ -119,5 +124,11 @@ ACT.bankSheet=el=>{ _bankSheet(el);
   const extra=`${cloudOn()&&PROF.me?`<p class="small muted" style="text-align:center;margin-top:-6px">Resets show on the leaderboard (you have ${S.resets||0}).</p>`:''}<div class="divider" style="margin:16px 0"></div>
   ${cloudOn()?(PROF.me?`<div class="between"><span class="small muted">Signed in as <b style="color:var(--text)">${esc(PROF.me.name)}</b></span><button class="btn sm ghost" data-a="pfSignOut">Sign out</button></div>`:`<button class="btn gold" style="width:100%" data-a="pfShowSignup">Create a profile · join the leaderboard</button><button class="btn ghost" style="width:100%;margin-top:8px" data-a="pfShowLogin">Sign in</button>`):''}
   <div class="row" style="margin-top:10px">${cloudOn()?'<button class="btn" style="flex:1" data-a="board">Leaderboard</button>':''}<button class="btn" style="flex:1" data-a="teamSheet">Your teams</button></div>`;
-  $('#sheet').insertAdjacentHTML('beforeend',extra);
+  $('#sheet').insertAdjacentHTML('beforeend',extra+`<div class="divider" style="margin:16px 0"></div><button class="btn wide" data-a="resortSettings">Resort settings &amp; save backups</button>`);
 };
+
+ACT.saveBackup=()=>{try{const a=JSON.parse(localStorage.getItem(FG_BACKUP_PREFIX+backupScope())||'[]');if(!a.length){toast('No previous checkpoints yet');return;}const raw=a.map(v=>({at:new Date(v.at).toISOString(),reason:v.reason,state:JSON.parse(v.raw)}));const url=URL.createObjectURL(new Blob([JSON.stringify(raw,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='fourth-and-gold-checkpoints.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){toast('Could not export backups');}};
+ACT.resortSettings=()=>{let count=0;try{count=JSON.parse(localStorage.getItem(FG_BACKUP_PREFIX+backupScope())||'[]').length;}catch(e){}openSheetHTML(`<div class="eyebrow">Resort settings</div><div class="resort-settings"><button class="btn wide" data-a="ambientToggle">Ambient audio: ${S.resortAmbient?'On':'Off'}</button><button class="btn wide" data-a="resortSfx">Sound effects: ${S.sound?'On':'Off'}</button><button class="btn wide" data-a="resortEco">Low power mode: ${S.resortEco?'On':'Off'}</button><div class="muted small">Local save checkpoints: ${count}/3. Backups are for recovery and support; exporting never changes your active game.</div><button class="btn wide" data-a="saveBackup" ${count?'':'disabled'}>Export checkpoints</button></div>`);};
+ACT.ambientToggle=()=>{S.resortAmbient=!S.resortAmbient;save();if(S.resortAmbient)ac();ACT.resortSettings();};
+ACT.resortSfx=()=>{S.sound=!S.sound;save();ACT.resortSettings();};
+ACT.resortEco=()=>{S.resortEco=!S.resortEco;save();ACT.resortSettings();};

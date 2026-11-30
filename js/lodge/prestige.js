@@ -14,6 +14,11 @@ drawHubStatic=function(){ const n=Math.min(8,S.prestige||0); if(n===HUB_STARS&&H
   if(n>=5){ for(let y=182;y<PH;y+=10) for(let xx=0;xx<PW;xx+=10){ R(xx,y,10,10,((xx+y)/10)%2?'#a89478':'#8a7860'); R(xx,y,10,1,'rgba(255,240,210,.25)'); if(r()<.3) R(xx+r()*8,y+r()*8,3,1,'#6a5a46'); } }
   if(n>=2){ R(70,186,52,PH-186,'#7a1020'); R(70,186,2,PH-186,'#c8a45c'); R(120,186,2,PH-186,'#c8a45c'); for(let y=192;y<PH;y+=14) R(78,y,36,1,'#9a1a2c'); }
   if(n>=8){ const cx=96,cy=238; for(let k=0;k<8;k++){ const a=k/8*Math.PI*2; for(let d=2;d<14;d++) R(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.6,1,1,k%2?'#ffd84a':'#fff3b0'); } R(cx-2,cy-1,5,3,'#ffffff'); }
+  // Prestige flooring is behind architectural fixtures, not painted over them.
+  // Recover the foreground from the cached base after laying the new carpet/marble.
+  for(const [a,b,w,h] of [[154,187,38,81],[54,186,22,22],[116,186,22,22],[24,240,52,24],[0,284,88,36],[104,274,88,46]]){
+    x.drawImage(base,a,b,w,h,a,b,w,h);
+  }
   if(n>=7){ R(0,150,PW,2,'#ffd84a'); R(0,180,PW,1,'#ffd84a'); for(const bx of [0,46,92,138,184]) R(bx,14,8,2,'#ffd84a'); }
   if(n>=1){ R(8,20,176,7,'#5a0f1e'); R(8,20,176,1,'#ffd84a'); R(8,26,176,1,'#ffd84a'); const w=n*10; for(let k=0;k<n;k++) star(96-w/2+5+k*10,23,'#ffd84a');
     for(const bx of [0,46,92,138,184]) R(bx,0,8,3,'#ffd84a'); }

@@ -28,6 +28,7 @@ function hpBody(tab,H,i){
       <div class="hp-tiles">${BACTS.map(([a,v,t,j],n)=>{ const ok=canDo(j), [ic,...rest]=t.split(' '); return `<button class="hp-tile ${ok?'':'off'}" style="--d:${n*40}ms" data-lg="${a}" data-v="${v}" ${ok?'':'disabled'}><span>${ic}</span><small>${trialHas(j)?'★ ':''}${esc(rest.join(' '))}</small></button>`; }).join('')}</div>`; }
   if(tab==='rooms'){ const next=HOMES[i+1]&&!HOMES[i+1].owner?HOMES[i+1]:null, L=myLevel();
     return `<div class="hp-rooms">${H.rooms.map((r,n)=>`<button class="hp-room ${r===curRoom()?'on':''}" style="--d:${n*50}ms" data-lg="homeRoom" data-v="${r}"><canvas data-room="${r}" width="${PW}" height="${PH}"></canvas><small>${esc(roomLabel(r))}</small></button>`).join('')}</div>
+      <div class="hp-finish"><b>Room finishes</b><small>Change the current room's walls &amp; floor without moving furniture.</small><div class="hp-finish-grid">${Object.keys(ROOM_FINISHES).map(k=>`<button class="hp-finish-swatch ${roomFinish(curRoom())===k?'on':''}" data-lg="hpFinish" data-v="${k}" style="--sw:${ROOM_FINISHES[k]?.w1||'#775736'}">${k}</button>`).join('')}</div></div>
       ${H.rooms.includes('green')?'<button class="hp-big" data-lg="homeGolf">⛳ Practise · 2× XP</button>':''}
       ${next?`<div class="hp-next"><span>🏡 ${esc(next.name)}</span><i><u style="width:${Math.min(100,Math.round(L/next.lv*100))}%"></u></i><small>Lv ${L} / ${next.lv}</small></div>`:''}`; }
   if(tab==='security'){ const cams=Math.min(H.windows,camsOwned());
@@ -48,7 +49,7 @@ function hpBody(tab,H,i){
 }
 function hpAfter(box,H,i){
   // room thumbnails
-  box.querySelectorAll('canvas[data-room]').forEach(cv=>{ const x=cv.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(drawHomeBg(i,cv.dataset.room,H.windows,Math.min(H.windows,camsOwned())),0,0);
+  box.querySelectorAll('canvas[data-room]').forEach(cv=>{ const x=cv.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(drawHomeBg(i,cv.dataset.room,H.windows,Math.min(H.windows,camsOwned()),roomFinish(cv.dataset.room)),0,0);
     const list=cv.dataset.room===curRoom()?S.lodge.room:(S.lodge.rooms||{})[cv.dataset.room]; (Array.isArray(list)?list:[]).forEach(p=>DECOR_ART[p.id]&&DECOR_ART[p.id](x,p.x,p.y,0)); });
   // score count-up
   const cnt=box.querySelector('.hp-count'); if(cnt){ const to=+cnt.dataset.to, t0=performance.now(); const step=n=>{ const k=Math.min(1,(n-t0)/900); cnt.textContent=Math.round(to*(1-Math.pow(1-k,3))).toLocaleString(); if(k<1&&document.body.contains(cnt)) requestAnimationFrame(step); }; requestAnimationFrame(step); }
@@ -66,4 +67,4 @@ function hpAfter(box,H,i){
       HP.raf=requestAnimationFrame(draw); };
     draw(); }
 }
-Object.assign(LG_ACT,{ hpTab:b=>{ HP.tab=b.dataset.v; tone(700,.03,'square',.02); homeOpen(); } });
+Object.assign(LG_ACT,{ hpFinish:b=>{const k=b.dataset.v;if(!Object.hasOwn(ROOM_FINISHES,k))return;S.lodge.finishes=S.lodge.finishes||{};S.lodge.finishes[curRoom()]=k;save();homeOpen();}, hpTab:b=>{ HP.tab=b.dataset.v; tone(700,.03,'square',.02); homeOpen(); } });

@@ -81,7 +81,8 @@ function makeRoom(host){
   const {c,ctx}=makeCanvas(host);
   const snow=snowField(16,61,{x:68,y:32,w:32,h:48});
   const me={x:150,y:262,tx:150,ty:262,face:-1,speed:40,walkT:0};
-  const ED={on:false,drag:null,sel:null,moved:false,min:false};
+  const ED={on:false,drag:null,sel:null,moved:false,min:false,undo:[]};
+  const remember=()=>{ED.undo.push(JSON.parse(JSON.stringify(S.lodge.room||[])));if(ED.undo.length>15)ED.undo.shift();};
   const loop=makeLoop((t,dt)=>{
     ctx.drawImage(drawRoomStatic(),0,0);
     const plain=typeof roomPlain==='function'&&roomPlain();   // vault room and putting green: no window, no trophy shelf (js/lodge/home.js)
@@ -110,10 +111,10 @@ function makeRoom(host){
   const inR=(R,px,py)=>px>=R.x&&px<R.x+R.w&&py>=R.y&&py<R.y+R.h;
   c.addEventListener('pointerdown',e=>{
     const [px,py]=toRoom(e);
-    if(ED.on){ const p=hitDecor(px,py); ED.sel=p||null; ED.moved=false; if(p){ ED.drag={p,ox:px-p.x,oy:py-p.y}; c.setPointerCapture(e.pointerId); trayFade(true); } roomTray(); return; }
+    if(ED.on){ const p=hitDecor(px,py); ED.sel=p||null; ED.moved=false; if(p){ remember(); ED.drag={p,ox:px-p.x,oy:py-p.y}; c.setPointerCapture(e.pointerId); trayFade(true); } roomTray(); return; }
   });
   c.addEventListener('pointermove',e=>{ if(!ED.on||!ED.drag) return; const [px,py]=toRoom(e), {p,ox,oy}=ED.drag; const [nx,ny]=clampDecor(ITEM[p.id],Math.round(px-ox),Math.round(py-oy)); if(nx!==p.x||ny!==p.y){ p.x=nx; p.y=ny; ED.moved=true; } });
-  c.addEventListener('pointerup',()=>{ trayFade(false); if(ED.drag){ ED.drag=null; if(ED.moved){ save(); tone(500,.04,'square',.02); } } });
+  c.addEventListener('pointerup',()=>{ trayFade(false); if(ED.drag){ ED.drag=null; if(ED.moved){ save(); tone(500,.04,'square',.02); }else ED.undo.pop(); roomTray(); } });
   c.addEventListener('click',e=>{
     if(ED.on) return;
     const [px,py]=toRoom(e);
@@ -141,7 +142,7 @@ function makeRoom(host){
       const b=fit(it,Z,L,score); if(!b){ left++; continue; }
       const [x,y]=clampDecor(it,b.x,b.y); const box={id:it.id,x,y,w:it.w,h:it.h}; L.push(box); out.push({id:it.id,x,y});
     }
-    S.lodge.room=out; ED.sel=null; save(); roomTray();
+    remember(); S.lodge.room=out.concat((S.lodge.room||[]).filter(p=>p&&!ITEM[p.id])); ED.sel=null; save(); roomTray();
     [523,659,784,1047].forEach((f,i)=>tone(f,.08,'square',.04,i*.06));
     toast(out.length?`Arranged ${out.length} piece${out.length>1?'s':''}`+(left?` · ${left} didn’t fit`:''):'Buy some decor from Silas first','gold');
   }
@@ -153,7 +154,7 @@ function makeRoom(host){
     const unplaced=ITEMS.filter(i=>i.cat==='decor'&&owns(i.id)&&!placed().some(p=>p.id===i.id));
     box.classList.toggle('min',ED.min);
     box.innerHTML=`<div class="lg-tray-h">${ED.sel?`<span>${esc(ITEM[ED.sel.id].name)}</span>${typeof gearUpBtn==='function'?gearUpBtn(ED.sel.id):''}<button class="lg-btn" data-lg="decStore">Store it</button>`:`<span>${unplaced.length?(ED.min?unplaced.length+' pieces to place':'Tap a piece to place it · drag to move'):(placed().length?'Drag pieces to move them':'Buy decor from Silas the merchant')}</span>`}
-        <button class="lg-btn" data-lg="decArrange">Arrange for me</button><button class="lg-btn lg-round" data-lg="decMin" aria-label="${ED.min?'Show pieces':'Hide pieces'}">${ED.min?'▲':'▼'}</button></div>
+        <button class="lg-btn" data-lg="decUndo" ${ED.undo.length?'':'disabled'}>Undo</button><button class="lg-btn" data-lg="decArrange">Arrange</button><button class="lg-btn lg-round" data-lg="decMin" aria-label="${ED.min?'Show pieces':'Hide pieces'}">${ED.min?'▲':'▼'}</button></div>
       <div class="lg-tray-list">${unplaced.map(i=>`<button class="lg-item" data-lg="decPlace" data-id="${i.id}"><span class="lg-ic" data-ic="${i.id}"></span><span class="lg-in">${esc(i.name)}</span></button>`).join('')}</div>`;
     box.querySelectorAll('[data-ic]').forEach(s=>s.appendChild(iconCanvas(ITEM[s.dataset.ic],1)));
   }
@@ -161,8 +162,9 @@ function makeRoom(host){
     setEdit(on){ ED.on=on; ED.sel=null; ED.drag=null; let box=LODGE.el.querySelector('.lg-tray');
       if(on&&!box){ box=document.createElement('div'); box.className='lg-tray'; LODGE.el.querySelector('.lg-stage').appendChild(box); }
       if(!on&&box) box.remove(); if(on) roomTray(); save(); },
-    place(id){ const it=ITEM[id]; if(!it||!owns(id)||placed().some(p=>p.id===id)) return; const n=placed().length, [x,y]=clampDecor(it,Math.round(96-it.w/2)+(n%3-1)*24,(it.wall?100:226)+(n%2)*14); const p={id,x,y}; S.lodge.room=(Array.isArray(S.lodge.room)?S.lodge.room:[]).concat(p); ED.sel=p; ED.min=true; save(); tone(784,.08,'square',.04); roomTray(); },
-    store(){ if(!ED.sel) return; S.lodge.room=(Array.isArray(S.lodge.room)?S.lodge.room:[]).filter(p=>p!==ED.sel); ED.sel=null; save(); roomTray(); },
+    undo(){if(!ED.undo.length)return;S.lodge.room=ED.undo.pop();ED.sel=null;save();roomTray();},
+    place(id){ const it=ITEM[id]; if(!it||!owns(id)||placed().some(p=>p.id===id)) return; const n=placed().length, [x,y]=clampDecor(it,Math.round(96-it.w/2)+(n%3-1)*24,(it.wall?100:226)+(n%2)*14); const p={id,x,y}; remember(); S.lodge.room=(Array.isArray(S.lodge.room)?S.lodge.room:[]).concat(p); ED.sel=p; ED.min=true; save(); tone(784,.08,'square',.04); roomTray(); },
+    store(){ if(!ED.sel) return; remember(); S.lodge.room=(Array.isArray(S.lodge.room)?S.lodge.room:[]).filter(p=>p!==ED.sel); ED.sel=null; save(); roomTray(); },
   };
   return api;
 }
@@ -177,6 +179,7 @@ function openTrophies(){
 Object.assign(LG_ACT,{
   decorate:()=>{ const r=LODGE.room; if(!r) return; r.setEdit(!r.ED.on); setHud('room'); },
   decPlace:b=>LODGE.room&&LODGE.room.place(b.dataset.id),
+  decUndo:()=>LODGE.room&&LODGE.room.undo(),
   decStore:()=>LODGE.room&&LODGE.room.store(),
   decArrange:()=>LODGE.room&&LODGE.room.arrange(),
   decMin:()=>{ const r=LODGE.room; if(!r) return; r.ED.min=!r.ED.min; r.tray(); },

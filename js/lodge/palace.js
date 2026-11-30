@@ -74,7 +74,7 @@ function palStatic(x,room,cams){
   if(room==='game'){ label('GAME ROOM'); }
 }
 const _drawHomeBgP=drawHomeBg;
-drawHomeBg=function(tier,room,wins,cams){ const c=_drawHomeBgP(tier,room,wins,cams); if(tier===PALACE&&!c._pal){ palStatic(c.getContext('2d'),room,cams); c._pal=1; } return c; };
+drawHomeBg=function(tier,room,wins,cams,finish='original'){ const c=_drawHomeBgP(tier,room,wins,cams,finish); if(tier===PALACE&&!c._pal){ palStatic(c.getContext('2d'),room,cams); c._pal=1; } return c; };
 
 // Things that move, drawn every frame on top.
 const PAL_CV=document.createElement('canvas'); PAL_CV.width=PW; PAL_CV.height=PH;

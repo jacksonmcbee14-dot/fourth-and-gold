@@ -78,6 +78,7 @@ function makeLoop(draw){
     raf=0;
     if(!on||document.hidden)return;
     if(!t0)t0=now;
+    if(S.resortEco&&last&&now-last<30){raf=requestAnimationFrame(tick);return;}
     const dt=Math.min(50,now-(last||now)); last=now;
     draw((now-t0)/1000,dt/1000);
     if(on&&!document.hidden&&!raf)raf=requestAnimationFrame(tick);

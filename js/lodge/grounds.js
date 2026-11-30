@@ -173,6 +173,23 @@ function wdNearL(){ const [tx,ty]=wdMeT(); return wdGen().L.find(o=>Math.abs(o.d
 function wdName(o){ if(o.k==='golf') return courseName(o.course); if(o.k==='track') return (HTRACKS[o.track]||{}).name||'Race track'; if(o.k==='marsh') return HU_MARSH[o.m].name; return o.name; }
 
 function wdFree(px,py){ for(const [ox,oy] of [[-4,-1],[4,-1],[-4,-5],[4,-5]]) if(!wdPass(Math.floor((px+ox)/16),Math.floor((py+oy)/16))) return false; return true; }
+// Visual-only resort life. No changes to seed, discoveries, rewards or collision map.
+function wdDay(t){const phase=(Date.now()/720000)%1;return {light:Math.cos((phase-.5)*Math.PI*2),label:phase<.25?'Dawn':phase<.65?'Day':phase<.8?'Dusk':'Night'};}
+function wdLife(x,t,cx,cy,Wd,VW,VH){
+  for(let i=0;i<Wd.L.length;i++){const o=Wd.L[i];if(!regOpen(o.reg)||!['home','golf','track','stables','dogpark','lookout','soak'].includes(o.k))continue;
+    const [dx,dy]=o.door, phase=(t*.18+i*.37)%2, tx=dx+(phase<1?-1:1),ty=dy;
+    const ok=wdPass(tx,ty), px=(ok?tx:dx)*16+8+Math.round(Math.sin(t*.8+i)*3)-cx,py=dy*16+14-cy;
+    if(px<0||py<0||px>VW||py>VH)continue;
+    drawPerson(x,i%2?'merchant':'bartender','idle'+(Math.sin(t*.8+i)>.97?1:0),null,px,py,i%2?1:-1);
+  }
+}
+function wdAtmosphere(x,t,dt,R,VW,VH){
+  const day=wdDay(t), night=Math.max(0,-day.light);x.fillStyle='rgba(20,22,55,'+(night*.25).toFixed(3)+')';x.fillRect(0,0,VW,VH);
+  const wet=['lawn','lake','falls','bayou'].includes(R.id)&&Math.sin(Date.now()/1800000+REG.indexOf(R)*3)>0.85;
+  if(wet){x.fillStyle='rgba(105,161,205,.12)';x.fillRect(0,0,VW,VH);x.fillStyle='rgba(188,223,246,.38)';for(let i=0;i<25;i++){const px=(i*67+t*18)%VW,py=(i*131+t*85)%VH;x.fillRect(Math.round(px),Math.round(py),1,4);}}
+  if(R.id==='falls'||R.id==='marsh'){for(let i=0;i<4;i++){x.fillStyle='rgba(220,238,240,.045)';x.fillRect((t*5+i*77)%(VW+48)-48,Math.round(VH*.35+i*28),48,5);}}
+  const label=day.label+(wet?' · Rain':'');if(GR.atmosLabel!==label){GR.atmosLabel=label;const el=GR.el&&GR.el.querySelector('.gr-zone b');if(el)el.textContent=R.name+' · '+label;}
+}
 function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW, VH=GR.VH;
   const J=GR.joy; if(J&&(J.dx||J.dy)){ m.path=null; m.arrive=null; const sp=88*dt*Math.min(1,Math.hypot(J.dx,J.dy)), nx=m.x+J.dx*sp, ny=m.y+J.dy*sp;
     if(wdFree(nx,m.y)) m.x=nx; if(wdFree(m.x,ny)) m.y=ny; if(Math.abs(J.dx)>.15) m.face=J.dx<0?-1:1; m.walk+=dt; m.moving=true; } else m.moving=false;
@@ -198,6 +215,7 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
   GR.forage=GR.forage||wdForage(); for(const f of GR.forage){ if(W.forage.includes(f.n)) continue; const X=f.x*T-cx+8, Y=f.y*T-cy+8+Math.round(Math.sin(t*3+f.n)*2); if(X<-8||Y<-8||X>VW+8||Y>VH+8) continue;
     x.fillStyle=(t*4+f.n)%2<1?'#fff6c0':'#ffd84a'; x.fillRect(X-1,Y-3,2,7); x.fillRect(X-3,Y-1,7,2); x.fillStyle='#ffffff'; x.fillRect(X,Y,1,1);
     if(Math.abs(m.x-(f.x*T+8))<10&&Math.abs(m.y-(f.y*T+15))<12) wdForageGet(f); }
+  wdLife(x,t,cx,cy,Wd,VW,VH);
   const fr=(m.path&&m.path.length)||m.moving?'walk'+((m.walk*8|0)%4):'idle0', spr=personSprite('player',fr,typeof lodgeLook==='function'?lodgeLook():null);
   // your pet trots along on a leash a few steps behind (drawn behind or in front of you by depth)
   const P=S.pet, pp=GR.pet; if(P&&pp){ const dx=m.x-pp.x, dy=m.y-pp.y, d=Math.hypot(dx,dy); pp.moving=d>18; if(d>18){ const st=Math.min(d-16,(d>60?160:95)*dt); pp.x+=dx/d*st; pp.y+=dy/d*st; if(Math.abs(dx)>1) pp.face=dx<0?-1:1; pp.walk+=dt; pp.dist+=st; }
@@ -214,7 +232,9 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
   if(R.tint){ x.fillStyle=R.tint; x.fillRect(0,0,VW,VH); }
   if(R.dark){ const g=x.createRadialGradient(m.x-cx,m.y-cy-10,12,m.x-cx,m.y-cy-10,95); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,10,.72)'); x.fillStyle=g; x.fillRect(0,0,VW,VH); }
   wdWeather(x,t,dt,R);
-  if(ri!==GR.ri){ GR.ri=ri; wdHud(true); }
+  wdAtmosphere(x,t,dt,R,VW,VH);
+  if(typeof resortFootstep==='function'&&((m.path&&m.path.length)||m.moving))resortFootstep(Wd.map[Wd.I(mtx,mty)]);
+  if(ri!==GR.ri){ GR.ri=ri; GR.atmosLabel=''; wdHud(true); }
   const nl=wdNearL(), act=GR.el.querySelector('.gr-act'), key=nl?nl.k+(nl.m??nl.course??nl.track??''):''; if(act.dataset.v!==key){ act.dataset.v=key; act.innerHTML=nl?`${nl.ic} <b>${esc(wdName(nl))}</b>`:''; act.classList.toggle('on',!!nl); }
   wdSee(Math.floor(mtx/8),Math.floor(mty/8),2); }
 function wdSee(bx,by,r){ const W=wdState(), cols=Math.ceil(WD.W/8), rows=Math.ceil(WD.H/8); if(W.seen.length!==cols*rows) W.seen='0'.repeat(cols*rows); let s=W.seen, ch=false;
@@ -271,9 +291,9 @@ function wdLookout(o){ const Wd=wdGen(), R=REG[o.reg], sw=96, sh=72, x0=Math.max
 function wdDiscovered(o,W=wdState()){const cols=Math.ceil(WD.W/8);return [o.door,[o.x,o.y]].some(([x,y])=>W.seen[Math.floor(y/8)*cols+Math.floor(x/8)]==='1');}
 function wdMapDestinations(Wd,W){return [['golf','Golf courses','⛳'],['track','Horse racing','🏇'],['marsh','Duck Hunt','🦆']].map(([kind,title,icon])=>{
   const all=Wd.L.filter(o=>o.k===kind), found=all.filter(o=>wdDiscovered(o,W)&&regOpen(o.reg));
-  return `<section class="wd-dest"><header><strong>${icon} ${title}</strong><small>${found.length} / ${all.length} found</small></header>${found.length?found.map(o=>`<button class="wd-dest-btn" data-a="wdMapTravel" data-i="${Wd.L.indexOf(o)}"><span>${esc(wdName(o))}</span><b>Visit ›</b></button>`).join(''):'<p>Explore the Grounds to discover destinations.</p>'}</section>`;
+  return `<section class="wd-dest"><header><strong>${icon} ${title}</strong><small>${found.length} / ${all.length} found</small></header>${found.length?found.map(o=>`<button class="wd-dest-btn" data-a="wdMapTravel" data-i="${Wd.L.indexOf(o)}" ${kind==='marsh'&&wdStars()<1?'disabled':''}><span>${esc(wdName(o))}</span><b>${kind==='marsh'&&wdStars()<1?'Prestige 1':'Travel ›'}</b></button>`).join(''):'<p>Explore the Grounds to discover destinations.</p>'}</section>`;
 }).join('');}
-ACT.wdMapTravel=el=>{if(!GR.open)return;const o=wdGen().L[Number(el.dataset.i)];if(!o||!['golf','track','marsh'].includes(o.k)||!regOpen(o.reg)||!wdDiscovered(o))return;closeModal();wdWalkTo(o.door[0],o.door[1],()=>{if(GR.open&&!GR.paused&&regOpen(o.reg)&&wdDiscovered(o))wdAct(o);});};
+ACT.wdMapTravel=el=>{if(!GR.open)return;const o=wdGen().L[Number(el.dataset.i)];if(!o||!['golf','track','marsh'].includes(o.k)||!regOpen(o.reg)||!wdDiscovered(o))return;if(o.k==='marsh'&&wdStars()<1)return;const at=wdNearPass(o.door[0],o.door[1]);if(!at)return;closeModal();GR.me.path=[];GR.me.arrive=null;GR.me.x=at[0]*16+8;GR.me.y=at[1]*16+15;GR.ri=-1;toast('Arrived at '+wdName(o),'gold');};
 function wdMapOpen(){ const Wd=wdGen(), s=2, c=document.createElement('canvas'); let W=wdState(); c.width=WD.W*s; c.height=WD.H*s; const x=c.getContext('2d'), cols=Math.ceil(WD.W/8);
   const col={1:'#c8a06a',2:'#3a7ad0',3:'#1e5a2a',4:'#7a7a88',5:'#2a1c3c',6:'#8a5a2a',8:'#6a7a2a',9:'#a85a3a',10:'#bfe2f6',11:'#3ad0c8',12:'#ecd6a0',13:'#163a7a',14:'#a85a3a'};
   if(W.seen.length!==cols*Math.ceil(WD.H/8)){wdSee(0,0,0);W=wdState();}

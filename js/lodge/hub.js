@@ -187,6 +187,7 @@ function makeHub(host,onSpot){
     const bob=!moving&&Math.sin(t*2)>.6?1:0, fr=moving?'walk'+((me.walkT*10|0)%4):(Math.sin(t*.8)>.97?'idle1':'idle0');
     drawPerson(ctx,'player',fr,lodgeLook(),me.x,me.y+bob,me.face);
     drawHeld(ctx,me.x,me.y+bob,me.face,t);
+    if(moving&&typeof resortFootstep==='function')resortFootstep(6);
     if(moving){const k=.5+.3*Math.sin(t*7);ctx.globalAlpha=k;rect(ctx,me.tx-4,me.ty,9,1,LP.brass2);rect(ctx,me.tx-4,me.ty-2,1,3,LP.brass2);rect(ctx,me.tx+4,me.ty-2,1,3,LP.brass2);ctx.globalAlpha=1;}
     // tap flash
     if(flash){ const k=(performance.now()-flash.at)/350; if(k>=1) flash=null; else { ctx.globalAlpha=.45*(1-k); rect(ctx,flash.x,flash.y,flash.w,flash.h,LP.brass2); ctx.globalAlpha=1; } }

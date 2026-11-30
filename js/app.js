@@ -23,15 +23,17 @@ function render(){
   $('#bankVal').textContent=bank$(S.bank);
   const m=$('#mode'); m.classList.toggle('casino',S.mode==='casino');
   m.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));
-  const tabs=S.mode==='football'?FTABS:CTABS, cur=S.mode==='football'?S.ftab:S.ctab;
+  const casino=S.mode==='casino', direct=['slots','blackjack','ranks'], cur=S.mode==='football'?S.ftab:S.ctab;
+  const other=CTABS.find(t=>t[0]===cur&&!direct.includes(cur));
+  const tabs=casino?[CTABS[0],CTABS[2],['games',other?other[1]:'Games ▾',other?other[2]:'dice'],CTABS[6]]:FTABS;
   const tabbar=$('#tabbar');
-  const existing=Array.from(tabbar.querySelectorAll('button[data-a="tab"]'));
-  if(existing.length!==tabs.length||existing.some((b,i)=>b.dataset.v!==tabs[i][0])){
+  const existing=Array.from(tabbar.querySelectorAll('button[data-v]'));
+  if(existing.length!==tabs.length||existing.some((b,i)=>b.dataset.v!==tabs[i][0]||b.dataset.label!==tabs[i][1])){
     tabbar.style.gridTemplateColumns=`repeat(${tabs.length},minmax(0,1fr))`;
-    tabbar.innerHTML=tabs.map(([k,l,ic])=>`<button data-a="tab" data-v="${k}">${IC[ic]}<span>${l}</span></button>`).join('');
+    tabbar.innerHTML=tabs.map(([k,l,ic])=>`<button data-a="${k==='games'?'casinoGames':'tab'}" data-v="${k}" data-label="${l}">${IC[ic]}<span>${l}</span></button>`).join('');
   }
   tabbar.querySelectorAll('button').forEach(b=>{
-    const active=b.dataset.v===cur;
+    const active=b.dataset.v===cur||(casino&&b.dataset.v==='games'&&!!other);
     b.classList.toggle('on',active);
     if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
@@ -46,6 +48,8 @@ function render(){
   animateRings(); slipBar(); if(S.mode==='casino'&&S.ctab==='slots'&&!S.howto.slots) slUI();
 }
 const ACT={
+  casinoGames:()=>{openSheetHTML(`<div class="eyebrow">Explore the casino</div><div class="casino-game-menu">${CTABS.map(([k,l,ic])=>`<button class="casino-game-option ${S.ctab===k?'on':''}" data-a="casinoSelect" data-v="${k}">${IC[ic]}<span>${l}</span><b>${S.ctab===k?'Current':'›'}</b></button>`).join('')}</div>`);},
+  casinoSelect:el=>{closeSheet();ACT.tab(el);},
   mode:el=>{SL.auto=0;S.mode=el.dataset.v;save();scrollTo(0,0);render();},
   tab:el=>{if(S.mode==='football')S.ftab=el.dataset.v;else{if(el.dataset.v!=='slots')SL.auto=0;S.ctab=el.dataset.v;}save();scrollTo(0,0);render();},
   lg:el=>{S.lg=el.dataset.v;save();render();},
