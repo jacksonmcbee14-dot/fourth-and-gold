@@ -116,12 +116,18 @@ function paintCourse(){
     if(t==='fair'||t==='tee') k=Math.floor(wy/9)&1;                  // mown stripes
     if(t==='green') k=(Math.floor(wx/3)+Math.floor(wy/3))&1;          // checkerboard cut
     if(t==='water') k=((Math.floor(wx*.8+Math.sin(wy*.6)*1.5))%5===0)?1:0;
-    const col=rgb(pal[k]), i=(Y*PW+X)*4; D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=255;
+    const col=rgb(pal[k]), i=(Y*PW+X)*4;
+    // A world-anchored, deterministic grain means the grass never swims as the camera moves.
+    const z=((Math.imul(Math.floor(wx*5),1597334677)^Math.imul(Math.floor(wy*5),3812015801))>>>0)%17-8;
+    const shade=t==='water'?z*.45:t==='sand'?z*.95:t==='oob'?z*.3:z*.65;
+    D[i]=col[0]+shade;D[i+1]=col[1]+shade;D[i+2]=col[2]+shade;D[i+3]=255;
   }
   x.putImageData(img,0,0);
   // edges: darken the pixel where the terrain changes, so shapes read clearly
   const EDGE={3:'rgba(20,70,30,.35)',4:'rgba(120,90,40,.4)',5:'rgba(10,30,60,.35)'};
   for(let Y=1;Y<PH;Y++) for(let X=1;X<PW;X++){ const i=Y*PW+X, k=T[i], col=EDGE[k]; if(col&&(T[i-PW]!==k||T[i-1]!==k)){ x.fillStyle=col; x.fillRect(X,Y,1,1); } }
+  // Ground detail is cached with the course, not drawn on every animation frame.
+  for(let Y=2;Y<PH-2;Y+=3)for(let X=2;X<PW-2;X+=3){const k=T[Y*PW+X],v=((X*71+Y*137)%31);if(k===0&&v<4){rect(x,X,Y,1,2,'rgba(15,50,22,.22)');rect(x,X+1,Y-1,1,2,'rgba(238,255,171,.16)');}else if(k===5&&v<5&&T[Y*PW+X+1]===5){rect(x,X,Y,2,1,'rgba(255,255,255,.26)');}else if(k===4&&v<4){rect(x,X,Y,2,1,'rgba(91,60,26,.14)');}}
   // out-of-bounds stakes
   for(let y=-10;y<H.len+40;y+=14) for(const sx of [-H.hw,H.hw]){ const [X,Y]=toS(sx,y,cam); if(X>-2&&X<PW+2){ rect(x,X,Y-3,1,3,'#f3ead8'); } }
   // tee markers
@@ -137,7 +143,7 @@ function paintCourse(){
     rect(x,X-Math.max(1,r*.12),Y-r*.2,Math.max(2,r*.24),r*.45,'#4a3220');
     const layers=3; for(let i=0;i<layers;i++){ const w=r*(1-i*.28), top=Y-r*.25-i*r*.42-r*.5;
       for(let yy=0;yy<r*.6;yy++){ const ww=w*(yy/(r*.6)); rect(x,X-ww,top+yy,ww*2,1,P.leaf[(i+yy)%2?0:1]); }
-      rect(x,X-w*.6,top+r*.55,w*.3,1,P.tip); }
+      rect(x,X-w*.6,top+r*.55,w*.3,1,P.tip);rect(x,X-w*.45,top+r*.42,Math.max(1,w*.15),1,P.tip); }
   }
   return c;
 }
@@ -293,7 +299,7 @@ function golfDraw(t,dt){
   rect(x,cX-u,cY-u*.5,u*2,u,'#121216');
   for(let i=0;i<ph;i++) rect(x,cX,cY-i-1,1,1,P.pole==='cane'?((i>>1)%2?'#f3ead8':'#d0303a'):P.pole);
   const wave=Math.sin(t*6)>0?1:0;
-  rect(x,cX+1,cY-ph,5,4,P.flag); rect(x,cX+5+wave,cY-ph+1,2,2,P.flag);
+  rect(x,cX-2,cY,5,1,'rgba(0,0,0,.25)');rect(x,cX+1,cY-ph,5,4,P.flag); rect(x,cX+5+wave,cY-ph+1,2,2,P.flag);
   // aim line and landing spot
   const A=GOLF.anim, b=GOLF.ball;
   // the slope of the green: arrows around the cup point downhill, and a BREAK note
@@ -313,6 +319,7 @@ function golfDraw(t,dt){
   if(A&&A.kind==='fly'){
     A.t+=dt; const k=Math.min(1,A.t/A.dur), gx=A.from[0]+(A.to[0]-A.from[0])*k, gy=A.from[1]+(A.to[1]-A.from[1])*k, h=4*A.h*k*(1-k);
     const [X,Y]=toS(gx,gy); rect(x,X-1,Y,2,1,'rgba(0,0,0,.35)'); const lift=h*GOLF.cam.s*.7+Math.min(10,h*.5);
+    const trail=Math.min(k,.13);for(let j=1;j<=5;j++){const q=k-trail*j/5, [tx,ty]=toS(A.from[0]+(A.to[0]-A.from[0])*q,A.from[1]+(A.to[1]-A.from[1])*q), hh=4*A.h*q*(1-q);rect(x,tx,ty-1-hh*GOLF.cam.s*.7-Math.min(10,hh*.5),1,1,'rgba(255,255,255,'+(.46-j*.07)+')');}
     rect(x,X-1,Y-1-lift,2,2,'#ffffff');
     if(k>=1){ const to=A.to, from=A.from; GOLF.anim=null; golfLand(to,from); }
   } else {

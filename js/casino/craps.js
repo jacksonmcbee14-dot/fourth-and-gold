@@ -6,10 +6,10 @@ const dieHTML=(v,cls='')=>`<div class="die ${cls}">${[...Array(9)].map((_,i)=>`<
 function crZone(k,title,sub,extra=''){const v=CR.bets[k];const off=(k==='pass'||k==='dp')&&CR.point!=null&&!v;return `<button class="zone ${extra} ${off?'off':''} ${CR.flash[k]?'flash':''}" data-a="crbet" data-k="${k}"><b>${title}</b><span>${sub}</span>${v?`<span class="stack">${k$(v).replace('$','')}</span>`:''}</button>`;}
 function viewCraps(){
   const tot=Object.values(CR.bets).reduce((a,b)=>a+b,0);
-  return `<div class="felt">
+  return `<div class="felt craps-salon">
     <div class="puck ${CR.point?'on':'off'}">${CR.point?'ON '+CR.point:'OFF'}</div>
     <div class="label" style="margin-right:40px">Craps · ${CR.point?'Point is '+CR.point:'Come-out roll'}</div>
-    <div class="dice">${dieHTML(CR.dice[0],CR.rolling?'roll':'')}${dieHTML(CR.dice[1],'red'+(CR.rolling?' roll':''))}</div>
+    <div class="dice ${CR.rolling?'in-motion':''}">${dieHTML(CR.dice[0],CR.rolling?'roll':'')}${dieHTML(CR.dice[1],'red'+(CR.rolling?' roll':''))}</div>
     <div class="cmsg ${CR.mcls}">${CR.msg}</div>
     <div class="cboard">
       ${crZone('pass','Pass Line','7 or 11 wins now · then hit the point','wide')}
@@ -25,7 +25,7 @@ function viewCraps(){
 }
 function crRoll(){
   if(CR.rolling)return; CR.rolling=true; CR.msg='Dice are up…'; CR.mcls=''; CR.flash={}; render();
-  let n=0; const iv=setInterval(()=>{CR.dice=[1+rint(6),1+rint(6)];document.querySelectorAll('.die').forEach((d,i)=>d.outerHTML=dieHTML(CR.dice[i],i?'red roll':'roll'));if(++n>9){clearInterval(iv);crResolve();}},80);
+  let n=0; const iv=setInterval(()=>{CR.dice=[1+rint(6),1+rint(6)];document.querySelectorAll('#view .die').forEach((d,i)=>d.querySelectorAll('i').forEach((pip,j)=>pip.classList.toggle('on',PIPS[CR.dice[i]].includes(j))));if(++n>9){clearInterval(iv);crResolve();}},80);
 }
 function crResolve(){
   const [a,b]=[1+rint(6),1+rint(6)]; CR.dice=[a,b]; const s=a+b; CR.rolling=false;

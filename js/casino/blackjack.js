@@ -11,13 +11,13 @@ function viewBlackjack(){
   const h=BJ.hands[BJ.act];
   const canDouble=BJ.phase==='play'&&h&&h.cards.length===2&&S.bank>=h.bet;
   const canSplit=BJ.phase==='play'&&BJ.hands.length===1&&h&&h.cards.length===2&&cv(h.cards[0])===cv(h.cards[1])&&S.bank>=h.bet;
-  return `<div class="felt">
+  return `<div class="felt bj-salon">
     <div class="label">Blackjack pays 3 to 2 · Dealer stands on all 17s</div>
-    <div style="text-align:center;margin-top:12px"><div class="eyebrow" style="color:rgba(255,255,255,.55)">Dealer</div>
+    <div class="bj-dealer-stage" style="text-align:center;margin-top:12px"><div class="eyebrow" style="color:rgba(255,255,255,.55)">Dealer</div>
     <div class="hand" style="margin-top:8px">${BJ.dealer.map((c,i)=>cardHTML(c,{back:i===1&&!showD,d:i*120})).join('')||'<div style="height:88px"></div>'}</div>
     ${BJ.dealer.length?`<span class="htot">${dv}</span>`:''}</div>
     <div class="cmsg ${BJ.mcls}" style="margin:14px 0">${BJ.msg}</div>
-    <div class="bjhands">${BJ.hands.length?BJ.hands.map((hd,i)=>`<div class="bjhand ${BJ.phase==='play'&&i===BJ.act&&BJ.hands.length>1?'act':''}"><div class="hand">${hd.cards.map((c,j)=>cardHTML(c,{d:j*120})).join('')}</div><span class="htot">${hv(hd.cards).t}${hd.res?' · '+hd.res:''}</span><div class="small" style="margin-top:4px;color:rgba(255,255,255,.6)">${fmt$(hd.bet)}</div></div>`).join(''):'<div style="height:110px;display:grid;place-items:center;color:rgba(255,255,255,.4)">Your hand</div>'}</div>
+    <div class="bj-handoff"><span>Player table</span><i></i><span>4 &amp; G</span></div><div class="bjhands">${BJ.hands.length?BJ.hands.map((hd,i)=>`<div class="bjhand ${BJ.phase==='play'&&i===BJ.act&&BJ.hands.length>1?'act':''}"><div class="hand">${hd.cards.map((c,j)=>cardHTML(c,{d:j*120})).join('')}</div><span class="htot">${hv(hd.cards).t}${hd.res?' · '+hd.res:''}</span><div class="small" style="margin-top:4px;color:rgba(255,255,255,.6)">${fmt$(hd.bet)}</div></div>`).join(''):'<div style="height:110px;display:grid;place-items:center;color:rgba(255,255,255,.4)">Your hand</div>'}</div>
     ${BJ.phase==='bet'||BJ.phase==='done'?`${chipsHTML()}<div class="betinfo"><span>Bet <b>${fmt$(BJ.bet)}</b></span></div>
       <div class="cactions"><button class="btn sm ghost" data-a="bjclear">Clear</button><button class="btn sm ghost" data-a="bjadd">+ Add chip</button>${BJ.lastBet?`<button class="btn sm ghost" data-a="bjsame">Same bet</button>`:''}<button class="btn gold" data-a="bjdeal" ${!BJ.bet?'disabled':''}>Deal</button></div>`:
     `<div class="cactions" style="margin-top:16px"><button class="btn" data-a="bjhit" ${BJ.phase!=='play'?'disabled':''}>Hit</button><button class="btn gold" data-a="bjstand" ${BJ.phase!=='play'?'disabled':''}>Stand</button><button class="btn" data-a="bjdouble" ${canDouble?'':'disabled'}>Double</button><button class="btn" data-a="bjsplit" ${canSplit?'':'disabled'}>Split</button><button class="btn ghost" data-a="bjhint" ${BJ.phase!=='play'?'disabled':''}>Hint</button></div>`}

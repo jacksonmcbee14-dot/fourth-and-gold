@@ -114,8 +114,11 @@ const PB_BG={};
 function pbBg(st,acc,acc2){ const dpr=Math.min(2,devicePixelRatio||1), key=st.M.name+'|'+curTheme()+'|'+dpr; if(PB_BG[key]) return PB_BG[key];
   const c=document.createElement('canvas'); c.width=PB_W*dpr; c.height=PB_H*dpr; const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); const pal=st.pal;
   const g=x.createLinearGradient(0,0,0,PB_H); g.addColorStop(0,pal[0]); g.addColorStop(1,pal[1]); x.fillStyle=g; x.fillRect(0,0,PB_W,PB_H);
+  // Layered cabinet screenprint and metal playfield rails, cached at display density.
+  x.save();x.globalAlpha=.14;x.strokeStyle=acc2;x.lineWidth=1;for(let i=-PB_H;i<PB_W;i+=22){x.beginPath();x.moveTo(i,0);x.lineTo(i+PB_H,PB_H);x.stroke();}x.restore();
   pbArt(x,st.art,0,acc,acc2); x.globalAlpha=.07; x.font='170px serif'; x.textAlign='center'; x.fillText(st.art==='classic'?TTHEMES[curTheme()].icon:st.M.icon,170,420); x.globalAlpha=1;
   x.shadowColor=acc; x.shadowBlur=10; x.strokeStyle=acc; x.lineWidth=4; x.lineCap='round'; for(const w of st.walls){ x.beginPath(); x.moveTo(w[0],w[1]); x.lineTo(w[2],w[3]); x.stroke(); }
+  x.shadowBlur=0;x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1;for(const w of st.walls){x.beginPath();x.moveTo(w[0]-1,w[1]-1);x.lineTo(w[2]-1,w[3]-1);x.stroke();}x.strokeStyle=acc;
   x.lineWidth=2; x.beginPath(); x.moveTo(st.gate[0],st.gate[1]); x.lineTo(st.gate[2],st.gate[3]); x.stroke(); x.shadowBlur=0;
   for(const [ax,ay,bx,by] of st.slings){ x.strokeStyle='#ffffff'; x.lineWidth=5; x.beginPath(); x.moveTo(ax,ay); x.lineTo(bx,by); x.stroke(); }
   const keys=Object.keys(PB_BG); if(keys.length>8) delete PB_BG[keys[0]]; return PB_BG[key]=c; }
@@ -136,7 +139,7 @@ function pbDraw(st,t){ const x=PB.ctx, pal=pbPal(st), acc=pal[2], acc2=pal[3]||'
   for(const s of st.sets){ s.hit=Math.max(0,s.hit-1/60); x.fillStyle=s.lit?(s.done?'rgba(255,216,74,.9)':'rgba(255,240,200,.7)'):(s.done?'rgba(255,216,74,.18)':'rgba(255,255,255,.12)'); x.shadowColor='#ffd84a'; x.shadowBlur=s.lit?16:0;
     x.beginPath(); x.arc(s.x,s.y,12+(s.hit>0?3:0),0,7); x.fill(); x.shadowBlur=0; x.font='14px serif'; x.fillText(s.icon,s.x,s.y+5); }
   for(const f of st.flips){ const tip=f.tip||pbFlipTip(f,f.a); x.strokeStyle='#ffffff'; x.lineWidth=13; x.beginPath(); x.moveTo(f.px,f.py); x.lineTo(tip[0],tip[1]); x.stroke(); x.strokeStyle=acc; x.lineWidth=7; x.stroke(); }
-  for(const b of st.balls){ if(b.out) continue; const rg=x.createRadialGradient(b.x-2,b.y-3,1,b.x,b.y,PB_R); rg.addColorStop(0,'#ffffff'); rg.addColorStop(.5,'#cfd9e0'); rg.addColorStop(1,'#5a646c'); x.fillStyle=rg; x.beginPath(); x.arc(b.x,b.y,PB_R,0,7); x.fill(); }
+  for(const b of st.balls){ if(b.out) continue; if(Math.hypot(b.vx,b.vy)>120){x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=PB_R*.75;x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.x-b.vx*.022,b.y-b.vy*.022);x.stroke();}const rg=x.createRadialGradient(b.x-2,b.y-3,1,b.x,b.y,PB_R); rg.addColorStop(0,'#ffffff'); rg.addColorStop(.5,'#cfd9e0'); rg.addColorStop(1,'#5a646c'); x.fillStyle=rg; x.beginPath(); x.arc(b.x,b.y,PB_R,0,7); x.fill(); }
   // plunger
   const pw=PB.hold?Math.min(1,(performance.now()-PB.hold)/1000):0; x.fillStyle='#8a929e'; x.fillRect(330,606+pw*24,12,30); x.fillStyle=pw>.82&&pw<.93?'#3ad08a':'#e0203a'; x.fillRect(330,600-pw*60,12,pw*60);
   st.pops=st.pops.filter(p=>(p.t+=1/60)<1); for(const p of st.pops){ x.globalAlpha=1-p.t; x.fillStyle=p.col; x.font=`900 ${Math.round(13*p.size)}px sans-serif`; x.fillText(p.txt,p.x,p.y-p.t*40); } x.globalAlpha=1;
@@ -158,7 +161,7 @@ function pbTick(now){ const st=PB.st; if(!PB.cv||!document.body.contains(PB.cv))
   if(st&&st.phase==='bonus'){ st.bonusT+=1/60; st.bonusShown=Math.min(st.bonusLeft,st.bonusShown+st.bonusLeft/50+1); if(Math.random()<.3) PB.sfx(400+st.bonusShown/st.bonusLeft*800);
     if(st.bonusT>1.6){ st.score+=st.bonusLeft; st.ballN++; st.bonus={lanes:0,targets:0,bumps:0}; st.mult=1; if(st.ballN>3) pbOver(st); else { st.phase='play'; pbBallInLane(st); } } }
   PB.last=now; if(st) pbDraw(st,t); else pbIdle(t); PB.raf=requestAnimationFrame(pbTick); }
-function pbIdle(t){ const st=pbTable(pbMachine()); st.balls=[{x:170+Math.sin(t)*80,y:300+Math.cos(t*1.3)*120,vx:0,vy:0}]; st.bumpers.forEach((u,i)=>u.hit=Math.sin(t*3+i)>.7?.2:0); st.sets.forEach((s,i)=>s.lit=Math.sin(t*2+i)>0?1:0); pbDraw(st,t); }
+function pbIdle(t){ const machine=pbMachine(),key=machine.name+'|'+curTheme();if(PB.idleKey!==key||!PB.idleState){PB.idleKey=key;PB.idleState=pbTable(machine);}const st=PB.idleState; st.balls=[{x:170+Math.sin(t)*80,y:300+Math.cos(t*1.3)*120,vx:0,vy:0}]; st.bumpers.forEach((u,i)=>u.hit=Math.sin(t*3+i)>.7?.2:0); st.sets.forEach((s,i)=>s.lit=Math.sin(t*2+i)>0?1:0); pbDraw(st,t); }
 PB.sfx=f=>{ try{ tone(f,.04,'square',.025); }catch(e){} };
 function pbOver(st){ st.phase='over'; st.over=true; const P=pbMine(), paid=PB.paid||PB.stake, pay=boostRet(Math.round(paid*pbMult(st.score)),paid,PB.wx); if(pay) setBank(pay);   // old fashioned: ×3 on the winnings
   P.best=P.best||{}; const k=P.m; const pb=st.score>(P.best[k]||0); if(pb) P.best[k]=st.score; S.pinball=P; save(); if(typeof gainXP==='function') gainXP(10+Math.floor(st.score/20000),'Pinball');

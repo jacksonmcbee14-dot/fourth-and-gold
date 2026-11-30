@@ -8,9 +8,16 @@ const chipsHTML=()=>{ const m=typeof tableMin==='function'?tableMin():0, list=CH
 const chipsRow=list=>`<div class="chips">${list.map(([v,l,c])=>`<button class="chip ${S.chip===v?'on':''}" style="--cc:${c};--ct:${v===500000?'#2a1d15':'#f3ead8'}" data-a="chip" data-v="${v}"><span>${l}</span></button>`).join('')}<button class="chip custom ${list.some(c=>c[0]===S.chip)?'':'on'}" style="--cc:#121216;--ct:#ecd9a8" data-a="chipCustom" aria-label="Custom chip amount"><span>${list.some(c=>c[0]===S.chip)?'Custom':cmp$(S.chip).replace('$','')}</span></button></div>`;
 const SUITS=['♠','♥','♦','♣'], RN={11:'J',12:'Q',13:'K',14:'A'};
 function newDeck(n=1){const d=[];for(let k=0;k<n;k++)for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=rint(i+1);[d[i],d[j]]=[d[j],d[i]];}return d;}
+function cardFace(c){
+  const suit=SUITS[c.s], rank=RN[c.r]||c.r;
+  if(c.r>=11&&c.r<=13)return `<svg class="court-art" viewBox="0 0 40 56" aria-hidden="true"><rect x="1" y="1" width="38" height="54" rx="3" fill="none" stroke="currentColor" opacity=".5"/><g fill="currentColor"><path d="M8 18 11 7 19 13 25 6 31 13 34 7 34 19Z"/><circle cx="21" cy="24" r="8"/><path d="M9 52V43Q10 33 21 32T33 43V52Z"/><path d="M11 40 21 51 31 40 27 34 21 42 15 34Z" fill="#d4ad68"/></g><text x="20" y="47" text-anchor="middle" font-size="10" fill="#fff4d5">${rank}</text></svg>`;
+  if(c.r===14)return `<span class="ace-art">${suit}</span>`;
+  const n=c.r, rows=n===2?[1,1]:n===3?[1,1,1]:n===4?[2,2]:n===5?[2,1,2]:n===6?[2,2,2]:n===7?[2,1,2,2]:n===8?[2,1,2,1,2]:n===9?[2,2,1,2,2]:[2,2,2,2,2];
+  return `<span class="pip-grid">${rows.map((v,i)=>`<span class="pip-row ${i>=rows.length/2?'invert':''}">${Array.from({length:v},()=>`<b>${suit}</b>`).join('')}</span>`).join('')}</span>`;
+}
 function cardHTML(c,opts={}){
-  if(!c||opts.back) return `<div class="pcard back" style="animation-delay:${opts.d||0}ms"></div>`;
-  const red=c.s===1||c.s===2, r=RN[c.r]||c.r;
-  const fresh=!c._shown; c._shown=true;
-  return `<div class="pcard ${red?'red':''} ${opts.cls||''}" style="${fresh?`animation-delay:${opts.d||0}ms`:'animation:none'}" ${opts.attr||''}><div class="c1">${r}<small>${SUITS[c.s]}</small></div><div class="pip">${SUITS[c.s]}</div><div class="c2">${r}<small>${SUITS[c.s]}</small></div></div>`;
+  if(!c||opts.back){const fresh=!c||!c._backShown;if(c)c._backShown=true;return `<div class="pcard back" aria-label="Face-down card" style="${fresh?'animation-delay:'+(opts.d||0)+'ms':'animation:none'}"></div>`;}
+  const red=c.s===1||c.s===2, r=RN[c.r]||c.r, fresh=!c._shown, reveal=!!c._backShown&&!c._shown;
+  c._shown=true;
+  return `<div class="pcard ${red?'red':''} ${reveal?'reveal':''} ${opts.cls||''}" aria-label="${r} ${SUITS[c.s]}" style="${fresh?`animation-delay:${reveal?0:opts.d||0}ms`:'animation:none'}" ${opts.attr||''}><div class="c1">${r}<small>${SUITS[c.s]}</small></div><div class="pip">${cardFace(c)}</div><div class="c2">${r}<small>${SUITS[c.s]}</small></div></div>`;
 }

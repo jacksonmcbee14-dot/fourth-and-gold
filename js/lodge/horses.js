@@ -29,7 +29,8 @@ const HSPR={top:['............hh..','...........hhhe.','..........mhhhhn','....j
   legs:[['...l.l...l.l....','...l.l...l.l....','..k..k..k..k....'],['....l.l.l...l...','...l...l..l.l...','..k...k.k....k..']]};
 function drawHorse(x,H,cx,cy,frame,sc,silk,t){ sc=sc||1; const B=HBREEDS[H.breed]||HBREEDS.pony, rows=HSPR.top.concat(HSPR.legs[frame?1:0]), X=Math.round(cx-8*sc), Y=Math.round(cy-rows.length*sc);
   rows.forEach((r,yy)=>[...r].forEach((ch,xx)=>{ if(ch==='.') return; let c={h:B.coat,b:B.coat,l:B.coat,e:'#16161c',n:'#3a2a2a',k:'#2a2a30',j:silk||'#e0203a',t:B.mane,m:B.mane}[ch];
-    if(c==='rainbow') c=`hsl(${(xx*30+yy*20+(t||0)*200)%360},90%,62%)`; x.fillStyle=c; x.fillRect(X+xx*sc,Y+yy*sc,sc,sc); }));
+    if(c==='rainbow') c=`hsl(${(xx*30+yy*20+(t||0)*200)%360},90%,62%)`; x.fillStyle=c; x.fillRect(X+xx*sc,Y+yy*sc,sc,sc);
+    if(sc>=2&&['h','b','j','l'].includes(ch)){x.fillStyle=yy<5?'rgba(255,238,198,.15)':'rgba(22,12,15,.21)';x.fillRect(X+xx*sc,Y+yy*sc+(yy<5?0:sc-1),sc,1);} }));
   if(B.wings){ const f=Math.sin((t||0)*12)>0; x.fillStyle='#dff4ff'; for(let i=0;i<5;i++) x.fillRect(X+(5+i)*sc,Y+(f?3-i:4-Math.floor(i/2))*sc,sc,sc); } }
 
 /* ---------- The stables screen ---------- */
@@ -106,12 +107,22 @@ function hrDraw(t,dt){ const x=HR.ctx, R=HR.race;
     if(S.horse) drawHorse(x,S.horse,130,236,(t*2|0)%2,3,S.horse.silk,t); else ptext(x,'BUY A HORSE!',56,230,'#ffffff'); return; }
   hrRun(R,dt); const T=HTRACKS[R.track], me=R.field[0], cam=me.pos;
   rect(x,0,0,PW,110,T.sky); for(let i=0;i<5;i++){ const cx=((i*61-cam*.1)%240+240)%240-20; rect(x,cx,30+i*7,26,6,'#ffffff'); rect(x,cx+4,26+i*7,16,5,'#ffffff'); }
+  // Parallax showground: distant mountains, grandstand, pennants and spectators.
+  for(let i=0;i<7;i++){const mx=((i*55-cam*.07)%385+385)%385-35, peak=43+(i*13)%23;
+    for(let yy=peak;yy<91;yy++){const w=(yy-peak)*.9;rect(x,mx-w,yy,w*2+1,1,R.track==='snow'?'#a1b6c3':'#557e8c');}
+    if(R.track==='snow')for(let yy=peak;yy<peak+9;yy++)rect(x,mx-(yy-peak)*.85,yy,(yy-peak)*1.7+1,1,'#e9edf0');}
   rect(x,0,90,PW,20,'#2a6a2a'); for(let i=0;i<10;i++){ const sx=((i*40-cam*.3)%400+400)%400-20; rect(x,sx,94,24,16,'#3a8a3a'); }
-  rect(x,0,110,PW,180,T.ground); for(let i=0;i<14;i++){ const px=((i*30-cam*1.2)%420+420)%420-20; rect(x,px,112,2,8,'#f3ead8'); } rect(x,0,112,PW,2,'#f3ead8'); rect(x,0,286,PW,2,'#f3ead8');
+  for(let bx=-30;bx<PW+40;bx+=44){const sx=bx-((cam*.2)%44);rect(x,sx,79,36,19,'#4a3020');rect(x,sx-2,76,40,4,'#bda575');
+    for(let j=0;j<8;j++){const xx=sx+3+j*4;rect(x,xx,83,2,3,['#c9ad69','#a75939','#d9d4bd','#596f87'][j%4]);rect(x,xx,86,2,5,'#352d29');}
+    rect(x,sx+17,66,1,10,'#efe5cf');rect(x,sx+18,66,7,4,'#b13b36');}
+  rect(x,0,110,PW,180,T.ground);for(let yy=120;yy<290;yy+=27){rect(x,0,yy,PW,1,'rgba(0,0,0,.12)');rect(x,0,yy+1,PW,1,'rgba(255,255,255,.09)');}
+  for(let i=0;i<40;i++){let px=((i*37-cam*1.2)%420+420)%420,py=118+(i*47)%166;rect(x,px,py,3,1,'rgba(0,0,0,.11)');}
+   for(let i=0;i<14;i++){ const px=((i*30-cam*1.2)%420+420)%420-20; rect(x,px,112,2,8,'#f3ead8'); } rect(x,0,112,PW,2,'#f3ead8'); rect(x,0,286,PW,2,'#f3ead8');
   if(R.track==='snow') for(let i=0;i<20;i++) rect(x,(i*37+t*30)%PW,(i*53+t*60)%300,1,1,'#ffffff');
   if(R.track==='mud') for(let i=0;i<12;i++) rect(x,((i*50-cam*1.2)%400+400)%400,140+i*12%140,6,2,'#3a2410');
   const fx2=60+(R.D-cam)*1.2; if(fx2<PW+10){ for(let yy=114;yy<286;yy+=6) rect(x,fx2,yy,4,3,((yy/6)|0)%2?'#16161c':'#ffffff'); }
   for(const f of R.field.slice().sort((a,b)=>a.lane-b.lane)){ const sx=60+(f.pos-cam)*1.2, sy=134+f.lane*27; if(sx<-30||sx>PW+30) continue;
+    rect(x,sx-12,sy-1,25,3,'rgba(0,0,0,.25)');if(f.v>0)for(let j=0;j<3;j++){const a=(t*4+j*.29)%1;rect(x,sx-14-j*3-a*9,sy-2-a*5,2,1,'rgba(255,235,195,'+(.35*(1-a))+')');}
     drawHorse(x,f.h,sx,sy,((t*(4+f.v/20))|0)%2,f.me?2:2,f.silk,t); if(f.me){ rect(x,sx-3,sy-30,6,4,'#ffd84a'); rect(x,sx-1,sy-26,2,2,'#ffd84a'); } }
   const pl=R.field.slice().sort((a,b)=>b.pos-a.pos).findIndex(f=>f.me)+1; rect(x,0,0,PW,16,'rgba(5,9,15,.6)'); ptext(x,'#'+pl+' OF 6',4,5,'#ffd84a'); ptext(x,Math.max(0,Math.round(R.D-me.pos))+'M',PW-ptextW(Math.max(0,Math.round(R.D-me.pos))+'M')-4,5,'#ffffff');
   if(R.phase==='count'){ const n=String(Math.ceil(R.cd)); ptext(x,n,96-ptextW(n)*1.5,60,'#ffffff',3); }

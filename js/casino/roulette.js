@@ -11,7 +11,7 @@ function wheelSVG(){
     const fill=n===0?'#1f4a36':REDS.has(n)?'#6e1d24':'#231a15';
     p+=`<path d="M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} L${x2},${y2} A86,86 0 0 0 ${x3},${y3}Z" fill="${fill}" stroke="#c8a45c" stroke-width=".6"/>`;
     const [tx,ty]=pt(i*a,113);p+=`<text x="${tx}" y="${ty}" fill="#f3ead8" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="central" transform="rotate(${i*a} ${tx} ${ty})">${n}</text>`;});
-  return `<svg viewBox="0 0 260 260" width="260" height="260"><circle cx="130" cy="130" r="130" fill="#2a1a10"/>${p}<circle cx="130" cy="130" r="86" fill="#3a2617" stroke="#c8a45c" stroke-width="1"/>${[...Array(8)].map((_,i)=>{const t=i*45*Math.PI/180;return `<line x1="130" y1="130" x2="${130+70*Math.cos(t)}" y2="${130+70*Math.sin(t)}" stroke="#c8a45c" stroke-width="1.5" opacity=".55"/>`}).join('')}</svg>`;
+  return `<svg viewBox="0 0 260 260" width="260" height="260"><circle cx="130" cy="130" r="130" fill="#2a1a10"/>${p}<circle cx="130" cy="130" r="129" stroke="#f3d995" stroke-width="2" fill="none"/><circle cx="130" cy="130" r="88" stroke="#fff0bc" stroke-width="1.4" fill="none"/><circle cx="130" cy="130" r="104" stroke="#eed7a2" stroke-width=".5" opacity=".38" fill="none"/><circle cx="130" cy="130" r="86" fill="#3a2617" stroke="#c8a45c" stroke-width="1"/>${[...Array(8)].map((_,i)=>{const t=i*45*Math.PI/180;return `<line x1="130" y1="130" x2="${130+70*Math.cos(t)}" y2="${130+70*Math.sin(t)}" stroke="#c8a45c" stroke-width="1.5" opacity=".55"/>`}).join('')}</svg>`;
 }
 const rTotal=()=>Object.values(RL.bets).reduce((a,b)=>a+b,0);
 function rCell(key,label,cls,style=''){const v=RL.bets[key];const won=RL.res!=null&&rWins(key,RL.res)&&!RL.spinning;return `<button class="${cls} ${won?'won':''}" style="${style}" data-a="rbet" data-k="${key}">${label}${v?`<span class="stack">${k$(v).replace('$','')}</span>`:''}</button>`;}
@@ -28,9 +28,9 @@ function viewRoulette(){
   ['c3','c2','c1'].forEach((k,r)=>cells+=rCell(k,'2:1','o',`grid-column:14;grid-row:${r+1}`));
   [['d1','1st 12'],['d2','2nd 12'],['d3','3rd 12']].forEach(([k,l],i)=>cells+=rCell(k,l,'o',`grid-column:${2+i*4}/span 4;grid-row:4`));
   [['low','1–18'],['even','Even'],['red','<span style="color:#c0505a">●</span> Red'],['black','● Black'],['odd','Odd'],['high','19–36']].forEach(([k,l],i)=>cells+=rCell(k,l,'o',`grid-column:${2+i*2}/span 2;grid-row:5`));
-  return `<div class="felt">
+  return `<div class="felt roulette-salon">
     <div class="label">European Roulette · single zero</div>
-    <div class="wheelwrap"><div class="pointer"></div><div class="wheel" id="wheel" style="transform:rotate(${RL.rot}deg)">${wheelSVG()}</div><div class="balltrack" id="ball" style="transform:rotate(${RL.brot}deg)"><div class="ball"></div></div><div class="hub">${RL.res!=null&&!RL.spinning?`<div><b style="color:${colOf(RL.res)==='R'?'#e2858b':colOf(RL.res)==='Z'?'#7cc89c':'#f3ead8'}">${RL.res}</b><small>${colOf(RL.res)==='R'?'Red':colOf(RL.res)==='Z'?'Zero':'Black'}</small></div>`:`<div><small>${RL.spinning?'No more bets':'Place bets'}</small></div>`}</div></div>
+    <div class="wheelwrap ${RL.spinning?'in-motion':''}"><div class="pointer"></div><div class="wheel" id="wheel" style="transform:rotate(${RL.rot}deg)">${wheelSVG()}</div><div class="balltrack" id="ball" style="transform:rotate(${RL.brot}deg)"><div class="ball"></div></div><div class="hub">${RL.res!=null&&!RL.spinning?`<div><b style="color:${colOf(RL.res)==='R'?'#e2858b':colOf(RL.res)==='Z'?'#7cc89c':'#f3ead8'}">${RL.res}</b><small>${colOf(RL.res)==='R'?'Red':colOf(RL.res)==='Z'?'Zero':'Black'}</small></div>`:`<div><small>${RL.spinning?'No more bets':'Place bets'}</small></div>`}</div></div>
     <div class="hist">${RL.hist.slice(0,10).map(n=>`<span style="background:${colOf(n)==='R'?'#6e1d24':colOf(n)==='Z'?'#1f4a36':'#2a1f18'}">${n}</span>`).join('')}</div>
     <div class="cmsg ${RL.mcls}">${RL.msg}</div>
     <div class="rboard">${cells}</div>

@@ -192,8 +192,34 @@ function themeApply(){ const on=S.mode==='casino'&&S.ctab!=='ranks', b=document.
   const chips=on?(T.v?T.v.k:D.v?D.v.k:null):null;   // the table theme colours the chips; otherwise the deck does
   if(chips){ b.dataset.chips='1'; chips.forEach((c,i)=>b.style.setProperty('--k'+(i+1),c)); } else delete b.dataset.chips; }
 const bonusTxt=it=>it&&it.bonus?`+${it.bonus.p}% ${TH_GAMES[it.bonus.g]}`:'';
+// Original scalable resort illustration. No remote images, so each theme stays crisp on Retina screens.
+const VENUES={slots:['Jingle Arcade','slot'],blackjack:['The Fireside Club','card'],roulette:['The Grand Salon','wheel'],poker:['The Library Lounge','card'],craps:['The Hazard Room','dice'],pinball:['The Neon Arcade','pin']};
+function resortThemeArt(key,it){
+  const family=themeStyle(key,it), a=it.v?.t1||'#244737', b=it.v?.t3||'#101f19', c=it.v?.r1||'#d8b477';
+  let seed=0;for(const ch of key)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+  const line=(x1,y1,x2,y2,w=1)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="currentColor" stroke-width="${w}" fill="none"/>`;
+  const sun=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" opacity=".7"/>`;
+  const mountains=`<path d="M0 84 51 29 78 60 109 16 166 84Z" fill="${b}"/><path d="M35 47 51 29 63 43 57 40 51 46 46 42ZM92 37 109 16 131 45 117 36 109 40 103 33Z" fill="currentColor" opacity=".65"/>`;
+  const pine=(x,y,h)=>`<path d="M${x} ${y-h}l-${h*.27} ${h*.45}h${h*.12}l-${h*.25} ${h*.35}h${h*.27}v${h*.2}h${h*.14}v-${h*.2}h${h*.28}l-${h*.25}-${h*.35}h${h*.12}Z" fill="currentColor" opacity=".65"/>`;
+  let motif='';
+  if(family==='timber')motif=mountains+[[-4,93,42],[18,91,55],[141,91,46],[162,94,60]].map(v=>pine(...v)).join('');
+  else if(family==='ocean')motif=sun(119,25,16)+`<path d="M0 54Q30 42 60 55T120 55T180 54V94H0Z" fill="${b}"/><path d="M0 67Q30 55 60 67T120 67T180 67M0 79Q30 67 60 79T120 79T180 79" fill="none" stroke="currentColor" stroke-width="2"/><path d="M55 58V18L31 54ZM59 58V28L79 56Z" fill="currentColor"/>`;
+  else if(family==='cosmic')motif=Array.from({length:26},(_,i)=>sun((seed+i*53)%166,(seed+i*17)%91, i%5===0?1.5:.7)).join('')+`<ellipse cx="112" cy="45" rx="38" ry="8" transform="rotate(-21 112 45)" stroke="currentColor" fill="none" stroke-width="2"/><circle cx="112" cy="45" r="21" fill="${a}" stroke="currentColor" stroke-width="1.2"/><path d="M12 79Q52 10 94 30" stroke="currentColor" stroke-dasharray="3 5" fill="none"/>`;
+  else if(family==='frost')motif=mountains+Array.from({length:6},(_,i)=>{const x=(seed+i*29)%166,y=7+(i*17)%65;return `<g transform="translate(${x} ${y})">${line(-5,0,5,0)}${line(0,-5,0,5)}${line(-3,-3,3,3)}${line(-3,3,3,-3)}</g>`}).join('');
+  else if(family==='retro')motif=`<circle cx="118" cy="43" r="31" stroke="currentColor" stroke-width="2" fill="${b}"/><circle cx="118" cy="43" r="22" stroke="currentColor" opacity=".5" fill="none"/><circle cx="118" cy="43" r="8" fill="currentColor"/><path d="M0 15H44L78 49H166V55H75L41 21H0ZM0 29H39L73 63H166V69H70L36 35H0ZM0 43H34L68 77H166V83H65L31 49H0Z" fill="currentColor" opacity=".62"/>`;
+  else if(family==='neon')motif=`<path d="M0 78H180M0 59H180M0 40H180M83 38 10 94M83 38 50 94M83 38 116 94M83 38 156 94" stroke="currentColor" opacity=".35"/><path d="M24 48 48 10 80 48 119 8 149 47" fill="none" stroke="currentColor" stroke-width="3"/><path d="M23 52 48 16 80 52 119 14 149 52" fill="none" stroke="#fff" opacity=".65"/>`;
+  else if(family==='botanical')motif=Array.from({length:6},(_,i)=>{let x=12+i*27,y=22+(seed+i*19)%40;return `<path d="M${x} 94Q${x-13} 64 ${x} ${y}" stroke="currentColor" fill="none" stroke-width="2"/><ellipse cx="${x-5}" cy="${y+15}" rx="8" ry="3" transform="rotate(40 ${x-5} ${y+15})" fill="currentColor" opacity=".65"/><g transform="translate(${x} ${y})">${[0,90,180,270].map(r=>`<ellipse cx="0" cy="-5" rx="3" ry="6" transform="rotate(${r})" fill="currentColor"/>`).join('')}<circle r="3" fill="${b}"/></g>`}).join('');
+  else if(family==='ember')motif=sun(119,28,20)+`<path d="M0 73 41 44 67 62 101 35 166 70V94H0Z" fill="${b}"/><path d="M0 81 40 62 68 80 107 58 166 81V94H0Z" fill="currentColor" opacity=".48"/><path d="M18 72Q1 53 15 37Q12 58 29 47 46 72 18 84Z" fill="currentColor"/>`;
+  else motif=`<path d="M0 94 83 8 166 94M12 94 83 20 154 94M30 94 83 38 136 94M48 94 83 57 118 94" stroke="currentColor" stroke-width="2" fill="none"/><path d="M83 8 111 48 83 85 55 48Z" fill="${b}" stroke="currentColor" stroke-width="2"/><path d="M83 20 99 48 83 73 67 48Z" fill="currentColor" opacity=".5"/>`;
+  return `<svg viewBox="0 0 166 94" aria-hidden="true" focusable="false" style="color:${c}" xmlns="http://www.w3.org/2000/svg"><rect width="166" height="94" rx="3" fill="${a}"/><g opacity=".85">${motif}</g><path d="M3 3H163V91H3Z M7 7H159V87H7Z" stroke="currentColor" stroke-width=".8" fill="none" opacity=".8"/><path d="M9 12h12M9 12v12M157 82h-12M157 82V70" stroke="currentColor" stroke-width="2"/><text x="156" y="85" text-anchor="end" font-size="6" font-family="monospace" fill="currentColor">${(seed%999).toString().padStart(3,'0')}</text></svg>`;
+}
+function venueIcon(kind){
+  const paths={slot:'M5 5h38v30H5zM9 11h30v15H9zM19 11v15M29 11v15M15 39h18M43 13h6v12M48 10h4',card:'M10 5h29v36H10zM5 11h5M17 14l7-5 7 5-7 6zM23 24v8M19 28h8',wheel:'M25 3a21 21 0 1 0 0 42 21 21 0 1 0 0-42zM25 10a14 14 0 1 0 0 28 14 14 0 1 0 0-28zM25 3v42M4 24h42M10 9l30 30M40 9 10 39',dice:'M4 6h28v28H4zM23 16h23v27H23zM10 12h3v3h-3zM22 25h3v3h-3zM29 22h3v3h-3zM39 35h3v3h-3z',pin:'M5 3h40v42H5zM17 10h16M13 18h5M30 18h5M12 34l10 6M38 34l-10 6M23 23h4v4h-4z'};
+  return `<svg viewBox="0 0 52 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${paths[kind]||paths.card}"/></svg>`;
+}
 function themeChipHTML(){ const T=TTHEMES[curTheme()], D=DECKS[curDeck()], slots=S.ctab==='slots';
-  return `🎨 ${T.icon} ${esc(T.name)}${slots?'':` · ${D.icon} ${esc(D.name)}`}${T.bonus?` <b class="th-bonus-tag">${bonusTxt(T)}</b>`:''}`; }
+  const [venue,kind]=VENUES[S.ctab]||['Fourth & Gold','card'];
+  return `<span class="venue-icon">${venueIcon(kind)}</span><span class="venue-copy"><small>${venue}</small><strong>${esc(T.name)}</strong><span>${slots?'Table theme':esc(D.name)+' deck'} · Change style ›</span>${T.bonus?`<b class="th-bonus-tag">${bonusTxt(T)}</b>`:''}</span><span class="venue-art">${resortThemeArt(curTheme(),T)}</span>`; }
 function themeChip(){ if(S.mode!=='casino'||S.ctab==='ranks') return; const old=document.getElementById('themeChip'); if(old){ old.innerHTML=themeChipHTML(); return; }
   const tbl=S.ctab==='slots'?document.querySelector('#view .cab'):(document.getElementById('hotRow')||document.querySelector('#view .tblmin')); if(!tbl) return;   // after the hot row, so that row never has to move
   tbl.insertAdjacentHTML(S.ctab==='slots'?'beforebegin':'afterend',`<button id="themeChip" data-a="themePick">${themeChipHTML()}</button>`); }
@@ -217,7 +243,7 @@ function themePick(){ const isT=TP.kind==='theme', LIST=isT?TTHEMES:DECKS, ok=is
       :`<div class="th-now"><b>${it.icon} ${esc(it.name)}</b><span>${it.v?DANIM_N[it.v.da]||'':'Classic deal'}</span><em>Chips follow your table</em></div>`; })()}
     <div class="tchips"><span>${own} / ${Object.keys(LIST).length} unlocked</span><span>🎟️ ${esc(tierName(myTier()))}</span><span>⭐ ${myStars()}</span></div>
     <div class="th-grid">${items.map(([k,it],i)=>{ const have=ok(k), buy=!have&&it.price; return `<button data-style="${isT?themeStyle(k,it):'deck'}" class="th-tile ${cur===k?'on':''} ${have?'':'lock'}" style="--d:${Math.min(i,24)*20}ms;${isT&&it.v?`--a:${it.v.t1};--b:${it.v.t3};--c:${it.v.r1}`:''}${!isT&&it.v?`--bk:${it.v.cb};--bl:${it.v.cl};--mk:${it.v.cm}`:''}" data-a="${have?(isT?'themeSet':'deckSet'):buy?(isT?'themeBuy':'deckBuy'):'themeLocked'}" data-v="${k}">
-      ${isT?`<i></i><span>${have?it.icon:'🔒'}</span>`:`<b class="th-card"></b>`}<small>${esc(it.name)}</small>${isT&&it.bonus?`<u>+${it.bonus.p}% ${TH_GAMES[it.bonus.g].split(' ')[0]}</u>`:''}${have?'':buy?`<em>${k$(itemPrice(it))}</em>`:`<em>${lockWhy(it)}</em>`}</button>`; }).join('')||'<div class="gd-empty">Nothing here yet</div>'}</div>`); }
+      ${isT?`<div class="th-art">${resortThemeArt(k,it)}${have?'':'<span class="th-art-lock">Locked</span>'}</div>`:`<b class="th-card"></b>`}<small>${esc(it.name)}</small>${isT&&it.bonus?`<u>+${it.bonus.p}% ${TH_GAMES[it.bonus.g].split(' ')[0]}</u>`:''}${have?'':buy?`<em>${k$(itemPrice(it))}</em>`:`<em>${lockWhy(it)}</em>`}</button>`; }).join('')||'<div class="gd-empty">Nothing here yet</div>'}</div>`); }
 Object.assign(ACT,{
   themePick:()=>themePick(), tpKind:el=>{ TP.kind=el.dataset.v; themePick(); }, tpCat:el=>{ TP.cat=el.dataset.v; themePick(); },
   themeSet:el=>{ S.ctheme=el.dataset.v; save(); tone(700,.04,'square',.03); themeRefresh(); themePick(); },
@@ -280,7 +306,7 @@ const SLOT_SYM={golf:'🏆 ⛳ 🦅 🏌️ 🧢 🐦 🟢',neon:'🌈 🎁 💜
 for(const k in SLOT_SYM) if(TTHEMES[k]) TTHEMES[k].sym=SLOT_SYM[k].split(' ');
 const SYM_K=['WILD','BONUS','SEVEN','BELL','ORN','STOCK','CANE'], SYM_ORIG={}, NAME_ORIG=Object.assign({},SYMNAME);
 function symSVG(i,e){ const tier=['#ffd84a','#3ad08a','#ff5a6a','#ffb03a','#6ab0ff','#c88aff','#9aa4b0'][i];
-  return `<circle cx="50" cy="${i<2?46:48}" r="${i<2?46:40}" style="fill:${tier}" fill-opacity="${i<2?.32:.16}"/>${i<3?`<circle cx="50" cy="48" r="40" fill="none" stroke="${tier}" stroke-width="3" stroke-opacity=".7"/>`:''}
+  return `<path d="M50 3 84 17 97 50 84 83 50 97 16 83 3 50 16 17Z" fill="none" stroke="${tier}" stroke-width="1.4" opacity=".7"/><circle cx="50" cy="${i<2?46:48}" r="${i<2?46:40}" style="fill:${tier}" fill-opacity="${i<2?.32:.16}"/>${i<3?`<circle cx="50" cy="48" r="40" fill="none" stroke="${tier}" stroke-width="3" stroke-opacity=".7"/>`:''}
     <text x="50" y="${i<2?62:68}" text-anchor="middle" font-size="${i<2?54:58}">${e}</text>${i<2?`<text x="50" y="95" text-anchor="middle" font-family="Inter Tight,Arial,sans-serif" font-weight="900" font-size="19" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${i?'BONUS':'WILD'}</text>`:''}`; }
 function thSymbols(){ const key=S.mode==='casino'&&S.ctab==='slots'?curTheme():'lodge', set=TTHEMES[key]&&TTHEMES[key].sym; if(thSymbols.k===key) return; thSymbols.k=key;
   SYM_K.forEach((id,i)=>{ const el=document.getElementById('s-'+id); if(!el) return; if(!(id in SYM_ORIG)) SYM_ORIG[id]=el.innerHTML;
