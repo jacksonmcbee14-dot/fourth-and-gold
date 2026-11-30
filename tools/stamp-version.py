@@ -8,8 +8,14 @@ mix old and new pieces of the app.
 import os
 import re
 import time
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+css_dir = Path(ROOT) / "css"
+sources = sorted(css_dir.glob("[0-9][0-9]-*.css"))
+bundle = "/* Generated from numbered CSS sources by tools/stamp-version.py, in order. */\n"
+bundle += "\n".join("/* css/" + source.name + " */\n" + source.read_text(encoding="utf-8").rstrip() + "\n" for source in sources)
+(css_dir / "resort.bundle.css").write_text(bundle, encoding="utf-8")
 path = os.path.join(ROOT, "index.html")
 version = time.strftime("%Y%m%d%H%M%S")
 with open(path, encoding="utf-8") as f:
