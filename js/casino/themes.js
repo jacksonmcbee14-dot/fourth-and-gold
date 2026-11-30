@@ -185,6 +185,7 @@ function themeStyle(key,it){const n=(key+' '+it.name).toLowerCase();
   return ({fountain:'deco',rain:'frost',ring:'retro',float:'ocean',spiral:'cosmic',zig:'neon',pulse:'botanical',comet:'ember'})[it.anim]||'deco';
 }
 function themeApply(){ const on=S.mode==='casino'&&S.ctab!=='ranks', b=document.body, T=TTHEMES[curTheme()], D=DECKS[curDeck()];
+  if(S.mode==='casino')b.dataset.venue=S.ctab;else delete b.dataset.venue;
   if(on){b.dataset.tstyle=themeStyle(curTheme(),T);b.dataset.tgame=S.ctab;}else{delete b.dataset.tstyle;delete b.dataset.tgame;}
   BODY_VARS.forEach(v=>b.style.removeProperty('--'+v));
   if(on&&T.v){ b.dataset.ttheme=curTheme(); for(const [k,v] of Object.entries(T.v)) if(k!=='k') b.style.setProperty('--'+k,v); } else delete b.dataset.ttheme;
@@ -297,9 +298,17 @@ function venueIcon(kind){
   const paths={slot:'M5 5h38v30H5zM9 11h30v15H9zM19 11v15M29 11v15M15 39h18M43 13h6v12M48 10h4',card:'M10 5h29v36H10zM5 11h5M17 14l7-5 7 5-7 6zM23 24v8M19 28h8',wheel:'M25 3a21 21 0 1 0 0 42 21 21 0 1 0 0-42zM25 10a14 14 0 1 0 0 28 14 14 0 1 0 0-28zM25 3v42M4 24h42M10 9l30 30M40 9 10 39',dice:'M4 6h28v28H4zM23 16h23v27H23zM10 12h3v3h-3zM22 25h3v3h-3zM29 22h3v3h-3zM39 35h3v3h-3z',pin:'M5 3h40v42H5zM17 10h16M13 18h5M30 18h5M12 34l10 6M38 34l-10 6M23 23h4v4h-4z'};
   return `<svg viewBox="0 0 52 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${paths[kind]||paths.card}"/></svg>`;
 }
+const ROOM_COPY={
+  slots:['The Golden Arcade','Walnut cabinets · stained glass · brass fixtures'],
+  blackjack:['The Fireside Club','Private lounge · leather and emerald velvet'],
+  roulette:['The Grand Salon','Marble arches · crystal chandeliers'],
+  poker:['The Library Lounge','Walnut shelves · vintage card tables'],
+  craps:['The Hazard Room','Classic Vegas · ruby and brass'],
+  pinball:['The Neon Arcade','Neon cabinets · retro checkerboard'],
+};
 function themeChipHTML(){ const T=TTHEMES[curTheme()], D=DECKS[curDeck()], slots=S.ctab==='slots';
-  const [venue,kind]=VENUES[S.ctab]||['Fourth & Gold','card'];
-  return `<span class="venue-icon">${venueIcon(kind)}</span><span class="venue-copy"><small>${venue}</small><strong>${esc(T.name)}</strong><span>${slots?'Table theme':esc(D.name)+' deck'} · Change style ›</span>${T.bonus?`<b class="th-bonus-tag">${bonusTxt(T)}</b>`:''}</span><span class="venue-art">${resortThemeArt(curTheme(),T)}</span>`; }
+  const [venue,kind]=VENUES[S.ctab]||['Fourth & Gold','card'];const [room,subtitle]=ROOM_COPY[S.ctab]||[venue,'Fourth & Gold Resort'];
+  return `<span class="room-picture" aria-hidden="true"><img src="assets/venues/${S.ctab}.jpg?v=1" alt="" width="543" height="362" decoding="async"><i class="room-light"></i></span><span class="room-sign"><small>Fourth &amp; Gold · Resort</small><strong>${room}</strong><span>${subtitle}</span></span><span class="room-theme"><span class="room-theme-art">${resortThemeArt(curTheme(),T)}</span><span><small>Current theme</small><b>${esc(T.name)}</b><span>${slots?'Cabinet':esc(D.name)+' deck'}</span></span><i aria-hidden="true">Style ›</i>${T.bonus?'<b class="th-bonus-tag">'+bonusTxt(T)+'</b>':''}</span>`; }
 function themeChip(){ if(S.mode!=='casino'||S.ctab==='ranks') return; const old=document.getElementById('themeChip'); if(old){ old.innerHTML=themeChipHTML(); return; }
   const tbl=S.ctab==='slots'?document.querySelector('#view .cab'):(document.getElementById('hotRow')||document.querySelector('#view .tblmin')); if(!tbl) return;   // after the hot row, so that row never has to move
   tbl.insertAdjacentHTML(S.ctab==='slots'?'beforebegin':'afterend',`<button id="themeChip" data-a="themePick">${themeChipHTML()}</button>`); }

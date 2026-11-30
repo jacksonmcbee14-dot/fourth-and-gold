@@ -1764,3 +1764,66 @@ body[data-tgame=pinball] .pb-stage{box-shadow:0 0 0 2px #10141e,0 0 0 4px var(--
 #golf .gf-bot,#horses .gf-bot{background:linear-gradient(180deg,#17271e,#10180f);border-top:1px solid #c8a45c80}
 #golf .gf-swing,#horses .gf-swing{border-radius:7px;background:linear-gradient(180deg,#ecd59b,#b69955)}
 @media(prefers-reduced-motion:reduce){.pcard.reveal,.craps-salon .die.roll,.wheelwrap.in-motion .ball{animation:none!important}.venue-art{transition:none}}
+
+/* css/20-physical-venues.css */
+
+/* Illustrated physical casino rooms. Artwork is decorative; real controls remain live. */
+body[data-venue=slots]{--room-image:url("../assets/venues/slots.jpg?v=1");--room-metal:#d7a552;--room-dark:#1c0d0d;--room-lamp:#f2b968}
+body[data-venue=blackjack]{--room-image:url("../assets/venues/blackjack.jpg?v=1");--room-metal:#c8a46c;--room-dark:#0f211b;--room-lamp:#dcb463}
+body[data-venue=roulette]{--room-image:url("../assets/venues/roulette.jpg?v=1");--room-metal:#e8c78d;--room-dark:#1c2630;--room-lamp:#eac77d}
+body[data-venue=poker]{--room-image:url("../assets/venues/poker.jpg?v=1");--room-metal:#c69c63;--room-dark:#24120f;--room-lamp:#d6a057}
+body[data-venue=craps]{--room-image:url("../assets/venues/craps.jpg?v=1");--room-metal:#e2b65f;--room-dark:#2b1118;--room-lamp:#f2a34e}
+body[data-venue=pinball]{--room-image:url("../assets/venues/pinball.jpg?v=1");--room-metal:#b7a7fc;--room-dark:#15132c;--room-lamp:#ce76f2}
+body[data-venue=ranks]{--room-image:url("../assets/venues/ranks.jpg?v=1");--room-metal:#e9c582;--room-dark:#20150f;--room-lamp:#e4b45c}
+body[data-venue]{background-color:var(--room-dark);background-image:linear-gradient(180deg,#07090be8 0%,color-mix(in srgb,var(--room-dark) 94%,transparent) 46%,#100d0cf8 82%),var(--room-image);background-size:100% 100%,100% auto;background-position:center top;background-repeat:no-repeat}
+body[data-venue] #app .top{border-color:color-mix(in srgb,var(--room-metal) 35%,transparent)}
+body[data-venue] #app .mark{border-color:var(--room-metal);color:var(--room-metal)}
+body[data-venue] #app .mode,body[data-venue] .casino-game-option{background-color:color-mix(in srgb,var(--room-dark,#1c1410) 80%,#17110e);border-color:color-mix(in srgb,var(--room-metal,#c8a45c) 35%,transparent)}
+body[data-tstyle] #themeChip{display:block;width:100%;padding:0;position:relative;overflow:hidden;text-align:left;border-radius:12px;border:1px solid var(--theme-edge,var(--room-metal));background:var(--room-dark);box-shadow:0 10px 25px #0007,inset 0 0 0 2px #0005;min-height:0;margin:0 0 14px}
+#themeChip .room-picture{display:block;position:relative;height:clamp(140px,43vw,208px);overflow:hidden;isolation:isolate;background:var(--room-dark)}
+.room-picture img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 54%;display:block}
+.room-picture::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08090bec 0%,#0b0b0c95 27%,transparent 72%);pointer-events:none}
+.room-light{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 72% 20%,color-mix(in srgb,var(--room-lamp) 26%,transparent),transparent 42%);opacity:.35;animation:roomGlow 8s ease-in-out infinite alternate}
+@keyframes roomGlow{0%{opacity:.18}100%{opacity:.55}}
+#themeChip .room-sign{position:absolute;top:calc(clamp(140px,43vw,208px) - 89px);left:13px;right:13px;z-index:3;text-shadow:0 2px 5px #000,0 1px 1px #000;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+.room-sign small,.hall-sign small{font:700 9px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.19em;color:#f7dca3}
+.room-sign strong,.hall-sign strong{font:400 clamp(25px,7.3vw,34px)/1.04 var(--serif);color:#ffedca;letter-spacing:.015em}
+.room-sign>span,.hall-sign>span{color:#f3ddba;line-height:1.3;font-size:11px;font-weight:500}
+.room-theme{display:grid;grid-template-columns:63px minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 12px;border-top:1px solid var(--theme-edge,var(--room-metal));background:linear-gradient(100deg,color-mix(in srgb,var(--t3,var(--room-dark)) 86%,#000),color-mix(in srgb,var(--t1,var(--room-dark)) 45%,#171310));color:#fff0cd;position:relative}
+.room-theme-art{display:block;border-radius:4px;overflow:hidden;line-height:0}.room-theme-art svg{width:100%;height:auto;display:block}
+.room-theme>span:nth-child(2){display:flex;flex-direction:column;gap:1px;min-width:0}.room-theme>span:nth-child(2) small{text-transform:uppercase;letter-spacing:.12em;color:#d8c296;font-size:8px;line-height:1.1}.room-theme>span:nth-child(2) b{font-size:14px;line-height:1.12;overflow-wrap:anywhere}.room-theme>span:nth-child(2)>span{font-size:10px;color:#e0ceab;line-height:1.1}.room-theme>i{font-size:11px;color:#f0d7a0;font-style:normal;font-weight:700;white-space:nowrap}.room-theme>.th-bonus-tag{grid-column:2/-1;margin-top:-3px;font-size:9px;justify-self:start}
+body[data-venue=slots]:not([data-ttheme]){--t1:#713524;--t2:#442019;--t3:#20100d;--r1:#d7a552;--r2:#70532c}
+body[data-venue=blackjack]:not([data-ttheme]){--t1:#2a5944;--t2:#16382a;--t3:#091a15;--r1:#ceb071;--r2:#72522a}
+body[data-venue=roulette]:not([data-ttheme]){--t1:#32614e;--t2:#1b4338;--t3:#101e22;--r1:#ead0a0;--r2:#836c40}
+body[data-venue=poker]:not([data-ttheme]){--t1:#5c322d;--t2:#3c211f;--t3:#1b1011;--r1:#d1a366;--r2:#795133}
+body[data-venue=craps]:not([data-ttheme]){--t1:#4f3b29;--t2:#302b20;--t3:#1e1115;--r1:#d8a049;--r2:#7c3a2b}
+body[data-venue=pinball]:not([data-ttheme]){--t1:#403568;--t2:#201b46;--t3:#101125;--r1:#cf9bfa;--r2:#5359a3}
+body[data-venue=slots] #view .cab{border-radius:18px;box-shadow:0 0 0 2px #24160f,inset 0 0 0 2px #0009,inset 0 0 0 4px color-mix(in srgb,var(--theme-edge) 26%,transparent),0 16px 32px #000a}
+body[data-venue=slots] #view .marq{padding:4px 8px 10px}
+body[data-venue=blackjack] #view .bj-salon{border-radius:25px 25px 64px 64px;border-width:6px}
+body[data-venue=blackjack] .bj-dealer-stage{background:linear-gradient(180deg,#0003,#0000)}
+body[data-venue=roulette] #view .roulette-salon{border-width:7px;border-radius:20px;outline:1px solid color-mix(in srgb,var(--theme-edge) 55%,transparent);outline-offset:3px}
+body[data-venue=roulette] .wheelwrap .wheel{box-shadow:0 0 0 3px #2b1c12,0 0 0 7px var(--theme-edge),0 0 0 11px #453729,0 0 0 13px #dbbf89,0 13px 30px #0008}
+body[data-venue=poker] #view .poker-salon{border-radius:9px;border-width:5px;outline:2px double var(--theme-edge);outline-offset:3px}
+body[data-venue=poker] .paytable{background:#1c100ed0}
+body[data-venue=craps] #view .craps-salon{border:6px double var(--theme-edge);border-radius:20px}
+body[data-venue=craps] .cboard{border:1px solid color-mix(in srgb,var(--theme-edge) 50%,transparent);padding:5px;border-radius:10px;background:#0002}
+body[data-venue=pinball] #view .pb-stage{border:3px solid var(--theme-edge);box-shadow:0 0 0 2px #131026,0 0 0 4px #7765b8,0 0 20px #b876f22b,0 12px 30px #0009}
+body[data-venue] .casino-game-menu{padding:14px 10px;border-radius:12px;background:linear-gradient(#120e0cbb,#120e0cf0),url("../assets/venues/lobby.jpg?v=1") center/cover;box-shadow:inset 0 0 0 1px #b5905360}
+.hall-scene{position:relative;height:clamp(165px,48vw,235px);border-radius:13px;overflow:hidden;margin-bottom:13px;border:1px solid #d6af70;background:#21140e;box-shadow:0 10px 24px #0007}
+.hall-scene img{width:100%;height:100%;object-fit:cover;object-position:center 50%;display:block}
+.hall-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#130b08ed,#130b0880 32%,transparent 74%);pointer-events:none}
+.hall-sign{position:absolute;z-index:1;bottom:12px;left:13px;right:13px;display:flex;flex-direction:column;gap:4px;text-shadow:0 2px 4px #000}
+.rk-hall .rk-status{border-radius:10px;background:linear-gradient(145deg,#3f2a18,#18110d 55%,#2d2115);border:1px solid #cba36c;box-shadow:inset 0 0 0 3px #140e0b,0 10px 22px #0006}
+.rk-hall .gd-h{padding:10px 12px;border-block:1px solid #c8a45c66;letter-spacing:.09em;text-transform:uppercase;color:#e8c68b;font-size:11px;background:linear-gradient(90deg,#c8a45c12,transparent)}
+.rk-hall .rk-pod{align-items:end;gap:6px;padding:10px 6px 5px;background:linear-gradient(0deg,#21140e,#18100c99);border:1px solid #c8a45c55;border-radius:9px}
+.rk-hall .rk-p{--portrait-metal:#cb9364;min-width:0;gap:5px}.rk-hall .rk-p.p1{--portrait-metal:#e4b95c}.rk-hall .rk-p.p2{--portrait-metal:#d2d0c5}
+.rk-hall .rk-av{display:grid;place-items:center;position:relative;border:3px double var(--portrait-metal);box-shadow:inset 0 0 0 2px #21180e,0 5px 14px #0009;border-radius:8px 8px 4px 4px;padding:12px 10px 8px;width:100%;min-width:0;max-width:115px;background:radial-gradient(ellipse at 50% 20%,#7b503c,#3c201a 60%,#1e100c)}
+.rk-hall .rk-p.p1 .rk-av{background:radial-gradient(ellipse at 50% 10%,#8b6631,#4a3020 65%,#1e100c)}
+.rk-hall .rk-av .lbav{position:relative;display:block;width:auto;height:auto;max-width:100%}.rk-hall .rk-av img{width:42px;max-width:100%;height:auto;image-rendering:pixelated}.rk-hall .rk-p.p1 .rk-av img{width:54px}
+.rk-hall .rk-p b{font-size:12px;overflow-wrap:anywhere;white-space:normal;text-align:center;color:#f0d2a0}.rk-hall .rk-p em{font-size:11px;color:#e8bd73}.rk-hall .rk-step{border-radius:6px 6px 2px 2px;font:700 20px var(--serif);color:#21160f;letter-spacing:.1em;border:1px solid var(--portrait-metal);box-shadow:inset 0 -4px 0 #0003}
+.rk-hall .rk-p.p1 .rk-step{height:52px;background:linear-gradient(180deg,#ebc77c,#ab7931)}.rk-hall .rk-p.p2 .rk-step{height:39px}.rk-hall .rk-p.p3 .rk-step{height:30px}
+.rk-hall .rk-row{border-radius:6px;background:linear-gradient(90deg,#35241a,#1e1510);border:1px solid #c8a45c38;min-height:54px}
+.rk-hall .rk-row .lbav{padding:4px;border:1px solid #c8a45c77;border-radius:3px;background:#372219}
+@media(max-width:365px){.room-sign strong{font-size:24px}.room-sign>span{font-size:10px}.room-theme{grid-template-columns:53px minmax(0,1fr) auto;padding:7px 9px}.rk-hall .rk-av{padding:8px 5px}.rk-hall .rk-p em{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.room-light{animation:none}}

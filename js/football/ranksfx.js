@@ -11,7 +11,7 @@ function rkBoardHTML(){
   if(!L.length) return `<div class="gd-empty">👋 Be the first on the board</div>`;
   const me=L.findIndex(p=>p.name.trim().toLowerCase()===meKey), pod=L.slice(0,3);
   const row=(p,i)=>`<button class="rk-row ${i===me?'me':''}" style="--d:${Math.min(i-3,12)*45}ms" data-a="visitLodge" data-v="${esc(p.name)}"><span class="fr-n">${i+1}</span>${typeof avatarImg==='function'?avatarImg(p.outfit,false):''}<b>${esc(p.name)}${typeof stars==='function'?stars(p.prestige||0):''}<small>Lv ${levelOf(p.xp||0).L}${p.debt>0?' · 🧾 owes '+k$(p.debt):''}</small></b><em>${k$(p.bank)}</em></button>`;
-  return `<div class="rk-pod">${[1,0,2].map(i=>pod[i]?`<button class="rk-p p${i+1} ${i===me?'me':''}" data-a="visitLodge" data-v="${esc(pod[i].name)}" style="--d:${[120,0,240][i]}ms"><span class="rk-av">${typeof avatarImg==='function'?avatarImg(pod[i].outfit,i===0):''}</span><b>${esc(pod[i].name)}</b><em>${k$(pod[i].bank)}</em><div class="rk-step"><span>${['🥇','🥈','🥉'][i]}</span></div></button>`:'<div></div>').join('')}</div>
+  return `<div class="rk-pod">${[1,0,2].map(i=>pod[i]?`<button class="rk-p p${i+1} ${i===me?'me':''}" data-a="visitLodge" data-v="${esc(pod[i].name)}" style="--d:${[120,0,240][i]}ms"><span class="rk-av">${typeof avatarImg==='function'?avatarImg(pod[i].outfit,i===0):''}</span><b>${esc(pod[i].name)}</b><em>${k$(pod[i].bank)}</em><div class="rk-step"><span>${S.mode==='casino'?['I','II','III'][i]:['🥇','🥈','🥉'][i]}</span></div></button>`:'<div></div>').join('')}</div>
     <div class="rk-rows">${L.slice(3,10).map((p,k)=>row(p,k+3)).join('')}${me>=10?row(L[me],me):''}</div>`;
 }
 function rkSwap(){ const el=document.getElementById('rkBoard'); if(!el) return; const h=rkBoardHTML(); if(el.dataset.h===h) return;
@@ -28,11 +28,11 @@ function rkRate(no,t,name,sub,score,fill,tier,me,i){ return `<div class="rk-rate
 
 viewRanks=function(){ const {net,football,casino}=plSplit(), si=statusFor(net), nx=STATUS[si+1], prog=nx?clamp((net-STATUS[si][0])/(nx[0]-STATUS[si][0]),0,1):1;
   if(cloudOn()&&(!PROF.board||Date.now()-PROF.boardAt>60e3)) loadBoard().then(rkSwap);
-  return `<div class="gd rk">${S.mode==='casino'?'':lgChips()}
+  return `<div class="gd rk ${S.mode==='casino'?'rk-hall':''}">${S.mode==='casino'?`<div class="hall-scene"><img src="assets/venues/ranks.jpg?v=1" alt="" width="543" height="362" decoding="async"><div class="hall-sign"><small>FOURTH &amp; GOLD</small><strong>The Grand Trophy Hall</strong><span>Honours · standings · player portraits</span></div></div>`:lgChips()}
     <section class="rk-status"><div class="rk-shine"></div><small>YOUR STATUS</small><b>${esc(STATUS[si][1])}</b><em class="rk-count" data-to="${Math.round(net)}">${bank$(net)}</em>
       <div class="rk-bar"><u style="--p:${prog}"></u></div>${nx?`<small class="rk-next">⬆️ ${esc(nx[1])} in ${bank$(nx[0]-net)}</small>`:'<small class="rk-next">👑 Top of the house</small>'}
       <div class="gd-chips"><span class="gd-chip">🎰 ${signed$(casino)}</span><span class="gd-chip">🏈 ${signed$(football)}</span><span class="gd-chip">🎟️ ${S.picks.w}–${S.picks.l}</span></div></section>
-    ${cloudOn()?`<div class="gd-h">🏅 Leaderboard <small>tap to visit</small></div><div id="rkBoard" data-h="">${rkBoardHTML()}</div>${PROF.me?'':'<button class="gd-go" data-a="pfShowSignup">✨ Join the leaderboard</button>'}`:''}
+    ${cloudOn()?`<div class="gd-h">${S.mode==='casino'?'Hall of Honour':'🏅 Leaderboard'} <small>tap to visit</small></div><div id="rkBoard" data-h="">${rkBoardHTML()}</div>${PROF.me?'':'<button class="gd-go" data-a="pfShowSignup">✨ Join the leaderboard</button>'}`:''}
     ${rkRatings()}</div>`; };
 ACT.rkMore=el=>{ const all=!uiState().all.ranks; uiState().all.ranks=all?1:0; save(); const L=document.querySelector('.rk-list'); if(L) L.classList.toggle('all',all); el.textContent=all?'Show less ▲':'Show all ▼'; if(!all) L.scrollIntoView({behavior:'smooth',block:'start'}); };
 // After the screen draws: count the net worth up and fill the bar (first open only).
