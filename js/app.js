@@ -24,8 +24,17 @@ function render(){
   const m=$('#mode'); m.classList.toggle('casino',S.mode==='casino');
   m.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));
   const tabs=S.mode==='football'?FTABS:CTABS, cur=S.mode==='football'?S.ftab:S.ctab;
-  $('#tabbar').style.gridTemplateColumns=`repeat(${tabs.length},1fr)`;
-  $('#tabbar').innerHTML=tabs.map(([k,l,ic])=>`<button class="${k===cur?'on':''}" data-a="tab" data-v="${k}">${IC[ic]}${l}</button>`).join('');
+  const tabbar=$('#tabbar');
+  const existing=Array.from(tabbar.querySelectorAll('button[data-a="tab"]'));
+  if(existing.length!==tabs.length||existing.some((b,i)=>b.dataset.v!==tabs[i][0])){
+    tabbar.style.gridTemplateColumns=`repeat(${tabs.length},minmax(0,1fr))`;
+    tabbar.innerHTML=tabs.map(([k,l,ic])=>`<button data-a="tab" data-v="${k}">${IC[ic]}<span>${l}</span></button>`).join('');
+  }
+  tabbar.querySelectorAll('button').forEach(b=>{
+    const active=b.dataset.v===cur;
+    b.classList.toggle('on',active);
+    if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
   let html='';
   if(S.mode==='football') html={today:viewToday,home:viewHome,predict:viewPredict,bets:viewBets,ranks:viewRanks}[S.ftab]();
   else if(S.ctab==='ranks') html=viewRanks();

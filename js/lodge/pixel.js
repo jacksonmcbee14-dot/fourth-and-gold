@@ -69,10 +69,23 @@ const ptextW=(s,scale=1)=>String(s).length*4*scale-scale;
 /* ---------- Animation loop that pauses itself ---------- */
 function makeLoop(draw){
   let raf=0,on=false,t0=0,last=0;
-  const tick=now=>{ if(!on) return; if(document.hidden){raf=0;return;} if(!t0)t0=now; const dt=Math.min(50,now-(last||now)); last=now; draw((now-t0)/1000,dt/1000); raf=requestAnimationFrame(tick); };
-  const vis=()=>{ if(on&&!document.hidden&&!raf){last=0;raf=requestAnimationFrame(tick);} };
-  document.addEventListener('visibilitychange',vis);
-  return {start(){ if(on)return; on=true; t0=0; last=0; raf=requestAnimationFrame(tick); }, stop(){ on=false; if(raf)cancelAnimationFrame(raf); raf=0; }, get running(){return on;}};
+  const tick=now=>{
+    raf=0;
+    if(!on||document.hidden)return;
+    if(!t0)t0=now;
+    const dt=Math.min(50,now-(last||now)); last=now;
+    draw((now-t0)/1000,dt/1000);
+    if(on&&!document.hidden&&!raf)raf=requestAnimationFrame(tick);
+  };
+  const vis=()=>{
+    if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+    else if(on&&!raf){last=0;raf=requestAnimationFrame(tick);}
+  };
+  return {
+    start(){if(on)return;on=true;t0=0;last=0;document.addEventListener('visibilitychange',vis);vis();},
+    stop(){on=false;document.removeEventListener('visibilitychange',vis);if(raf)cancelAnimationFrame(raf);raf=0;},
+    get running(){return on;}
+  };
 }
 function makeCanvas(host){
   const c=document.createElement('canvas'); c.width=PW; c.height=PH; c.className='px';

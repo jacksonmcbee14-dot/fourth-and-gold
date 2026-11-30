@@ -9,4 +9,4 @@ lodgeStart();
 xpDaily();
 profileStart();
 socStart();
-setInterval(()=>{ if(S.mode==='football'&&(S.ftab==='today'||S.ftab==='home'||S.ftab==='bets')&&!SLIP) render(); },60000);
+setInterval(()=>{ if(!document.hidden&&!lodgeActive()&&S.mode==='football'&&(S.ftab==='today'||S.ftab==='home'||S.ftab==='bets')&&!SLIP) render(); },60000);

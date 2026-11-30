@@ -28,7 +28,7 @@ function lodgeHide(){
   if(LODGE.hub) LODGE.hub.loop.stop(); if(LODGE.welcome) LODGE.welcome.stop(); if(LODGE.room) LODGE.room.loop.stop();
   lodgeHeaderBtn();
 }
-function clearScene(){ if(LODGE.room){LODGE.room.setEdit(false);LODGE.room.loop.stop();LODGE.room=null;} if(typeof closeBar==='function') closeBar(); if(typeof closeShop==='function') closeShop(); if(LODGE.hub){LODGE.hub.loop.stop();LODGE.hub=null;} if(LODGE.welcome){LODGE.welcome.stop();LODGE.welcome=null;} LODGE.stage.innerHTML=''; LODGE.el.querySelector('.lg-labels').innerHTML=''; LODGE.el.querySelector('.lg-choice').innerHTML=''; }
+function clearScene(){ if(LODGE.room){LODGE.room.setEdit(false);LODGE.room.loop.stop();LODGE.room=null;} if(typeof closeBar==='function') closeBar(); if(typeof closeShop==='function') closeShop(); if(LODGE.hub){LODGE.hub.loop.stop();LODGE.hub=null;} if(LODGE.welcome){LODGE.welcome.stop();LODGE.welcome=null;} LODGE.stage.innerHTML=''; LODGE.el.querySelector('.lg-labels').classList.remove('on'); LODGE.el.querySelector('.lg-labels').innerHTML=''; LODGE.el.querySelector('.lg-choice').innerHTML=''; }
 
 /* ---------- Welcome and the two-button choice ---------- */
 function lodgeWelcome(){
@@ -48,14 +48,22 @@ function showChoice(){
 function lodgeHub(){
   lodgeShow('hub'); clearScene();
   LODGE.hub=makeHub(LODGE.stage,goSpot); LODGE.hub.loop.start();
-  setHud('hub'); hudBank(); showLabels(3500); if(typeof xpHud==='function') xpHud();
+  setHud('hub'); hudBank(); if(typeof xpHud==='function') xpHud();
 }
 function hudBank(){ const b=document.getElementById('lgBank'); if(b) b.textContent=bank$(S.bank)+((S.debt||0)>0?' · owes '+k$(S.debt):''); }
 setInterval(()=>{ if(LODGE.active) hudBank(); },1000);
-function showLabels(ms){
+function showLabels(){
+  if(!LODGE.hub||LODGE.el.dataset.mode!=='hub')return;
   const box=LODGE.el.querySelector('.lg-labels');
-  box.innerHTML=SPOTS.map(([id,x,y,w,h,label])=>`<span class="lg-label" style="left:${(x+w/2)/PW*100}%;top:${(y+Math.min(h,40)/2)/PH*100}%">${esc(label)}</span>`).join('');
-  box.classList.add('on'); clearTimeout(LODGE.labelsT); LODGE.labelsT=setTimeout(()=>box.classList.remove('on'),ms);
+  clearTimeout(LODGE.labelsT);
+  if(box.classList.contains('on')){box.classList.remove('on');box.innerHTML='';return;}
+  box.innerHTML=`<section class="lg-directory" aria-label="Lodge directory">
+    <header><div><small>FOURTH &amp; GOLD</small><h2>Explore the Lodge</h2></div><button class="lg-btn" data-lg="labels" aria-label="Close directory">×</button></header>
+    <div class="lg-directory-list">${SPOTS.map(([id,x,y,w,h,label])=>{
+      const [place,activity]=label.split(' · ');
+      return `<button data-lg="visit" data-spot="${esc(id)}"><strong>${esc(activity||place)}</strong><span>${esc(place)}</span><i aria-hidden="true">›</i></button>`;
+    }).join('')}</div></section>`;
+  box.classList.add('on');
 }
 function goSpot(s){
   const dest=s[6];
@@ -83,7 +91,8 @@ const LG_ACT={
   classic:()=>{ S.lodge.choice='app'; LODGE.from=false; save(); lodgeHide(); render(); },
   myroom:()=>openRoom(),
   hub:()=>lodgeHub(),
-  labels:()=>showLabels(4000),
+  labels:()=>showLabels(),
+  visit:el=>{const spot=SPOTS.find(s=>s[0]===el.dataset.spot),hub=LODGE.hub;if(!spot||!hub)return;showLabels();hub.walkTo(spot[7][0],spot[7][1],()=>{if(LODGE.active&&LODGE.hub===hub&&LODGE.el.dataset.mode==='hub')goSpot(spot);});},
 };
 Object.assign(ACT,{ toLodge:()=>{ closeSheet(); S.lodge.choice='lodge'; save(); lodgeHub(); } });
 function profileAfterLodge(){ if(typeof profileWelcome==='function') setTimeout(profileWelcome,400); }
@@ -98,8 +107,8 @@ function openRoom(){
 function setHud(mode){
   const L=document.getElementById('lgLeft'), R=document.getElementById('lgRight'); if(!L||!R) return;
   if(typeof homeHud==='function') homeHud(mode);
-  if(mode==='room'){ L.textContent='Great room'; L.dataset.lg='hub'; R.textContent=LODGE.room&&LODGE.room.ED.on?'Done':'Decorate'; R.dataset.lg='decorate'; R.classList.remove('lg-round'); }
-  else { L.textContent='My Room'; L.dataset.lg='myroom'; R.textContent='?'; R.dataset.lg='labels'; R.classList.add('lg-round'); }
+  if(mode==='room'){ L.textContent='Great room'; L.dataset.lg='hub'; R.removeAttribute('aria-label'); R.textContent=LODGE.room&&LODGE.room.ED.on?'Done':'Decorate'; R.dataset.lg='decorate'; R.classList.remove('lg-round'); }
+  else { L.textContent='My Room'; L.dataset.lg='myroom'; R.textContent='Map'; R.dataset.lg='labels'; R.classList.remove('lg-round'); R.setAttribute('aria-label','Explore lodge destinations'); }
 }
 
 // Every time the app opens: the welcome, then the choice.

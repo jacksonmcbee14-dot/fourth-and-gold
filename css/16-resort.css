@@ -1,0 +1,30 @@
+/* Resort presentation. Game geometry, saved items and theme palettes remain in their own modules. */
+#app{padding-inline:clamp(12px,4vw,20px)}
+.top{gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.mark{width:39px;height:39px;border-radius:8px;border:1px solid var(--gold);font-weight:700;box-shadow:inset 0 0 0 2px var(--panel),0 3px 8px #0003}
+.bank{min-height:44px;justify-content:center;border-radius:10px}
+.mode{border-radius:12px;padding:4px;box-shadow:0 4px 12px #0003}
+.mode button{min-height:44px;padding:8px 4px}
+.tabbar{width:min(510px,calc(100% - 12px));padding:4px;bottom:max(5px,env(safe-area-inset-bottom));border-radius:14px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel);box-shadow:0 -3px 20px #0006}
+.tabbar button{min-width:0;min-height:52px;gap:4px;padding:6px 1px;font-size:clamp(9px,2.7vw,11px);line-height:1.1;border-radius:9px;overflow-wrap:normal}
+.tabbar button svg{width:20px;height:20px;flex:none}
+.tabbar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tabbar button.on{color:var(--gold2);background:color-mix(in srgb,var(--cran) 45%,var(--panel))}
+body:has(#mode.casino) .tabbar button{font-size:clamp(8px,2.5vw,10px)}
+.sheet{max-height:calc(100dvh - env(safe-area-inset-top) - 16px);overflow:auto;overscroll-behavior:contain}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.lodge .lg-hud{gap:6px;padding-inline:8px}
+.lodge .lg-hud .lg-btn{min-height:44px;padding:8px 10px;border-radius:7px;background:#24170f;box-shadow:inset 0 0 0 1px #c8a45c80,0 3px 0 #0b0805;color:#f5e5c4}
+.lodge .lg-hud .lg-bank{border:1px solid #c8a45c70;border-radius:6px;background:#170f09;padding:8px 9px}
+.lodge[data-mode=hub] .lg-stage{box-shadow:0 0 0 1px #c8a45c60,0 12px 38px #0008}
+.lodge .lg-title{font-family:"Press Start 2P",monospace;font-size:clamp(19px,6vw,30px);line-height:1.55;color:#ffe0a2;text-shadow:2px 2px #7d1f2a,4px 4px #05090f}
+.lodge .lg-choice .lg-btn{min-height:48px;border-radius:7px;box-shadow:inset 0 0 0 1px #c8a45c8c,0 4px 0 #170e09}
+.lg-labels.on{pointer-events:auto;display:flex;align-items:center;justify-content:center;background:#100b08bb;z-index:5}
+.lg-directory{width:calc(100% - 18px);max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;padding:12px;background:var(--grain),#24180f;border:1px solid #c8a45c;border-radius:9px;color:#f8e9c9;box-shadow:0 12px 36px #0009}
+.lg-directory header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.lg-directory header small{font:9px var(--mono);letter-spacing:.13em;color:#c8a45c}
+.lg-directory h2{font:24px var(--serif);margin:3px 0 0}
+.lg-directory-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.lg-directory-list button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:62px;gap:3px;padding:8px 14px 8px 8px;border:1px solid #c8a45c40;border-radius:5px;background:#342519;text-align:left;color:#f7e6c1}
+.lg-directory-list strong{font-size:13px;line-height:1.15}.lg-directory-list span{font-size:10px;color:#c8b79a;line-height:1.2}.lg-directory-list i{position:absolute;right:5px;top:50%;transform:translateY(-50%);font-style:normal;color:#c8a45c}
+@media(prefers-reduced-motion:reduce){.lg-title,.lg-choice,.view{animation-duration:.01ms!important}.tabbar button,.mode .pill,.sheet,.scrim{transition-duration:.01ms!important}}
