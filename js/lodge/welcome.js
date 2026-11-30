@@ -14,6 +14,20 @@ function drawExteriorStatic(){
   // moon with craters
   for(let yy=-9;yy<=9;yy++)for(let xx=-9;xx<=9;xx++) if(xx*xx+yy*yy<=81) rect(x,158+xx,32+yy,1,1,(xx*xx+yy*yy>60&&xx>2)?LP.brass1:LP.moon);
   rect(x,154,28,3,2,LP.brass1); rect(x,160,35,2,2,LP.brass1);
+  // A layered alpine skyline behind the existing lodge and door animation.
+  for(const [peaks,color] of [
+    [[[0,126],[28,86],[46,112],[70,70],[106,121],[130,81],[160,119],[192,84]],'#172433'],
+    [[[0,151],[32,113],[50,140],[85,105],[111,142],[154,104],[192,145]],'#203043']
+  ]){
+    for(let i=0;i<peaks.length-1;i++){
+      const [a,ay]=peaks[i],[b,by]=peaks[i+1];
+      for(let xx=a;xx<b;xx++){
+        const y=Math.round(ay+(by-ay)*(xx-a)/(b-a));
+        rect(x,xx,y,1,206-y,color);
+        if(SEASON.snow&&y<122)rect(x,xx,y,1,2,LP.snow0);
+      }
+    }
+  }
   // far and near pines
   const pine=(cx,base,h,col)=>{ for(let i=0;i<h;i++){ const w=Math.max(1,Math.round(i*.45)); rect(x,cx-w,base-h+i,w*2+1,1,col); } rect(x,cx-1,base,3,4,LP.wal1); };
   for(let i=0;i<22;i++) pine(i*9+r()*6, 206, 22+r()*20, LP.pine1);
@@ -45,6 +59,12 @@ function drawExteriorStatic(){
   rect(x,68,138,56,10,LP.wal5); rect(x,68,138,56,1,LP.wal6); rect(x,68,147,56,1,LP.wal1);
   ptext(x,'FOURTH & GOLD',96-ptextW('FOURTH & GOLD')/2,140,LP.brass2);
   rect(x,70,238,52,4,LP.st2); rect(x,66,242,60,4,LP.st1); rect(x,66,238,60,1,LP.snow2);
+  // Light from the windows spills onto the original porch and snow.
+  for(const gx of [58,134]){
+    const g=x.createRadialGradient(gx,166,6,gx,166,29);
+    g.addColorStop(0,'rgba(255,196,108,.16)');g.addColorStop(1,'rgba(255,196,108,0)');
+    x.fillStyle=g;x.fillRect(gx-29,137,58,58);
+  }
   if(!SEASON.snow) seasonRecolor(x);
   return EXT_BG=c;
 }

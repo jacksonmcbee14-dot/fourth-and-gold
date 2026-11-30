@@ -22,6 +22,11 @@ function drawHubStatic(){
   // back wall: walnut planks
   for(let xx=0;xx<PW;xx+=6){ rect(x,xx,18,6,164,(xx/6)%2?LP.wal2:'#2f2118'); rect(x,xx,18,1,164,LP.wal1); }
   for(let i=0;i<26;i++){ const kx=r()*PW, ky=24+r()*120; rect(x,kx,ky,2,1,LP.wal1); rect(x,kx,ky+1,1,1,LP.wal3); }
+  // Fine, deterministic inlay on the existing walnut walls.
+  for(let yy=20;yy<148;yy+=9)for(let xx=2;xx<PW;xx+=6){
+    if(r()<.62)rect(x,xx,yy,1,3,LP.wal3);
+    if(r()<.25)rect(x,xx+2,yy+4,1,1,LP.wal0);
+  }
   // wainscot and rail
   rect(x,0,150,PW,32,LP.wal1); rect(x,0,150,PW,2,LP.brass0); for(let xx=4;xx<PW;xx+=24){ rect(x,xx,156,18,22,'#24170f'); rect(x,xx,156,18,1,LP.wal2); }
   // ceiling and beams
@@ -31,6 +36,12 @@ function drawHubStatic(){
   // rug
   for(let y=210;y<270;y++){ const k=(y-240)/30, w=Math.round(46*Math.sqrt(Math.max(0,1-k*k))); rect(x,96-w,y,w*2,1,LP.cran1); if(w>4){ rect(x,96-w,y,2,1,LP.brass0); rect(x,96+w-2,y,2,1,LP.brass0); } }
   for(let y=216;y<264;y+=6) for(let xx=60;xx<132;xx+=8) if(((y+xx)/2)%3<1) rect(x,xx,y,2,2,LP.cran2);
+  // Woven rug medallion, still inside the original walkable floor.
+  for(let yy=220;yy<260;yy++){
+    const d=Math.abs(240-yy),wide=Math.max(0,27-d);
+    if(wide>2){rect(x,96-wide,yy,1,1,LP.brass0);rect(x,96+wide,yy,1,1,LP.brass0);}
+  }
+  for(const dx of [-12,0,12]){for(let yy=-5;yy<=5;yy++){const width=5-Math.abs(yy);rect(x,96+dx-width,240+yy,width*2+1,1,LP.cran2);}}
   // windows with frames (glass + snow drawn live)
   for(const wx of [30,138]){ rect(x,wx-3,26,30,78,LP.wal0); rect(x,wx-2,27,28,76,LP.wal4); rect(x,wx,30,24,70,LP.night1); rect(x,wx-4,100,32,4,LP.wal5); rect(x,wx-4,100,32,1,LP.wal6); }
   // doors with plaques
@@ -39,6 +50,8 @@ function drawHubStatic(){
   door(4,(ix,iy)=>{ rect(x,ix,iy,8,5,LP.cran1); rect(x,ix+3,iy,1,5,LP.brass2); rect(x,ix+1,iy+1,2,3,LP.cran2); });            // library: a book
   door(31,(ix,iy)=>{ for(let a=0;a<8;a++){ const ang=a/8*6.28; rect(x,ix+4+Math.cos(ang)*3,iy+2.5+Math.sin(ang)*2.5,1,1,a%2?LP.ink:LP.cran2);} rect(x,ix+3,iy+2,2,1,LP.brass2); }); // wheel
   door(139,(ix,iy)=>{ rect(x,ix,iy,5,5,LP.snow2); rect(x,ix+1,iy+1,1,1,LP.ink); rect(x,ix+3,iy+3,1,1,LP.ink); rect(x,ix+4,iy+1,4,4,LP.cran2); rect(x,ix+5,iy+2,1,1,LP.snow2); rect(x,ix+6,iy+3,1,1,LP.snow2); }); // dice
+  // Brass name plaques are integrated into the doors, not floating over them.
+  ptext(x,'BOOK',6,109,LP.ink); ptext(x,'WHEEL',33,109,LP.ink); ptext(x,'DICE',140,109,LP.ink);
   // fireplace: stone chimney breast, firebox, hearth, mantel with garland and stockings
   rect(x,62,52,68,130,LP.st0);
   for(let y=52;y<182;y+=7) for(let xx=62+((y/7)%2?0:5);xx<130;xx+=11){ const w=Math.min(9,130-xx); if(w>0){ rect(x,xx,y,w,6,r()<.5?LP.st1:LP.st2); rect(x,xx,y,w,1,LP.st3); } }
@@ -74,6 +87,18 @@ function drawHubStatic(){
   // sportsbook desk with odds board (ticker drawn live)
   rect(x,104,294,88,26,LP.wal4); rect(x,104,292,88,3,LP.pine3); rect(x,104,292,88,1,LP.brass1); for(let xx=108;xx<190;xx+=20){ rect(x,xx,298,16,18,LP.wal3); }
   rect(x,130,274,58,16,LP.ink); rect(x,130,274,58,1,LP.brass1); rect(x,130,289,58,1,LP.brass1); rect(x,156,290,6,3,LP.wal1);
+  // Cached atmospheric lighting; no per-frame gradient or extra scene geometry.
+  const glow=(gx,gy,radius,colour)=>{
+    const g=x.createRadialGradient(gx,gy,1,gx,gy,radius);
+    g.addColorStop(0,colour);g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=g;x.fillRect(0,0,PW,PH);
+  };
+  for(const gx of [27,165]){
+    rect(x,gx-4,9,8,2,LP.brass0);rect(x,gx-2,11,4,5,LP.emb3);
+    glow(gx,18,38,'rgba(242,178,107,.16)');
+  }
+  glow(96,165,56,'rgba(232,150,60,.13)');
+  glow(96,244,64,'rgba(232,150,60,.065)');
   return HUB_BG=c;
 }
 // What the TV shows: your NFL team's next game and your chance to win it.
