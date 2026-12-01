@@ -45,15 +45,16 @@ function hrCard(h){ const c=HR.el.querySelector('.hr-card'); if(h==null){ c.clas
 function hrBar(){ const H=S.horse, bot=HR.el.querySelector('.hr-bot'); HR.el.querySelector('.hr-bank').textContent=k$(S.bank);
   if(HR.race&&HR.race.phase!=='done'){ bot.innerHTML=`<div class="hr-meter"><i></i><b class="hr-mark"></b></div><div class="hr-stam"><u></u></div><button class="gf-swing" data-hr="stride">🏇 STRIDE!</button>`; return; }
   bot.innerHTML=`<div class="pk-grid">${[['horse','🐎 HORSE'],['race','🏁 RACE'],['practice','🏋️ PRACTICE'],['shop','🛒 STABLES']].map(([k,l])=>`<button class="lg-btn ${HR.tab===k?'lg-gold':''}" data-hr="tab" data-v="${k}">${l}</button>`).join('')}</div>`; }
+const hWinsChip=H=>{ const w=Math.max(0,H.wins||0); return H.tier>=6?'🏆 '+w+' title win'+(w===1?'':'s'):'🥇'.repeat(Math.min(3,w))+'⚪'.repeat(Math.max(0,3-w)); };
 function hrTab(){ const H=S.horse;
   if(!H||HR.tab==='shop') return hrShop();
   if(HR.tab==='horse'){ const B=HBREEDS[H.breed], st=[['spd','⚡ SPEED'],['sta','💨 STAMINA'],['acc','🚀 ACCEL']];
     hrCard(`<div class="gf-k">${esc(H.name.toUpperCase())} · ${esc(B.name.toUpperCase())}</div><canvas class="hr-port" width="96" height="40"></canvas>
       ${st.map(([k,l])=>`<div class="hr-stat"><span>${l}</span><i><u style="width:${Math.min(100,H[k]/B.cap*100)}%"></u></i><b>${H[k]}</b>${H[k]<B.cap?`<button class="lg-btn lg-gold" data-hr="train" data-v="${k}" ${hStatCost(H[k])>S.bank?'disabled':''}>+1 · ${k$(hStatCost(H[k]))}</button>`:'<span class="hr-max">MAX</span>'}</div>`).join('')}
-      <div class="tchips"><span>🏆 ${HTIERS[H.tier]}</span><span>${'🥇'.repeat(H.wins||0)}${'⚪'.repeat(3-(H.wins||0))}</span><span>🏁 ${H.races||0} races</span></div>`);
+      <div class="tchips"><span>🏆 ${HTIERS[H.tier]}</span><span>${hWinsChip(H)}</span><span>🏁 ${H.races||0} races</span></div>`);
     const cv=HR.el.querySelector('.hr-port'); if(cv){ const x=cv.getContext('2d'); x.imageSmoothingEnabled=false; const draw=()=>{ if(!document.body.contains(cv)) return; const t=performance.now()/1000; x.clearRect(0,0,96,40); rect(x,0,36,96,4,'#4a9a42'); drawHorse(x,H,48,36,(t*4|0)%2,2,H.silk,t); requestAnimationFrame(draw); }; draw(); } return; }
   if(HR.tab==='race'){ const tr=hTrackToday(), T=HTRACKS[tr];
-    hrCard(`<div class="gf-k">🏁 ${HTIERS[H.tier].toUpperCase()} RACE</div><div class="tchips"><span>${T.ic} ${T.name} today</span><span>${'🥇'.repeat(H.wins||0)}${'⚪'.repeat(3-(H.wins||0))} → ${HTIERS[Math.min(6,H.tier+1)]}</span></div>
+    hrCard(`<div class="gf-k">🏁 ${HTIERS[H.tier].toUpperCase()} RACE</div><div class="tchips"><span>${T.ic} ${T.name} today</span><span>${hWinsChip(H)}${H.tier<6?' → '+HTIERS[H.tier+1]:' · top tier'}</span></div>
       <div class="tchips"><span>🥇 ×4</span><span>🥈 ×2</span><span>🥉 refund</span></div>
       <button class="lg-btn lg-gold" data-hr="race" ${hFee()>S.bank?'disabled':''}>🏇 ENTER · ${k$(hFee())}</button>`); return; }
   if(HR.tab==='practice'){ const left=3-((S.horse.pDay===dayKey()&&S.horse.pN)||0);
@@ -98,7 +99,7 @@ function hrFinish(R){ R.phase='done'; const H=S.horse; const order=R.finish.conc
     if(H.wins>=3&&H.tier<6){ H.tier++; H.wins=0; lines.push('⬆️ '+HTIERS[H.tier]); setTimeout(()=>celebrate('🏆 Promoted!',`${H.name} moves up to ${HTIERS[H.tier]}. The horses are faster here.`,HTIERS[H.tier]),900); } }
   save(); HR.tab=R.practice?'practice':'race';
   hrCard(`<div class="gf-k">${R.practice?'PRACTICE':HTIERS[H.tier]} · ${HTRACKS[R.track].ic} ${HTRACKS[R.track].name.toUpperCase()}</div><div class="gf-big">${['','🥇','🥈','🥉'][place]||''} #${place}</div>
-    <div class="tchips">${lines.map(l=>`<span>${l}</span>`).join('')}${R.practice?'':`<span>${'🥇'.repeat(H.wins||0)}${'⚪'.repeat(3-(H.wins||0))}</span>`}</div>
+    <div class="tchips">${lines.map(l=>`<span>${l}</span>`).join('')}${R.practice?'':`<span>${hWinsChip(H)}</span>`}</div>
     <div class="pk-field">${order.map((f,i)=>`<div class="${f.me?'me':''}"><b>${i+1}.</b> ${esc(f.name)}</div>`).join('')}</div>
     <div class="gf-row"><button class="lg-btn lg-gold" data-hr="${R.practice?'practice':'race'}" data-v="${R.track}">AGAIN</button><button class="lg-btn" data-hr="tab" data-v="horse">STABLE</button></div>`);
   HR.race=null; hrBar(); }

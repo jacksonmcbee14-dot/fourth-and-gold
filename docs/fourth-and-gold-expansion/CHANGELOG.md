@@ -1,6 +1,7 @@
 # Changelog (spoiler-neutral)
 
 ## 2026-12-01
+- Fix: the stables failed to open for top-tier horses with more than 3 wins (negative medal count crashed the screen); progress now shows title wins at the top tier. No save data changed. `tools/stables-toptier-check.cjs`.
 - Casino ownership: personal venue shares, control, Owner's office management (staff, decor, event nights, manager), bounded dividends; organization ventures with majority-vote proposals (update-32, applied live) (`js/business/business.js`, `tools/business-playtest.cjs`).
 - Consensual safe-house raids: update-31 migration (applied live), phone Raids tab, published HQ defence snapshot, offers/acceptance with optional stakes, raids played on the operations engine with the defender's guards/dogs/cameras, once-only settlement (`js/ops/raids.js`, `tools/raid-playtest.cjs`).
 - Organizations: update-30 migration (applied live), phone Org tab, shared fund with approvals, roles, weekly team points + board with house teams, trophies, HQ banner (`js/social/orgs.js`, `tools/org-playtest.cjs`).
