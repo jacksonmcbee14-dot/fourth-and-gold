@@ -73,6 +73,9 @@ function shOpen(){ ixClose(); grPause(); shPayday(); const H=shS(); const el=doc
   const bg=document.createElement('canvas'); bg.width=PW; bg.height=PH; const x=bg.getContext('2d'), R=(a,b,w,h,col)=>rect(x,a,b,w,h,col);
   for(let y=0;y<120;y+=4) R(0,y,PW,4,y%8?'#2e3338':'#282d32'); R(0,112,PW,8,'#8a7048'); for(let y=120;y<PH;y+=6){ R(0,y,PW,6,y%12?'#5a4632':'#634d37'); for(let a=(y%12)*3;a<PW;a+=31) R(a,y,1,5,'#3a2c20'); }
   R(86,0,20,100,'#3a3f46'); R(88,4,16,92,'#4a5058'); ptext(x,'HQ',91,46,'#c8a45c');
+  // your organization's banner and trophy cups on the wall (shared legacy, spec 115/122)
+  if(S.org&&typeof orgEmblem==='function'){ R(110,6,30,40,S.org.emblem&&S.org.emblem.c1||'#7d1f2a'); R(110,6,30,2,'#c8a45c'); for(let k=0;k<5;k++) R(111+k*6,46,4,3,S.org.emblem&&S.org.emblem.c1||'#7d1f2a'); orgEmblem(x,S.org.emblem,119,14,1); ptext(x,String(S.org.tag||''),113,32,'#ffe9b0');
+    for(let k=0;k<Math.min(6,S.org.trophies||0);k++){ R(146+k*7,40,5,4,'#ffd84a'); R(147+k*7,44,3,2,'#c8a45c'); R(146+k*7,46,5,1,'#8a6a2a'); } }
   for(const B of SH_BAYS){ const on=H.fac[B.k]; if(!on){ x.globalAlpha=.5; R(B.x,B.y,B.w,B.h,'#00000055'); for(let k=0;k<B.w;k+=6) R(B.x+k,B.y,3,1,'#c8a45c'); x.globalAlpha=1; continue; }
     if(B.k==='surv'){ R(B.x,B.y,B.w,30,'#1a1e24'); for(let k=0;k<6;k++) R(B.x+3+(k%3)*18,B.y+3+Math.floor(k/3)*13,15,11,'#2a5a7a'); R(B.x+10,B.y+34,36,8,'#5a4632'); }
     if(B.k==='kennel'){ R(B.x,B.y+10,B.w,B.h-10,'#7a5a3a'); for(let k=0;k<B.w;k+=7) R(B.x+k,B.y+10,2,B.h-10,'#4a3420'); R(B.x,B.y+B.h-4,B.w,4,'#c8b08a'); }

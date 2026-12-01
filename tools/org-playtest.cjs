@@ -1,0 +1,35 @@
+// Two-player organizations playtest against an in-memory fake of the org RPCs (never calls production).
+// Two-player organizations test against an in-memory fake of supabase/update-30-organizations.sql (no production calls).
+const {chromium}=require('playwright');
+const P={tA:{id:'A',name:'Ace'},tB:{id:'B',name:'Bea'}}; const O={orgs:{},mem:{},wd:[],log:[],tro:[],pts:{}}; let n=0;
+const view=me=>{ const m=O.mem[me]; if(!m) return {org:null,me}; const o=O.orgs[m.org]; return {org:o,me,myRole:m.role,members:Object.entries(O.mem).filter(([,x])=>x.org===o.id).map(([id,x])=>({id,name:P['t'+id].name,role:x.role,deposited:x.dep||0,pts:x.pts||0})),
+  withdrawals:O.wd.filter(w=>w.org===o.id).map(w=>({id:w.id,by:w.by,byName:P['t'+w.by].name,amount:w.amount,reason:w.reason,status:w.status})),log:O.log.filter(l=>l.org===o.id).slice(-40).reverse(),trophies:O.tro.filter(t=>t.org===o.id),week:O.pts[o.id]||0}; };
+const fake={
+  fg_org_get:a=>view(P[a.p_token].id),
+  fg_org_create:a=>{ const me=P[a.p_token].id; if(O.mem[me]) return {error:'already_member'}; const id='O'+(++n); O.orgs[id]={id,name:a.p_name,tag:a.p_tag,code:'ORG'+String(n).padStart(3,'Z').replace(/[^A-Z2-9]/g,'Z'),emblem:a.p_emblem,fund:0,founder:me}; O.mem[me]={org:id,role:'founder'}; O.log.push({org:id,text:'Founded'}); return view(me); },
+  fg_org_join:a=>{ const me=P[a.p_token].id; const o=Object.values(O.orgs).find(x=>x.code===String(a.p_code).toUpperCase()); if(!o) return {error:'no_org'}; if(O.mem[me]) return {error:'already_member'}; O.mem[me]={org:o.id,role:'member'}; return view(me); },
+  fg_org_deposit:a=>{ const me=P[a.p_token].id, m=O.mem[me]; O.orgs[m.org].fund+=a.p_amount; m.dep=(m.dep||0)+a.p_amount; return view(me); },
+  fg_org_request:a=>{ const me=P[a.p_token].id, m=O.mem[me], o=O.orgs[m.org]; const res=O.wd.filter(w=>w.org===o.id&&['pending','approved'].includes(w.status)).reduce((t,w)=>t+w.amount,0); if(a.p_amount>o.fund-res) return {error:'not_enough'}; const solo=Object.values(O.mem).filter(x=>x.org===o.id).length===1; O.wd.push({id:'W'+(++n),org:o.id,by:me,amount:a.p_amount,reason:a.p_reason,status:solo?'approved':'pending'}); return view(me); },
+  fg_org_decide:a=>{ const me=P[a.p_token].id, w=O.wd.find(x=>x.id===a.p_req); if(!w||w.status!=='pending') return {error:'not_pending'}; const m=O.mem[me]; if(!m||m.role==='member') return {error:'not_officer'}; if(w.by===me) return {error:'cannot_self_approve'}; w.status=a.p_ok?'approved':'denied'; return view(me); },
+  fg_org_claim:a=>{ const me=P[a.p_token].id, w=O.wd.find(x=>x.id===a.p_req&&x.by===me); if(!w||w.status!=='approved') return {error:'not_approved'}; O.orgs[w.org].fund-=w.amount; w.status='claimed'; return {amount:w.amount}; },
+  fg_org_points:a=>{ const me=P[a.p_token].id, m=O.mem[me]; const v={op:30,coop:60,tourney_win:50,tourney:10,golf_par:20,race_win:25,hunt:10,casino:5}[a.p_kind]||0; if(!v) return {error:'bad_kind'}; O.pts[m.org]=(O.pts[m.org]||0)+v; m.pts=(m.pts||0)+v; if(a.p_kind==='tourney_win'&&!O.tro.some(t=>t.key==='tourney_win')) O.tro.push({org:m.org,key:'tourney_win',label:'Tournament champions'}); return {added:v,week:O.pts[m.org]}; },
+  fg_org_board:()=>Object.values(O.orgs).map(o=>({name:o.name,tag:o.tag,emblem:o.emblem,pts:O.pts[o.id]||0,members:1})),
+  fg_org_role:a=>{ const me=P[a.p_token].id; O.mem[a.p_player].role=a.p_role; return view(me); },
+  fg_org_leave:a=>{ delete O.mem[P[a.p_token].id]; return {org:null}; } };
+(async()=>{ const b=await chromium.launch(); const D=process.argv[2]||'/tmp'; const errs=[]; const out={};
+  const mk=async tok=>{ const ctx=await b.newContext({viewport:{width:390,height:844}}); await ctx.route('**/rest/v1/**',async route=>{ const u=route.request().url(), fn=(u.match(/rpc\/([a-z_0-9]+)/)||[])[1]; let body={}; try{ body=JSON.parse(route.request().postData()||'{}'); }catch(e){}
+      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(fn&&fake[fn]?fake[fn](body):{})}); });
+    const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(tok+': '+e.message+' '+(e.stack||'').split('\n')[1])); await p.goto('http://localhost:8765/'); await p.waitForTimeout(2000);
+    await p.evaluate(tok=>{ PROF.me={token:tok,name:tok}; S.bank=1e8; const d=gsState().deductions; for(let i=0;i<5;i++) d['openingWin'+i]=true; save(); openGrounds(); },tok); await p.waitForTimeout(900); await p.evaluate(()=>{ openingStop(); try{closeModal()}catch(e){} }); return p; };
+  const A=await mk('tA'), B=await mk('tB'); const w=ms=>new Promise(r=>setTimeout(r,ms));
+  out.create=await A.evaluate(async()=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); phoneOpen('org'); await w(600); ACT.orgCol({dataset:{v:'#2a3a6a'}}); ACT.orgSym({dataset:{v:'crown'}}); document.querySelector('.org-name').value='Golden Hours'; document.querySelector('.org-tag').value='gh'; const b0=S.bank; await ACT.orgCreate(); await w(400);
+    return {fee:b0-S.bank,name:ORG.v.org&&ORG.v.org.name,code:ORG.v.org&&ORG.v.org.code,tab:document.querySelector('.org-head b')?.textContent}; });
+  out.join=await B.evaluate(async code=>{ const w=ms=>new Promise(r=>setTimeout(r,ms)); phoneOpen('org'); await w(600); document.querySelector('.org-code').value=code; await ACT.orgJoin(); await w(300); return {role:ORG.v.myRole,members:ORG.v.members.length}; },out.create.code);
+  out.deposit=await A.evaluate(async()=>{ const b0=S.bank; await ACT.orgDep({dataset:{v:'.05'}}); return {paid:b0-S.bank,fund:ORG.v.org.fund}; });
+  out.request=await B.evaluate(async()=>{ await orgRefresh(); await ACT.orgReq({dataset:{v:'.25'}}); const wd=ORG.v.withdrawals[0]; return {status:wd.status,amount:wd.amount,canSelf:!!document.querySelector('[data-a=orgDecide]')}; });
+  out.approve=await A.evaluate(async()=>{ await orgRefresh(); phoneOpen('org'); await new Promise(r=>setTimeout(r,200)); const btn=document.querySelector('[data-a=orgDecide][data-ok="1"]'); await ACT.orgDecide(btn); return ORG.v.withdrawals[0].status; });
+  out.claim=await B.evaluate(async()=>{ await orgRefresh(); phoneOpen('org'); await new Promise(r=>setTimeout(r,200)); const btn=document.querySelector('[data-a=orgClaim]'); const b0=S.bank; await ACT.orgClaim(btn); const got=S.bank-b0; const again=await orgCall('fg_org_claim',{p_req:btn.dataset.v},true); return {got,again}; });
+  out.points=await A.evaluate(async()=>{ fgEmit('tourney',{venue:'lodge',fmt:'quick',place:1,field:4,prize:0}); fgEmit('operation',{job:'tack',ok:true,coop:true}); await new Promise(r=>setTimeout(r,500)); await orgRefresh(); phoneOpen('org'); await new Promise(r=>setTimeout(r,300)); return {week:ORG.v.week,trophies:ORG.v.trophies.map(t=>t.label),board:[...document.querySelectorAll('.org-board li')].map(l=>l.textContent.replace(/\s+/g,' ').trim()).slice(0,4)}; });
+  await A.screenshot({path:D+'/org1.png'});
+  out.hq=await A.evaluate(async()=>{ closeModal(); shOpen(); await new Promise(r=>setTimeout(r,600)); return !!S.org&&S.org.trophies; }); await A.screenshot({path:D+'/org2.png'});
+  console.log(JSON.stringify({out,errs:[...new Set(errs)]},null,1)); await b.close(); })();
