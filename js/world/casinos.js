@@ -89,12 +89,11 @@ function casInterior(id){ ixClose(); grPause(); CAS.inside=id; const V=CAS_VENUE
   const el=document.createElement('div'); el.className='gs-safe cas-in'; el.innerHTML='<header><button class="lg-btn" data-cas="exit">← Outside</button><strong>'+esc(V.name)+'</strong><span>'+esc(V.label)+' · rep '+esc(casRepLabel(C.rep))+'</span></header><div class="gs-safe-stage"></div><footer>Tap a table, the bar or a person.</footer>';
   document.body.appendChild(el); const host=el.querySelector('.gs-safe-stage'), {c,ctx}=makeCanvas(host), [c1,c2,acc,felt]=V.pal;
   const bg=document.createElement('canvas'); bg.width=PW; bg.height=PH; const x=bg.getContext('2d'), R=(a,b,w,h,col)=>rect(x,a,b,w,h,col);
-  R(0,0,PW,120,c2); for(let k=0;k<PW;k+=16){ R(k,0,1,120,'rgba(0,0,0,.25)'); } R(0,112,PW,8,acc); R(0,118,PW,2,'rgba(0,0,0,.4)');
+  uiPaintVenue(x,id,PW,120,0);   // shared venue wall (same painter as the tournament tables)
   for(let y=120;y<PH;y+=10) for(let xx=0;xx<PW;xx+=10) R(xx,y,10,10,((xx+y)/10)%2?c1:c2);
-  for(const lx of [30,96,162]){ R(lx-1,0,2,18,acc); x.globalAlpha=.25; R(lx-12,18,24,16,'#ffe9b0'); x.globalAlpha=1; R(lx-4,16,8,4,'#ffe9b0'); }
   // bar along the back wall, blackjack table left, tournament table right, slot row along the right wall
   R(110,60,74,30,'#3a2414'); R(110,60,74,3,acc); for(let k=0;k<6;k++) R(116+k*11,48,6,12,['#6ac0e0','#e0a040','#c04a4a'][k%3]);
-  const table=(cx,cy,label)=>{ for(let yy=-16;yy<=16;yy++){ const w=Math.round(Math.sqrt(1-(yy/17)**2)*30); R(cx-w,cy+yy,w*2,1,'#4a2a14'); if(Math.abs(yy)<15){ const w2=w-3; R(cx-w2,cy+yy,w2*2,1,felt); } } ptext(x,label,cx-ptextW(label)/2,cy-3,'#ffe9b0'); };
+  const table=(cx,cy,label)=>{ for(let yy=-16;yy<=16;yy++){ const w=Math.round(Math.sqrt(1-(yy/17)**2)*30); R(cx-w,cy+yy,w*2,1,'#4a2a14'); if(Math.abs(yy)<15){ const w2=w-3; R(cx-w2,cy+yy,w2*2,1,felt); } } R(cx-10,cy-1,20,1,'#ffffff22'); for(let k=0;k<5;k++) R(cx-12+k*6,cy+6,4,2,['#c8a45c','#7d1f2a','#2a3a6a'][k%3]); };
   table(48,168,'21'); table(144,168,'CUP'); if(id!=='lodge') for(let k=0;k<4;k++){ R(176,200+k*22,14,18,'#2a2a3a'); R(178,202+k*22,10,7,'#6af0ff'); }
   R(77,295,38,25,'#1a1006'); R(77,295,38,2,acc); ptext(x,'EXIT',87,299,'#eed4a4');
   // people: patrons around the tables, regulars who are here tonight, bartender and the tournament host

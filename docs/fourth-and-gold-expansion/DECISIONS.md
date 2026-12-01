@@ -12,3 +12,4 @@
 - 2026-12-01: Mission scene logic freezes while a level-up card or modal is open (fairness for stealth/defence).
 - 2026-12-01: New establishments are overlays at deterministic free spots found at runtime — world generation (and chest indices stored in saves) is untouched.
 - 2026-12-01: Tournament hands use their own shoe with the identical blackjack rules/payouts; player money is only the buy-in and prize. Interrupted tournaments refund the buy-in.
+- 2026-12-01: Visual identity = luxury resort casino components (felt, cards, chips, serif/gold) + the 8-bit world's characters and rooms. New systems compose these via js/core/ui.js; no new per-feature styles.
