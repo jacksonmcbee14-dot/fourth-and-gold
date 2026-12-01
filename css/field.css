@@ -1,0 +1,5 @@
+.field-tracker{position:absolute;z-index:8;left:10px;top:clamp(70px,13vh,110px);max-width:min(270px,72vw);padding:8px 12px;background:#151a23ed;border-left:3px solid #d7ae67;color:#f7e7c7;display:grid;gap:3px;font:13px/1.35 system-ui}
+.field-tracker div,.field-links{display:flex;gap:6px}.field-tracker button{min-height:32px;color:#f6dc9c;background:#31323a;border:0;padding:3px 10px}
+.field-links{background:#151d23;padding:16px 8px;justify-content:center}.field-links button{width:29%;height:68px;background:#303942;border:2px solid #827361;display:grid;place-items:center}.field-links i{display:block;width:44px;height:8px;background:#bb8861;transform:rotate(var(--angle));transition:transform .15s}.field-links .live i{background:#a7f0d4;box-shadow:0 0 8px #67bba3}
+.field-dial{margin:12px auto;display:grid;align-items:start;text-align:center;border:5px double #b6985c;border-radius:50%;width:72px;height:72px;color:#ffd67c;background:repeating-radial-gradient(#243637 0 10px,#405450 11px 12px);transition:transform .16s}
+.field-controls{display:flex;justify-content:center;gap:8px}.field-controls button{min-width:48px;min-height:44px}
