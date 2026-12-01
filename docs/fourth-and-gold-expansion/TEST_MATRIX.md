@@ -1,0 +1,16 @@
+# Test matrix
+
+| Test | How | Expected | Observed (2026-12-01) |
+|---|---|---|---|
+| JS syntax + prestige floor + save checkpoint | `node tools/resort-checks.cjs` | pass | pass |
+| Story progression (fresh & veteran fixtures) | `node tools/gilded-progression-check.cjs` | 14 evidence, 4 awards each | pass |
+| Campaign M02 uses real blackjack | Headless Playwright: start M02, walk to seat, go to table, play real hands | casino blackjack opens; first win advances; back button resumes at next beat | pass (won on hand 1; resumed at next beat) |
+| Campaign M03 uses real golf | Headless: start M03, tee off, finish round | real golf overlay, fee $0, `mission` flag; story advances after card | pass |
+| Campaign M05 uses real racing | Headless: no horse → loaner; mount up; finish race | real race at Clover Downs; loaner persists; story advances to final cinematic | pass |
+| Casino/theme tab sweep | Headless sweep across 7 tabs × themes | no errors | pass |
+| Old-fashioned multipliers per game | Forced outcomes | slots ×10, roulette ×3, craps ×3, poker ×2.5, blackjack ×1.75, pinball ×3 | pass |
+
+## Gaps
+- No hand-played mobile run of Missions 01–05; reading-to-play ratio not measured.
+- No multi-client multiplayer test of the mission co-op hook.
+- No signed-in cross-device persistence test of story flags this session.

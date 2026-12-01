@@ -1,0 +1,22 @@
+# Architecture
+
+## Runtime
+Vanilla JS globals, loaded in order by deferred scripts in `index.html`. Systems extend each other by wrapping functions (`const _f=f; f=function(){…}`); only function declarations can be re-wrapped later. `render()` redraws the current app screen; overlays (`.golf` class: golf, range, stables, dog park, hunt) sit above the Grounds (`.grounds`, z 40) and the lodge (z 35).
+
+## Shared game events — `js/core/events.js`
+`fgOn(type, fn)` returns an unsubscribe; `fgEmit(type, data)`. Emitted by wrappers around the real games:
+| event | data | source |
+|---|---|---|
+| `blackjack` | `{wins, losses, pushes}` | `bjSettle` (js/casino/blackjack.js) |
+| `golf` | `{course, holes, total, rel, mission}` | `golfFinish` (js/golf/golf.js) |
+| `race` | `{track, place, practice, field}` | `hrFinish` (js/lodge/horses.js) |
+| `hunt` | `{marsh, hits, total, ratio}` | `huEnd` (js/lodge/hunt.js) |
+Extension point: add a wrapper per new game here. Listeners must never change game outcomes.
+
+## Campaign
+- Progress stored in `S` via `gsState()` (deduction flags such as `openingWin0..4`), separate from level/wealth.
+- Missions run inside the Grounds (`storyGroundDraw` hook draws actors; HUD lives in the Grounds overlay). When a mission sends the player to an app screen (e.g. blackjack), `S.openingAway` keeps the objective and a fixed banner (`#openingAway`) returns them.
+- Story rounds of golf pass `mission:true` to `openGolf` (no green fee; payouts stay zero).
+
+## Server/client
+Client-authoritative for most state (saved `S` blob synced to Supabase). Server RPCs own multiplayer records (inbox, market, heists, presence…). See KNOWN_ISSUES for the security gap vs. spec §159.

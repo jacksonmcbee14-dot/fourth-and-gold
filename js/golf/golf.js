@@ -366,7 +366,7 @@ const GF_ACT={
     else if(GOLF.phase==='meter'){ golfStrike(GOLF.meter.p); }
   },
   quit:()=>{ if(GOLF.phase!=='card'&&GOLF.cards.length+GOLF.strokes>0&&!confirm(GOLF.o.onFinish?'Leave the course? This challenge round will count as unfinished.':'Leave the course? This round won’t be saved.')) return; closeGolf(); },
-  again:()=>{ const o=Object.assign({},GOLF.o); delete o.onFinish; delete o.vs; o.seed=Date.now()%100000; openGolf(o); },
+  again:()=>{ const o=Object.assign({},GOLF.o); delete o.onFinish; delete o.vs; delete o.mission; o.seed=Date.now()%100000; openGolf(o); },
   share:()=>{ const tot=golfTotal(); if(typeof shareCard==='function') shareCard({kind:'golf',game:'golf',title:vsPar(tot-roundPar())+' at '+courseName(GOLF.o.course),amount:null,big:String(tot),sub:GH().length+' holes · '+GOLF.cards.join(' · ')+' · par '+roundPar()}); },
   challenge:()=>{ const tot=golfTotal(); closeGolf(); if(typeof challengeStart==='function') challengeStart({game:'golf'}); },
 };
@@ -374,7 +374,8 @@ function openGolf(opts){
   golfDom(); GOLF.o=Object.assign({seed:Date.now()%100000,course:S.golfCourse||'links',holes:S.golfHoles||6},opts||{});
   if(!GOLF_COURSES[GOLF.o.course]) GOLF.o.course='links'; if(![3,6,9].includes(+GOLF.o.holes)) GOLF.o.holes=6;
   GOLF.list=GOLF_COURSES[GOLF.o.course].holes.slice(0,+GOLF.o.holes); GOLF.cards=[]; GOLF.cash=0; GOLF.tips=0; GOLF.holeFee=0;
-  if(!GOLF.o.noCash&&GOLF.o.course!=='home'){ const hf=golfHoleFee(), tot=hf*GOLF.list.length; if(tot>S.bank){ toast(`⛳ Green fee is ${k$(tot)} — not enough in the bankroll`,'loss'); return; }
+  if(!GOLF.o.noCash&&!GOLF.o.mission&&GOLF.o.course!=='home'){   // story rounds are free (js/story)
+  const hf=golfHoleFee(), tot=hf*GOLF.list.length; if(tot>S.bank){ toast(`⛳ Green fee is ${k$(tot)} — not enough in the bankroll`,'loss'); return; }
     setBank(-tot); S.spent=(S.spent||0); GOLF.holeFee=hf; toast(`⛳ Green fee ${k$(tot)} · eagle pays ${k$(Math.round(hf*20*golfLvX()))}, hole in one ${k$(Math.round(hf*100*golfLvX()))}`,'gold'); }
   GOLF.el.classList.add('on'); document.body.classList.add('in-golf'); GOLF.el.querySelector('.gf-card').classList.remove('on');
   const vs=GOLF.el.querySelector('.gf-vs'); vs.textContent=GOLF.o.vs?GOLF.o.vs:''; vs.style.display=GOLF.o.vs?'':'none';

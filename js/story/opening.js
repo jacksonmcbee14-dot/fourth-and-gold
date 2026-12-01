@@ -49,6 +49,7 @@ function openingStart(n){
       ['home','Get the deed inside your lodge.','Vale: They’re coming to take it back.',home,'Secure the doors',openingDefense],
       ['track','Meet Vale at the racing gate.','Vale: The original is leaving on the last horse.',track,'Mount up',openingRide]
     ];openingBeat(...missions[n]);
+    if(n===1&&S.openingAway&&S.openingAway.won){S.openingAway=null;save();openingAwayHud();openingShuffle();}
   }
 }
 function openingBeat(phase,objective,line,target,label,action){
@@ -81,6 +82,7 @@ function openingDraw(ctx,t,cx,cy,w,h){
   const r=OPEN.run,now=performance.now(),dt=Math.min(.09,(now-r.last)/1000);r.last=now;
   if(document.hidden||document.querySelector('#fgModal.on'))return;
   r.age+=dt;
+  if(r.pendingFinale&&!document.querySelector('.golf.on')){r.pendingFinale=false;openingFinale();}
   if(r.tick&&!r.stage.hidden)r.tick(dt);
   if(!r.stage.hidden)return;
   if(r.phase==='pursuit'){
@@ -130,18 +132,15 @@ function openingGate(){
   if(r.runner<5||r.runner>13){r.hud.querySelector('.opening-line').textContent='Hold here. Drop it when Pike reaches the stripes.';return;}
   openingBeat('case','Recover the case Pike dropped.','Vale: I know that seal. Meet me at the house table.',pos,'Grab case',()=>openingEnd('An entry chip rolls from the case. Vale saves you a seat.'));
 }
+// Mission 2 is played at the REAL lodge blackjack table (js/casino/blackjack.js): fair odds, any win counts,
+// and a run of losses still moves the story on (Pike notices you either way).
 function openingCards(){
-  const r=OPEN.run;r.deck=newDeck();r.hand=[r.deck.pop(),r.deck.pop()];r.dealer=[r.deck.pop(),r.deck.pop()];
-  openingBeat('cards','Play one private hand to draw Pike out.','Vale covers the entry.',null,null,null);
-  function deal(show){
-    openingScreen('<div class="opening-felt"><small>PRIVATE TABLE</small><h3>House '+(show?hv(r.dealer).t:'')+'</h3><div class="opening-hand">'+r.dealer.map((c,i)=>cardHTML(c,{back:!show&&i===1})).join('')+'</div><h3>Your hand · '+hv(r.hand).t+'</h3><div class="opening-hand">'+r.hand.map(c=>cardHTML(c)).join('')+'</div><footer>'+(show?'': '<button data-play="hit">Hit</button><button data-play="stand">Stand</button>')+'</footer></div>');
-    r.stage.onclick=e=>{if(!e.target.dataset.play)return;if(e.target.dataset.play==='hit'){r.hand.push(r.deck.pop());if(hv(r.hand).t<21){deal(false);return;}}
-      while(hv(r.dealer).t<17)r.dealer.push(r.deck.pop());
-      const player=hv(r.hand).t,house=hv(r.dealer).t;
-      r.tableWin=player<=21&&(house>21||player>=house);
-      r.hud.querySelector('.opening-line').textContent=r.tableWin?'Your hand holds. Vale keeps the seal exposed.':'The house takes the pot. Watch Pike’s hand.';
-      deal(true);r.age=0;r.tick=()=>{if(r.age>.9){r.tick=null;openingShuffle();}};};
-  }deal(false);
+  openingBeat('cards','Win a hand at the lodge blackjack table.','Vale: Play my seat. Pike watches the winners.',null,'Go to the table',openingToTable);
+}
+function openingToTable(){
+  S.openingAway={n:1,kind:'blackjack',won:false,losses:0};save();
+  closeGrounds();S.mode='casino';S.ctab='blackjack';if(typeof LODGE!=='undefined')LODGE.from=true;save();
+  if(typeof lodgeActive==='function'&&lodgeActive())lodgeHide();scrollTo(0,0);render();openingAwayHud();
 }
 function openingShuffle(){
   const r=OPEN.run;
@@ -155,35 +154,9 @@ function openingCanvas(label){
   openingScreen('<canvas width="256" height="164" aria-label="'+label+'"></canvas><footer></footer>');
   const r=OPEN.run,c=r.stage.querySelector('canvas');return {c,x:c.getContext('2d'),footer:r.stage.querySelector('footer')};
 }
+// Mission 3 is a REAL round of golf (js/golf/golf.js) on the Links — three holes, no green fee for story rounds.
 function openingGolf(){
-  const r=OPEN.run;
-  openingBeat('golf','Tap the flag to aim. Strike when the meter hits gold.','Vale: Land it on the green. I’ll draw his eye.',null,null,null);
-  const {c,x,footer}=openingCanvas('Tap the fairway to aim your shot');
-  footer.innerHTML='<button>Strike</button>';let aim=[139,75],ball=null,power=0;
-  const tee=[30,128],flag=[198,46],zone=golfK(1).good;
-  c.onpointerdown=e=>{if(ball)return;const b=c.getBoundingClientRect();aim=[(e.clientX-b.left)*256/b.width,(e.clientY-b.top)*164/b.height];};
-  footer.firstChild.onclick=()=>{if(ball)return;const strength=.62+.74*power;ball={time:0,dx:(aim[0]-tee[0])*strength,dy:(aim[1]-tee[1])*strength};};
-  r.tick=dt=>{
-    power=(1+Math.sin(r.age*2.3))/2;
-    x.fillStyle='#284f41';x.fillRect(0,0,256,164);
-    for(let i=0;i<12;i++){x.fillStyle=i%2?'#61814b':'#678a51';x.beginPath();x.ellipse(20+i*19,130-i*8,38,29,-.35,0,7);x.fill();}
-    for(let i=0;i<48;i++){const a=i*67%256,b=i*31%164;if(Math.abs(b-(140-a*.42))<40)continue;rect(x,a,b,3,7,'#293b30');rect(x,a-3,b-4,9,7,'#3e684b');rect(x,a-1,b-6,5,4,'#547855');}
-    x.fillStyle='#d4bb84';x.beginPath();x.ellipse(158,72,16,7,-.3,0,7);x.fill();
-    x.fillStyle='#9baF62';x.beginPath();x.ellipse(...flag,22,14,-.2,0,7);x.fill();
-    rect(x,198,33,1,14,'#fff5c2');rect(x,199,33,8,4,'#bf4c47');
-    drawPerson(x,'player','idle0',lodgeLook(),tee[0]-6,tee[1]+4,1);
-    x.strokeStyle='#fff3ae';x.setLineDash([2,4]);x.beginPath();x.moveTo(...tee);x.lineTo(...aim);x.stroke();x.setLineDash([]);
-    x.strokeRect(aim[0]-3,aim[1]-3,6,6);let bx=tee[0],by=tee[1],arc=0;
-    if(ball){ball.time=Math.min(1,ball.time+dt*.86);bx+=ball.dx*ball.time;by+=ball.dy*ball.time;arc=28*Math.sin(ball.time*Math.PI);}
-    rect(x,bx-2,by,4,2,'#344d36');rect(x,bx-1,by-arc-2,3,3,'#fffbe5');
-    rect(x,54,149,148,7,'#1c3030');rect(x,54+148*(.5-zone/2),149,148*zone,7,'#c6a257');rect(x,54+148*power,147,2,11,'#fff8df');
-    if(ball&&ball.time===1){
-      if(Math.hypot((bx-flag[0])/22,(by-flag[1])/14)<=1){
-        r.tick=null;r.stage.hidden=true;r.cover=r.links;r.patrol=r.path.slice(-7,-2);
-        openingBeat('sneak','Slip past the lookout to Vale’s service gate.','Stay outside the moving light.',r.path[r.path.length-8],'Open gate',()=>openingEnd('The deed is yours. Across the lawn, your windows go dark.'));
-      }else{ball=null;r.hud.querySelector('.opening-line').textContent='Tap the flag to aim. Strike near the middle of the meter.';}
-    }
-  };
+  openingBeat('golf','Play three holes at the Links.','Vale: Draw the lookout off the service path.',null,'Tee off',()=>openGolf({course:'links',holes:3,mission:true,vs:'Vale is watching'}));
 }
 function openingDefense(){
   const r=OPEN.run;
@@ -220,47 +193,11 @@ function openingDefenseDraw(ctx,t,cx,cy,dt){
   openingProgress(1-progress);
   if(progress>=1){r.locks=[false,false];r.defenders=[0,0];openingDoor(0);r.hud.querySelector('.opening-line').textContent='The intruder tripped the locks. Reseal the west shutter.';}
 }
+// Mission 5 is a REAL horse race (js/lodge/horses.js) at Clover Downs. No horse yet? Vale lends one, and it stays yours.
 function openingRide(){
-  const r=OPEN.run;openingBeat('ride','Ride alongside Pike. Reach for the satchel.','Vale: Watch the rails. I’ll take the outside.',null,null,null);
-  const {x,footer}=openingCanvas('Racecourse with three lanes, moving riders and rail obstacles');
-  footer.innerHTML='<button data-ride="up">▲ Lane</button><button data-ride="down">▼ Lane</button><button data-ride="grab">Reach</button>';
-  let lane=1,actual=1,dist=0,gap=96,hit=0,seized=false,finish=0;
-  const rails=[{at:65,lane:1},{at:152,lane:0},{at:232,lane:2},{at:315,lane:1},{at:406,lane:2}];
-  const yLane=i=>84+i*24;
-  footer.onclick=e=>{
-    const cmd=e.target.dataset.ride;
-    if(cmd==='up')lane=Math.max(0,lane-1);
-    if(cmd==='down')lane=Math.min(2,lane+1);
-    if(cmd==='grab'&&seized){
-      if(finish>=2&&Math.abs(actual-2)<.32){r.tick=null;openingFinale();}
-      return;
-    }
-    if(cmd==='grab'&&gap<21&&Math.abs(actual-1)<.32){seized=true;finish=0;r.hud.querySelector('strong').textContent='Take the outside lane. Pass the satchel to Vale.';footer.lastChild.textContent='Pass';}
-  };
-  r.tick=dt=>{
-    dist+=dt*(hit>0?23:49);hit=Math.max(0,hit-dt);actual+=(lane-actual)*Math.min(1,dt*9);
-    if(!seized)gap=Math.max(14,gap-dt*8);else{gap=Math.min(110,gap+dt*24);finish+=dt;}
-    x.fillStyle='#47435e';x.fillRect(0,0,256,164);
-    rect(x,198,12,13,13,'#edbb82');
-    for(let i=0;i<18;i++){const xx=((i*23-dist*.12)%300+300)%300-23,top=31+i*13%19;rect(x,xx,top,22,40,'#343645');rect(x,xx+4,top-3,12,4,'#3b394a');}
-    rect(x,0,60,256,100,'#9c7658');
-    for(let i=0;i<18;i++){const xx=((i*19-dist)%300+300)%300-20;rect(x,xx,55,3,12,'#d3bc98');rect(x,xx,156,4,8,'#604937');}
-    rect(x,0,59,256,2,'#edd5a7');for(let i=0;i<3;i++)rect(x,0,yLane(i)+2,256,2,'#a88360');
-    for(const rail of rails){
-      const cycle=Math.floor((dist+100)/480),world=rail.at+cycle*480;let ahead=world-dist;if(ahead< -50)ahead+=480;if(ahead>430)ahead-=480;
-      const xx=54+ahead,yy=yLane(rail.lane);rect(x,xx,yy-11,3,12,'#4d352d');rect(x,xx+10,yy-11,3,12,'#4d352d');rect(x,xx,yy-10,13,4,'#edd1a0');
-      if(Math.abs(ahead)<4&&Math.abs(actual-rail.lane)<.4&&hit===0){hit=1;gap=Math.min(100,gap+23);r.hud.querySelector('.opening-line').textContent='Clipped a rail. Switch lanes before the next one.';}
-    }
-    const frame=Math.floor(r.age*8)%2;
-    drawHorse(x,{breed:'pony'},54+gap,yLane(1),frame,1.5,'#ba4845',r.age);
-    if(!seized)rect(x,54+gap-7,yLane(1)-8,5,4,'#ffda80');
-    drawHorse(x,S.horse||{breed:'pony'},54,yLane(actual),frame,1.5,'#54b7a1',r.age);
-    if(seized)rect(x,47,yLane(actual)-8,5,4,'#ffda80');
-    if(seized){drawHorse(x,{breed:'pony'},54-Math.max(0,32-finish*16),yLane(2)+5,frame,1.5,'#48b9a5',r.age);const xx=210-finish*60;for(let i=0;i<17;i++)rect(x,xx+(i%2)*3,63+i*5,3,5,'#f5e6c6');}
-    footer.lastChild.disabled=seized?(finish<2||Math.abs(actual-2)>=.32):(gap>=21||Math.abs(actual-1)>=.32);
-    openingProgress(seized?finish/2.8:1-gap/100);
-
-  };
+  const r=OPEN.run;r.rides=r.rides||0;
+  if(!S.horse){S.horse={breed:'pony',name:'Bluebell',spd:22,sta:22,acc:22,tier:0,wins:0,races:0,silk:'#48b9a5'};save();toast('🐎 Vale lends you Bluebell — keep her','gold');}
+  openingBeat('ride','Race Pike at Clover Downs. Finish in the top three.','Vale: He’s on the last horse out. Ride!',null,'Mount up',()=>{grPause();openHorses();setTimeout(()=>hrStart('meadow',true),80);});
 }
 function openingFinale(){
   const r=OPEN.run;openingBeat('finale','', 'Vale: That’s my signature. I never signed this.',null,null,null);
@@ -274,3 +211,30 @@ function openingFinale(){
     if(q===1){r.tick=null;openingEnd('Across the track, a second rider wears Vale’s colors.');}
   };
 }
+
+/* ---------- Results from the real games ---------- */
+fgOn('blackjack',d=>{
+  const a=S.openingAway;if(!a||a.kind!=='blackjack'||a.won)return;
+  if(d.wins>0){a.won=true;toast('Vale: That’s the one. Meet me back outside.','gold');}
+  else if(d.losses>0&&++a.losses>=4){a.won=true;toast('Vale: Pike noticed you anyway. Come outside.','gold');}
+  save();openingAwayHud();
+});
+fgOn('golf',d=>{
+  const r=OPEN.run;if(!r||r.phase!=='golf'||!d.mission)return;
+  r.cover=r.links;r.patrol=r.path.slice(-7,-2);
+  openingBeat('sneak','Slip past the lookout to Vale’s service gate.',d.rel<=0?'Vale: Pike couldn’t look away. Go!':'Vale: Ugly golf, but he watched every shot. Go!',r.path[r.path.length-8],'Open gate',()=>openingEnd('The deed is yours. Across the lawn, your windows go dark.'));
+});
+fgOn('race',d=>{
+  const r=OPEN.run;if(!r||r.phase!=='ride')return;r.rides=(r.rides||0)+1;
+  if(d.place<=3||r.rides>=3){r.phase='rideDone';r.pendingFinale=true;}
+  else r.hud.querySelector('.opening-line').textContent='Vale: He’s tiring. Again — time your strides.';
+});
+// While you're away at the blackjack table, a small banner keeps the objective and brings you back.
+function openingAwayHud(){
+  let el=document.getElementById('openingAway');const a=S.openingAway;
+  if(!a||(typeof GR!=='undefined'&&GR.open)){if(el)el.remove();return;}
+  if(!el){el=document.createElement('div');el.id='openingAway';el.className='opening-away';document.body.appendChild(el);
+    el.onclick=e=>{const b=e.target.dataset.away;if(b==='back'){el.remove();openGrounds();openingStart(1);}else if(b==='quit'){S.openingAway=null;save();el.remove();}};}
+  el.innerHTML='<small>MISSION 2 / 5 · '+OPEN_TITLES[1]+'</small><b>'+(a.won?'Head back outside to Vale.':'Win a hand of blackjack.')+'</b>'+(a.won?'<button data-away="back">Back to the Grounds</button>':'')+'<button data-away="quit" aria-label="Leave mission">×</button>';
+}
+const _renderOpeningAway=render;render=function(){_renderOpeningAway.apply(this,arguments);openingAwayHud();};
