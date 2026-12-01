@@ -26,3 +26,4 @@ Client-authoritative for most state (saved `S` blob synced to Supabase). Server 
 - `js/core/phone.js` — unified phone tabs (phoneTab/phoneOpen). `js/casino/bjtour.js` — blackjack tournament engine. `js/world/casinos.js` — establishments, access, interiors, reputation, discovery record (wraps wdFree, storyGroundDraw, rgPlace).
 - `js/core/ui.js` + `css/ui.css` — shared visual components (uiSprite, uiPaintVenue, uiChipStack, uiEmote, uiPodium). See VISUAL_DESIGN_SYSTEM.md.
 - `js/ops/operations.js` — operations career; wraps storyGroundDraw/storyGroundTap/closeGrounds; uses stage engine + `.op-hud` + heist dial classes. `grScene()` in js/core/interact.js.
+- `js/home/safehouse.js` — safe house/security; wraps casDoor (adds Headquarters), storyGroundDraw (incident actors); hooks consumed by operations (`shOpsMods`, `shIntel`, `shBoardExtra`, `opsKitMax`). Stage engine draws `a.pet` actors with drawPet.
