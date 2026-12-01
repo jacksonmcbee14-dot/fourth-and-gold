@@ -1,6 +1,7 @@
 # Changelog (spoiler-neutral)
 
 ## 2026-12-01
+- Visual standard (MASTER_SPEC PART XI) + VISUAL_DESIGN_SYSTEM.md. Shared UI components (`js/core/ui.js`, `css/ui.css`): sprites, venue painter, chip stacks, emotes, podium. Blackjack tournament rebuilt as a physical table scene with seated characters and animation; casino interiors share the venue painter; recent CSS moved to font tokens.
 - Casino circuit: five discoverable establishments with interiors and earned access, blackjack tournaments (quick/standard/championship) with NPC opponents and regulars, casino reputation, discovery record; unified phone foundation (Contacts + Casinos). `tools/casino-playtest.cjs`.
 - The Regulars: six recurring open-world NPCs with routines, multi-dimensional relationships, memory, invitations, favors, introductions, companions and a contacts list; golf/cards/race matches through the real games (`js/world/regulars.js`). Universal interaction engine (`js/core/interact.js`). Blackjack event gains `units`. `tools/regulars-playtest.cjs`.
 - Added `docs/fourth-and-gold-expansion/` (master spec + tracking docs), `AGENTS.md`, `CLAUDE.md`.

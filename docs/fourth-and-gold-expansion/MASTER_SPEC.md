@@ -597,3 +597,35 @@ The finished experience should feel like a living luxury resort where players ca
 The campaign should be something the developer experiences by playing the game, not something they learn by reading development reports.
 
 Protect everything the players have already earned. Make the world complex. Make playing it simple. Make the story unforgettable. Keep the surprises secret. Build the game.
+
+---
+
+# PART XI — UNIVERSAL VISUAL IDENTITY AND GAMEPLAY PRESENTATION STANDARD (permanent)
+
+_Added 2026-12-01 at the developer's direction. Governs all current and future development. Working reference: `VISUAL_DESIGN_SYSTEM.md`._
+
+**1. One cohesive game.** Fourth & Gold must feel like one professionally designed, interconnected video game, not a collection of independently developed browser games, dashboards, menus and applications. Every existing and future gameplay system must share a recognizable artistic identity, visual language and interaction philosophy. Use the artistic ambition of premium pixel-art games such as Stardew Valley, Eastward and Octopath Traveler as inspiration, while maintaining Fourth & Gold's original luxury resort identity.
+
+**2. Audit the existing visual identity.** Before designing additional interfaces: inspect the original casino games and their visual presentation; inspect the existing open world, characters, properties, furniture, clothing and environments; identify the strongest existing visual elements; establish a consistent design system that preserves the game's identity while improving its overall quality; reuse existing high-quality assets and components rather than unnecessarily creating incompatible alternatives. Do not independently invent a new visual style every time a gameplay mechanic is introduced.
+
+**3. Universal design system.** Establish reusable standards and components for: typography and text hierarchy; color palettes and theme compatibility; buttons, icons and navigation; playing cards, chips, currency and equipment; character sprites and portraits; dialogue bubbles; gameplay HUDs; progress indicators and scoreboards; inventory interfaces; menus and overlays; transitions and animations; lighting, shadows and environmental effects; pixel-art textures and decorative elements; victory, defeat and reward presentations. All gameplay systems must consume these shared components wherever appropriate. Avoid duplicated implementations that gradually cause visual inconsistency.
+
+**4. Gameplay must feel physical and immersive.** Whenever possible, present gameplay as something happening inside the world rather than inside an abstract application interface.
+- *Casino games and tournaments:* display recognizable casino tables and detailed environments; show opponents as actual characters seated around the table; preserve their recognizable clothing, appearances and personalities; animate dealing, card reveals, chip movements and character reactions; make tournament blackjack visually consistent with ordinary blackjack; show tournament standings without overwhelming the playing area; create distinct venue atmospheres without abandoning the shared visual identity; make victories and defeats feel like events rather than static notifications.
+- *Golf:* maintain consistent character sprites, equipment, terrain and environmental artwork; physically represent opponents and companions wherever practical; animate swings, ball movement and character reactions; integrate competitive standings naturally into gameplay.
+- *Horse racing:* use consistent horse sprites across ownership, riding, racing and stables; show recognizable jockeys, spectators and opponents; give racecourses distinct environmental identities; present competitions as physical sporting events.
+- *Properties and safe houses:* represent furniture, equipment, personnel, pets and security systems physically; preserve customization and existing player-owned assets; avoid replacing interactive environments with management dashboards.
+- *Story missions and open-world activities:* use the same characters, sprites, environments and interaction components found throughout ordinary gameplay; maintain consistent cinematic presentation; show events through movement, animations and environmental changes instead of excessive text.
+Apply this philosophy to every other existing and future gameplay system.
+
+**5. Correct the current tournament presentation.** The blackjack tournament had excessive unused space, opponents shown as rectangular panels, limited environmental detail, a static presentation, weak connection to the venue and an app-like interface. Improve it substantially so the player feels physically present at a blackjack tournament inside a recognizable Fourth & Gold casino, preserving all tournament mechanics, fair rules, progression, relationships and rewards.
+
+**6. Consistency without visual repetition.** Different places (underground casino, country club, private estate, wilderness lodge, championship racecourse) each get their own atmosphere, architecture, lighting, furnishings and personality, while unmistakably belonging to the same artistic universe: consistent proportions, pixel density, character design, interface behavior and rendering quality.
+
+**7. Mobile-first presentation.** Avoid excessive empty space and oversized panels; keep comfortable touch targets; prioritize the gameplay area; respect safe areas; keep important information immediately visible; use compact contextual information; make portrait and landscape behave appropriately where supported; keep performance smooth. Do not simply shrink desktop interfaces.
+
+**8. Avoid generic AI-generated interface aesthetics.** Fourth & Gold is a video game, not a SaaS dashboard. Avoid excessive generic rounded cards, repetitive information panels, large empty gradients, unnecessary borders, oversized headings, excessive text, static emoji substitutes for artwork, inconsistent icon libraries and generic mobile app layouts. Prioritize handcrafted-looking pixel art, environmental detail, meaningful animation and immersive presentation.
+
+**9. Permanent visual quality gate.** Before any gameplay milestone is complete, verify: does it belong in Fourth & Gold; does it share assets/components; does it feel like a video game; does the environment contribute; are characters recognizable; is the mobile layout polished; are animations/transitions appropriate; does presentation enhance gameplay; are themes and customization preserved. Capture screenshots and visually inspect them. Passing automated functional tests alone is insufficient.
+
+**10. Implementation and persistence.** Maintain `VISUAL_DESIGN_SYSTEM.md` (shared components, asset standards, rendering conventions, outstanding inconsistencies), referenced from this spec, AGENTS.md, CLAUDE.md and the handoff docs. Integrate visual improvements into ongoing development rather than postponing them. Do not abandon, replace or reduce the scope of this master specification; do not reset player data, remove functionality, introduce new audio or reveal campaign spoilers.
