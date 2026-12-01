@@ -12,6 +12,7 @@
 | Campaign M01–M05 full play | `node tools/opening-playtest.cjs <dir>` and `--alt` (server on :8765) | all five complete, no page errors, reward once | pass both branches |
 | Stealth detection | Stand in a guard's cone | caught within ~1 s, checkpoint reset | pass (~0.8 s) |
 | Scene freezes under level-up / pause | Code review + bot | no guard/intruder movement while a card is open | implemented |
+| Regulars: matches, favors, intros, invites, stand-up | `node tools/regulars-playtest.cjs <dir>` | real golf/blackjack/race settle h2h + memory + relationships; no errors | pass |
 
 ## Gaps
 - No hand-played mobile run of Missions 01–05 (bot only); reading ratio measured from bubble time.

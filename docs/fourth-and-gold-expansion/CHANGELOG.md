@@ -1,6 +1,7 @@
 # Changelog (spoiler-neutral)
 
 ## 2026-12-01
+- The Regulars: six recurring open-world NPCs with routines, multi-dimensional relationships, memory, invitations, favors, introductions, companions and a contacts list; golf/cards/race matches through the real games (`js/world/regulars.js`). Universal interaction engine (`js/core/interact.js`). Blackjack event gains `units`. `tools/regulars-playtest.cjs`.
 - Added `docs/fourth-and-gold-expansion/` (master spec + tracking docs), `AGENTS.md`, `CLAUDE.md`.
 - Added shared game-event bus `js/core/events.js` (blackjack, golf, race, hunt results).
 - Campaign Missions 01–05 rebuilt for gameplay depth: new stage engine (`js/story/stage.js`), pursuit, stealth (vision cones, crouch, distractions, lock picking), night defence waves using owned cameras/guard dog/pet, live per-hole golf rival, checkpoints, star ratings, choices with consequences, pause menu. Added `golfHole` event, camera easing, input lock and pet chase hooks in the Grounds. Added `tools/opening-playtest.cjs` and GAMEPLAY_QUALITY.md.

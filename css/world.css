@@ -1,0 +1,21 @@
+/* Universal interaction chips + the Regulars (js/core/interact.js, js/world/regulars.js) */
+.ix-menu{position:absolute;z-index:30;transform:translate(-50%,-100%);min-width:170px;max-width:240px;padding:7px 8px 8px;background:#161a22f0;border:1px solid #8d7954;border-radius:8px;color:#f6e6bc;font:13px/1.25 system-ui,sans-serif;box-shadow:0 6px 18px #0008;text-align:center}
+.ix-menu b{display:block;font-size:14px;color:#ffe9b0}
+.ix-menu small{display:block;color:#c9b88e;font-size:11px;margin:1px 0 6px}
+.ix-menu div{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.ix-menu button{flex:1 1 45%;min-height:38px;padding:4px 8px;background:#2c3530;border:1px solid #8f8763;color:#ffebbe;border-radius:6px;font:600 12.5px system-ui}
+.ix-menu button.gold{background:#a8803c;border-color:#ffd88a;color:#1a1006}
+.ix-menu button:disabled{opacity:.55}
+.rg-hud{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}
+.rg-list{display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow:auto}
+.rg-card{border:1px solid #6a5a3a;border-left:4px solid var(--t);border-radius:8px;padding:8px 10px;background:#1c1a16;text-align:left}
+.rg-card>div:first-child{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.rg-card small{color:#b8a880}.rg-card em{margin-left:auto;font-style:normal;font-size:12px;color:var(--t)}
+.rg-card p{margin:4px 0 0;font-size:12.5px;color:#e8dcc0}.rg-card p i{color:#c9b88e}
+.rg-card .rg-where{color:#a89c80;font-size:12px}
+.rg-card details{margin-top:4px;font-size:12px;color:#c9b88e}
+.rg-card label{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:6px;margin:3px 0}
+.rg-card label u{height:6px;background:#332c20;border-radius:3px;overflow:hidden;text-decoration:none}.rg-card label i{display:block;height:100%;background:var(--t)}
+.rg-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rg-btns .btn{flex:1 1 30%;min-height:36px;font-size:12px;padding:4px 6px}
+.rg-cbtn{position:absolute;z-index:12;left:calc(env(safe-area-inset-left,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 40px);width:48px;height:48px;border-radius:50%;background:#161a22d8;border:1px solid #8d7954;font-size:22px;box-shadow:0 3px 10px #0007}
+.grounds.story-running .rg-cbtn{display:none}

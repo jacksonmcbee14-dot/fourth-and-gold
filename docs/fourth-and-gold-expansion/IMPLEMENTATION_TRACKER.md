@@ -10,20 +10,22 @@ Section numbers refer to MASTER_SPEC.md. "Verified" = functionally tested (see T
 | 6 | Player-data preservation (no destructive migrations) | Verified (ongoing rule) | No migrations this session |
 | 7 | Independent campaign progression for established players | Implemented but unverified | Story flags in `gsState()`; established-profile fixture passes `tools/gilded-progression-check.cjs` |
 | 8 | Shared game-event bus for real games | Verified | `js/core/events.js`: blackjack, golf, race, hunt |
-| 8 | Universal interaction engine | Not started | Grounds has landmark/door interactions only |
-| 8 | NPC simulation engine | Not started | |
+| 8 | Universal interaction engine | Verified (Grounds) | `js/core/interact.js`: providers + tap-to-walk + contextual chips anchored in-world. Used by the Regulars; doors/objects still use the older landmark taps |
+| 8 | NPC simulation engine | In progress | `js/world/regulars.js`: persistent identities, traits, skills, day routines on the world clock, walking on real paths, off-screen teleport simulation, NPC↔NPC friendships/rivalries visible in-world. No weather/occupations/organizations yet |
+| 8 | Relationship & reputation engine | In progress | Personal dimensions f/t/r/v + favors + memory + head-to-head (S.npc). Faction/business/operational reputation not started |
+| 8 | Activity director | In progress | Regulars invite you by relationship/personality/memory with cooldowns; declining is harmless |
 | 8 | Mission engine (generic) | In progress | `js/story/stage.js`: actors, paths, bubbles, cinematics, sight cones, markers, choices (generic). Mission flow still per chapter |
 | 8 | Cinematic engine | Verified | `stCine` letterbox + input lock + camera easing (`GR.focus`) |
 | 8 | Business, economy/inventory, world sim, relationship, activity director, progression, cinematic engines | Not started | |
 | 9 | Preserve existing gambling | Verified | Regression sweeps |
-| 10 | Undercover gambling (real games in story) | In progress | Campaign Mission 02 uses real blackjack |
+| 10 | Undercover gambling (real games in story) | In progress | Campaign Mission 02 uses real blackjack; NPC chip races at the real table (Regulars) |
 | 11–17 | Casino network, tournaments(NPC), ownership, surveillance, encounters, wagering, progression | Not started | Existing tournaments (`js/casino/tourney.js`) are player-only |
 | 18–26 | Safe houses & security expansion | Not started | Existing: homes, vault, cameras, guard dog decor |
 | 27–37 | Operations career | Not started | Existing: heists |
 | 38 | Preserve golf | Verified | |
 | 39–49 | Golf social/career/clubs/builder | Not started | Campaign Mission 03 uses real golf |
 | 50–63 | Horses/hunting/wilderness expansion | Not started | Campaign Mission 05 uses real racing; loaner horse persists |
-| 64–79 | NPC relationships & living characters | Not started | |
+| 64–79 | NPC relationships & living characters | In progress | Six regulars: 64 identity ✔, 65 dimensions ✔, 66 schedules ✔ (no weather), 67 memory ✔, 68 traits change behaviour ✔, 69 NPC network + introductions ✔, 70 invitations ✔, 71 favors via real games ✔, 72 companions (walk + guide) partial, 75 h2h + rivals improve ✔, 76 contacts list ✔ (no unified phone yet), 79 deterioration/no-show + reconciliation ✔. 73/74/78 not started |
 | 80–95 | Open-world action, transport, phone, HUD, clock | Not started | Grounds has day/night visual only |
 | 96–111 | Underground economy | Not started | Existing market/rares |
 | 112–126 | Multiplayer missions & cooperation | Not started | Presence exists; mission co-op only a hook in M04 |
