@@ -1,6 +1,7 @@
 # Changelog (spoiler-neutral)
 
 ## 2026-12-01
+- Multiplayer: crew sessions migration (update-29, applied live) and co-op operations with inside/overwatch roles, overwatch camera console, synchronized power lock, contribution-aware shares, rejoin and host transfer (`js/ops/crew.js`, `tools/coop-playtest.cjs`).
 - Safe house & security: HQ floor, six facilities, trainable dogs, staff, incidents, cameras with live feeds, phone Security tab; ops prep integrations (intel, disguises, garage, kit slot, dogs); retriever dogs on hunts (`js/home/safehouse.js`, `tools/safehouse-playtest.cjs`).
 - Operations career (PvE): planning at HQ, approaches, crew, kit, multi-stage jobs with complications, stealth/escape/shoves, heat with casino consequences, rank and mastery (`js/ops/operations.js`, `tools/ops-playtest.cjs`). `grScene()` shared scene check. AGENT_COORDINATION.md for the parallel visual overhaul.
 - Visual standard (MASTER_SPEC PART XI) + VISUAL_DESIGN_SYSTEM.md. Shared UI components (`js/core/ui.js`, `css/ui.css`): sprites, venue painter, chip stacks, emotes, podium. Blackjack tournament rebuilt as a physical table scene with seated characters and animation; casino interiors share the venue painter; recent CSS moved to font tokens.

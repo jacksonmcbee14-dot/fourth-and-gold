@@ -70,3 +70,11 @@ that is roughly 88–90% gameplay if nothing is skipped, more with tap-to-skip.
 | Staff | Solid | Physical posts at HQ and your door; guards intercept, technician repairs and boosts safe zones, concierge signs for deliveries and screens visitors, operator identifies visitors, driver improves getaways, chief boosts all; wages and loyalty; unpaid staff quit | — | safehouse-playtest |
 | Incidents | Deep | Visitors walk to your door (talk: tourist / salesman offer / thief who bolts), camera malfunctions you rewire at the post, deliveries, intruder runs; outcomes adjust security standing; nothing owned is ever lost | Single-player only | safehouse-playtest |
 | Surveillance | Solid | Live CCTV render of the world around your home, camera switching, motion flag, incident log, remote via phone | Feeds limited to your home area | screenshot h2 |
+
+## Co-op operations
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Asymmetric roles | Deep | Inside plays the real operation; overwatch runs a live CCTV console of the site with every guard's sight cone and acts on the real simulation: jam a guard's radio (cone off 6 s), lure guards with a noise, hold the power bypass, reset tamper, ping spots, quick calls | Max 4 members, one inside | coop-playtest (two browsers) |
+| Synchronized puzzle | Solid | Co-op safes have a power lock that opens only while inside is at the door AND overwatch holds the bypass; NPC operator covers if overwatch drops | One puzzle type | coop-playtest |
+| Sessions | Solid | Join/rejoin by 6-character code, host transfer to whoever keeps the sim alive, checkpoint resume from shared stage | Polling (~0.7 s), no realtime channel | server test (rolled back) + coop-playtest |
+| Rewards | Solid | Server-side once-only claim; share = half equal split + half contribution; shares sum to the crew take; personal ops XP | — | coop-playtest |
