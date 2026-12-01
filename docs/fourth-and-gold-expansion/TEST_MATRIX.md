@@ -21,6 +21,8 @@
 | Co-op operation (client) | `node tools/coop-playtest.cjs <dir>` — two browser contexts + in-memory fake of the crew RPCs | create/join/start, jam reaches inside sim, power lock needs bypass, escape, both claim, shares sum to take | pass |
 | Organizations (server) | SQL test in a DO block that raises to roll back (three throwaway players) | duplicate names/tags refused, solo auto-approve, once-only claim, no overdraw, members/requesters can't approve, officer deny, founder-only roles, daily point cap, bad kinds, trophies, founder hand-off | pass; 0 rows remain |
 | Organizations (client) | `node tools/org-playtest.cjs <dir>` (two clients, fake RPCs) | found (fee), join by code, deposit, request → approve by other → claim once, points + trophy, board with house teams, HQ banner | pass |
+| Raids (server) | SQL in a DO block that raises to roll back (three throwaway players) | opt-in required, self/unknown/duplicate refused, layout frozen at accept, only attacker finishes, winner paid once, declined/expired refunds | pass; 0 rows remain |
+| Raids (client) | `node tools/raid-playtest.cjs <dir>` (two clients, fake RPCs) | publish, staked offer+accept escrow, raid vs their guards/dog/cameras, win → 2× once; bust → defender XP + standing | pass |
 
 ## Gaps
 - No hand-played mobile run of Missions 01–05 (bot only); reading ratio measured from bubble time.

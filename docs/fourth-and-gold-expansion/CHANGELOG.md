@@ -1,6 +1,7 @@
 # Changelog (spoiler-neutral)
 
 ## 2026-12-01
+- Consensual safe-house raids: update-31 migration (applied live), phone Raids tab, published HQ defence snapshot, offers/acceptance with optional stakes, raids played on the operations engine with the defender's guards/dogs/cameras, once-only settlement (`js/ops/raids.js`, `tools/raid-playtest.cjs`).
 - Organizations: update-30 migration (applied live), phone Org tab, shared fund with approvals, roles, weekly team points + board with house teams, trophies, HQ banner (`js/social/orgs.js`, `tools/org-playtest.cjs`).
 - Multiplayer: crew sessions migration (update-29, applied live) and co-op operations with inside/overwatch roles, overwatch camera console, synchronized power lock, contribution-aware shares, rejoin and host transfer (`js/ops/crew.js`, `tools/coop-playtest.cjs`).
 - Safe house & security: HQ floor, six facilities, trainable dogs, staff, incidents, cameras with live feeds, phone Security tab; ops prep integrations (intel, disguises, garage, kit slot, dogs); retriever dogs on hunts (`js/home/safehouse.js`, `tools/safehouse-playtest.cjs`).

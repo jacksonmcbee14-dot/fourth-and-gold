@@ -85,3 +85,10 @@ that is roughly 88–90% gameplay if nothing is skipped, more with tap-to-skip.
 | Shared fund | Solid | Deposits from anyone; withdrawals need a different founder/officer (instant only for a solo org); amounts reserved; claimed once | Client applies bank changes (server keeps the fund ledger) | server test (rolled back) + org-playtest |
 | Team competition | Solid | Points from operations, crew jobs, tournaments, par rounds, race wins, good hunts, card wins; 400/day cap per member on the server; weekly board always has NPC house teams | Points are client-reported (capped) | org-playtest |
 | Legacy | Basic | Trophies (first crew op, tournament champions, 100 / 1,000 points), activity log, banner + cups on the HQ wall | No photo/snapshot memorabilia yet | screenshot org2 |
+
+## Consensual raids
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Consent & stakes | Solid | Defender opts in and must accept each raid; optional equal stake held from both and paid to the winner once; declined/expired offers refund; 3 offers/day, no repeat raids within ~a day | Stakes escrowed client-side, settled server-side once | server test (rolled back) + raid-playtest |
+| The defence is theirs | Deep | Their snapshot (frozen at acceptance) becomes the field: guard staff + standing set the guards, patrol dogs keep name/breed/level/speed, chief speeds guards, cameras sweep and raise alarms but never chase, facilities/standing add safe dials | Async: the defender doesn't play live | raid-playtest + screenshot raid0 |
+| Consequences | Solid | Held defences train the defender's dogs and guards (+XP) and raise security standing; raiders earn ops XP; nothing owned is touched | — | raid-playtest |
