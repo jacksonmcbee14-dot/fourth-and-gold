@@ -80,7 +80,8 @@ function casKnock(){ const C=btCasino(); if(C.pw.cellar||C.rep>=60){ C.mem.cella
 for(const [id,v] of Object.entries(CAS_HAUNT)){ const C=RGC[id]; if(C) C.day=C.day.map(([at,k])=>[at,k==='home'&&at>=.55?'casino:'+v:k]); }
 if(typeof rgPlace==='function'){ const _rgPlaceCas=rgPlace; rgPlace=function(key,i){ if(key&&key.startsWith('casino:')){ const s=casSpots()[key.slice(7)]; if(s) return wdNearPass(s.door[0],s.door[1])||s.door; key='home'; } return _rgPlaceCas(key,i); }; }
 if(typeof rgPlaceName==='function'){ const _rgPNCas=rgPlaceName; rgPlaceName=function(key){ if(key&&key.startsWith('casino:')){ const id=key.slice(7); return btCasino().found[id]?CAS_VENUE[id].name:'somewhere for the evening'; } return _rgPNCas(key); }; }
-const casPresent=id=>RG_CAST.filter(C=>rgSlot(C)==='casino:'+id&&rgMet(C.id)&&!(RG.act&&RG.act.id===C.id)&&RG.comp!==C.id).map(C=>C.id);
+// on an owner's event night every regular you know turns up
+const casPresent=id=>RG_CAST.filter(C=>(rgSlot(C)==='casino:'+id||(typeof bizEvent==='function'&&bizEvent(id)))&&rgMet(C.id)&&!(RG.act&&RG.act.id===C.id)&&RG.comp!==C.id).map(C=>C.id);
 
 /* ---------- interiors: walk the floor, take a seat, talk ---------- */
 const CAS_BAR={lodge:'Members-only place on Mirror Lake — The Boathouse. Teddy’s in there most nights.',boathouse:'There’s a hatch in Whispering Pines. Two knocks, then say “low tide”.',
@@ -107,9 +108,10 @@ function casInterior(id){ ixClose(); grPause(); CAS.inside=id; const V=CAS_VENUE
     for(const p of all) drawPerson(ctx,p.who,Math.sin(t*1.3+p.x)>.95?'idle1':'idle0',p.look||null,p.x,p.y,p.face);
     for(const p of reg){ const nm=RGC[p.id].name.toUpperCase(); ptext(ctx,nm,p.x-ptextW(nm)/2,p.y-PERSON_H-8,RGC[p.id].tint); }
     if(id!=='lodge') for(let k=0;k<4;k++) if(Math.sin(t*5+k*2)>.7) rect(ctx,178,202+k*22,10,7,'#ffffff');
+    if(typeof bizDraw==='function') bizDraw(ctx,id,t);
     drawPerson(ctx,'player',d>.6?'walk'+(t*9|0)%4:'idle0',typeof lodgeLook==='function'?lodgeLook():null,me.x,me.y,me.face); });
   const spots=[{id:'bj',x:18,y:150,w:60,h:36,label:'Blackjack',at:[48,196]},{id:'tour',x:114,y:132,w:60,h:54,label:'Tournaments',at:[144,196]},{id:'bar',x:110,y:48,w:74,h:44,label:'Bar',at:[146,128]}]
-    .concat(reg.map(p=>({id:'reg:'+p.id,x:p.x-9,y:p.y-PERSON_H-10,w:18,h:PERSON_H+12,label:'',at:[p.x+12,p.y]})));
+    .concat(typeof bizControls==='function'&&bizControls(id)?[{id:'office',x:6,y:240,w:44,h:44,label:'Owner’s office',at:[40,280]}]:[]).concat(reg.map(p=>({id:'reg:'+p.id,x:p.x-9,y:p.y-PERSON_H-10,w:18,h:PERSON_H+12,label:'',at:[p.x+12,p.y]})));
   spots.forEach(s=>{ const b=document.createElement('button'); b.className='gs-safe-hot'; b.textContent=s.label; b.dataset.cas=s.id; b.style.cssText='left:'+s.x/PW*100+'%;top:'+s.y/PH*100+'%;width:'+s.w/PW*100+'%;height:'+s.h/PH*100+'%'; host.appendChild(b); });
   c.addEventListener('click',ev=>{ const r=c.getBoundingClientRect(), px=(ev.clientX-r.left)/r.width*PW, py=(ev.clientY-r.top)/r.height*PH; if(py>294&&px>70&&px<122){ casLeave(); return; } if(py>=124) walk(px,py); });
   el.addEventListener('click',ev=>{ const b=ev.target.closest('[data-cas]'); if(!b) return; const a=b.dataset.cas; if(a==='exit') return casLeave(); const s=spots.find(z=>z.id===a); if(!s) return; walk(...s.at,()=>casUse(a,id)); });
@@ -117,10 +119,11 @@ function casInterior(id){ ixClose(); grPause(); CAS.inside=id; const V=CAS_VENUE
 function casUse(a,id){ const V=CAS_VENUE[id], C=btCasino();
   if(a==='bj'){ casToTable(id); return; }
   if(a==='bar'){ const line=CAS_BAR[id]; toast('🍸 “'+line+'”','gold'); if(id==='boathouse'){ C.pw.cellar=1; C.found.cellar=C.found.cellar||0; } if(id==='cellar'&&typeof opsUnlock==='function') setTimeout(opsUnlock,1800); save(); return; }
-  if(a==='tour'){ const opts=Object.entries(BT_FMT).filter(([k])=>k!=='champ'||V.tier>=3).map(([k,F])=>{ const b=id==='lodge'&&k==='quick'&&C.freeroll!==dayKey()?0:btBuyin(k,V.mul);
+  if(a==='tour'){ const opts=Object.entries(BT_FMT).filter(([k])=>k!=='champ'||V.tier>=3).map(([k,F])=>{ const b=id==='lodge'&&k==='quick'&&C.freeroll!==dayKey()?0:Math.round(btBuyin(k,V.mul)*(typeof bizEvent==='function'&&bizEvent(id)?.5:1));
       return '<button class="btn '+(k==='standard'?'gold':'')+' wide" data-a="casTour" data-v="'+id+'" data-f="'+k+'" '+(b>S.bank?'disabled':'')+'>'+F.name+' · '+(F.final?'heat + final table':F.seats+' players · '+F.hands+' hands')+' · '+(b?'buy-in '+k$(b):'free roll')+'</button>'; }).join('');
     const T=C.tours[id], pres=casPresent(id);
     modal('<div class="fgm-k">🏆 '+esc(V.name)+' tournaments</div><p class="muted" style="text-align:center">Everyone starts with 1,000 chips. Most chips after the last hand wins.'+(pres.length?'<br>At the table tonight: '+pres.map(p=>esc(RGC[p].name)).join(', '):'')+(T?'<br>Your record here: '+T.played+' played · '+T.wins+' won · best '+T.best:'')+'</p><div class="fgm-row" style="flex-direction:column;gap:8px">'+opts+'</div>'); return; }
+  if(a==='office'&&typeof bizOffice==='function'){ bizOffice(id); return; }
   if(a.startsWith('reg:')){ const rid=a.slice(4); toast(RGC[rid].name+': “'+rgLine(rid)+'”','gold'); rgAdj(rid,{f:1}); } }
 ACT.casTour=el=>{ closeModal(); const id=el.dataset.v; CAS.ui&&CAS.ui.loop.stop(); btStart(id,el.dataset.f,casPresent(id)); };
 function casInteriorResume(){ if(CAS.ui&&CAS.ui.el.isConnected) CAS.ui.loop.start(); }

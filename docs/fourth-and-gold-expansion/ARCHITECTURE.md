@@ -30,3 +30,4 @@ Client-authoritative for most state (saved `S` blob synced to Supabase). Server 
 - `js/ops/crew.js` — co-op operations client (lobby in phone Crew tab, 0.7 s sync, overwatch console, power lock); hooks into operations via `cwOpsMods`, `cwTickRun`, `cwBoardExtra`, `cwEmit`, `cwFinish`.
 - `js/social/orgs.js` — organizations client (phone Org tab, fund flows, points via fgOn hooks, emblem painter `orgEmblem`). Safe-house HQ wall reads `S.org`. Operation events now carry `coop`.
 - `js/ops/raids.js` — consensual raids; registers a dynamic `OPS_JOBS.raid` (excluded from the board) and hooks `raidEnter`/`raidDone` into operations; cameras are hidden stationary guards (`g.cam`).
+- `js/business/business.js` — personal ownership, Owner's office, org ventures client; casinos.js consults `bizEvent`, `bizControls`, `bizDraw`, `bizOffice`; bjtour halves buy-ins on event nights.
