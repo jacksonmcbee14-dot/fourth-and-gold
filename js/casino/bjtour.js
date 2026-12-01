@@ -22,7 +22,7 @@ function btField(n,present,tier){ const seats=[btSeat({id:'me',name:'You',me:tru
   const pool=BT_PATRONS.slice().sort(()=>Math.random()-.5); let i=0;
   while(seats.length<n){ seats.push(btSeat({id:'p'+i,name:pool[i],skill:Math.min(.85,.32+tier*.09+Math.random()*.22),aggr:Math.random(),tint:['#c8d0e0','#e0c8b0','#b0e0c8','#e0b0c0'][i%4]})); i++; }
   return seats; }
-function btStart(venue,fmt,present){ const C=btCasino(), V=CAS_VENUE[venue], F=BT_FMT[fmt], buyin=venue==='lodge'&&fmt==='quick'&&C.freeroll!==dayKey()?0:btBuyin(fmt,V.mul);
+function btStart(venue,fmt,present){ const C=btCasino(), V=CAS_VENUE[venue], F=BT_FMT[fmt], buyin=venue==='lodge'&&fmt==='quick'&&C.freeroll!==dayKey()?0:Math.round(btBuyin(fmt,V.mul)*(typeof bizEvent==='function'&&bizEvent(venue)?.5:1));
   if(buyin>S.bank){ toast('Not enough cash for the '+k$(buyin)+' buy-in','gold'); return; }
   if(buyin){ setBank(-buyin); C.tlive={buyin,venue,fmt}; } else C.freeroll=dayKey(); save();
   BT={venue,fmt,F,buyin,pool:buyin*(F.final?12:F.seats),stage:F.final?'heat':'main',hand:0,hands:F.hands,seats:btField(F.seats,present||[],V.tier),dealer:[],shoe:newDeck(6),phase:'bet',myBet:Math.max(BT_MIN,50),msg:'Place your bet.',present:present||[]};

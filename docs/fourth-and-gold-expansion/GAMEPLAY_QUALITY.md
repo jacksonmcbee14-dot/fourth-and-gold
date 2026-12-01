@@ -92,3 +92,10 @@ that is roughly 88–90% gameplay if nothing is skipped, more with tap-to-skip.
 | Consent & stakes | Solid | Defender opts in and must accept each raid; optional equal stake held from both and paid to the winner once; declined/expired offers refund; 3 offers/day, no repeat raids within ~a day | Stakes escrowed client-side, settled server-side once | server test (rolled back) + raid-playtest |
 | The defence is theirs | Deep | Their snapshot (frozen at acceptance) becomes the field: guard staff + standing set the guards, patrol dogs keep name/breed/level/speed, chief speeds guards, cameras sweep and raise alarms but never chase, facilities/standing add safe dials | Async: the defender doesn't play live | raid-playtest + screenshot raid0 |
 | Consequences | Solid | Held defences train the defender's dogs and guards (+XP) and raise security standing; raiders earn ops XP; nothing owned is touched | — | raid-playtest |
+
+## Casino ownership & shared ventures
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Personal stakes | Solid | Fixed prices, control gate (rep + premium), bounded dividends shaped by management and by your own real hands at the venue; selling returns 90% | Personal and organization stakes are separate registries | business-playtest |
+| Management in the world | Solid | Owner's office inside the venue; staff appear dealing at both tables / on the door / as a floor host; decor plants; event nights fill the room with your regulars and halve tournament buy-ins; manager automation | One office layout | business-playtest + screenshot biz1 |
+| Org ventures (118) | Deep | Every buy/sell/policy/hire/decor/event is a proposal; executes only on a member majority inside one transaction, paid from the server-side fund; control needed for management; dividends collected once a day into the fund | — | server test (rolled back) + business-playtest |
