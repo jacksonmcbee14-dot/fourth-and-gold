@@ -42,8 +42,8 @@ function opsTake(J){ const f={1:.008,2:.02,3:.045}[J.tier]; return nice(Math.max
 /* ---------- planning at headquarters (the table by your lodge door) ---------- */
 let OPS_PLAN=null;
 function opsBoard(job){ const O=opsS(), rk=opsRank(); if(!O.unlocked){ toast('Nobody’s offered you work yet. Ask around the underground.','gold'); return; }
-  const jobs=Object.entries(OPS_JOBS).filter(([id,J])=>!J.need||btCasino().found[J.need]);
-  if(!OPS_PLAN||!OPS_JOBS[OPS_PLAN.job]) OPS_PLAN={job:jobs[0][0],app:'quiet',crew:[],kit:[]}; if(job) OPS_PLAN.job=job; const P=OPS_PLAN, J=OPS_JOBS[P.job];
+  const jobs=Object.entries(OPS_JOBS).filter(([id,J])=>!J.raid&&(!J.need||btCasino().found[J.need]));
+  if(!OPS_PLAN||!OPS_JOBS[OPS_PLAN.job]||OPS_JOBS[OPS_PLAN.job].raid) OPS_PLAN={job:jobs[0][0],app:'quiet',crew:[],kit:[]}; if(job) OPS_PLAN.job=job; const P=OPS_PLAN, J=OPS_JOBS[P.job];
   const cd=Math.max(0,(O.cd[P.job]||0)-Date.now()), locked=rk<J.rank, hire=Object.keys(OPS_CREW).filter(id=>opsCrewS(id).hired), heat=Math.round(opsHeat(J.loc));
   const chip=(on,act,v,label,off)=>'<button class="btn sm '+(on?'gold':'ghost')+'" data-a="'+act+'" data-v="'+v+'"'+(off?' disabled':'')+'>'+esc(label)+'</button>';
   modal('<div class="fgm-k">🗝️ Operations table</div><p class="muted" style="text-align:center;margin-top:-4px">'+esc(OPS_RANKS[rk][1])+' · '+O.xp+' xp</p>'
@@ -84,18 +84,22 @@ function opsEnter(r){ const J=r.J, D=r.D, O=opsS(), extra=Math.floor(opsHeat(J.l
   const loop=[[-4,1],[4,1],[4,5],[-4,5]].map(([dx,dy])=>wdNearPass(D[0]+dx,D[1]+dy)||[D[0],D[1]+2]); r.loop=loop; r.guards=[];
   for(let i=0;i<J.guards+extra+(r.extraGuards||0);i++){ const g=stActor('g'+i,{name:'Guard',look:OPS_GUARD,speed:26+i*3}); stPlace(g,...loop[i%4]); g.wp=(i+1)%4; g.susp=0; g.stun=0; stGo(g,...loop[g.wp]); r.guards.push(g); }
   // a random complication per run (power cut, shift change, a guard dog, a rival crew)
-  r.comp=r.P.compFor===r.P.job&&r.P.comp!==undefined?r.P.comp:[null,'power','shift','dog','rival'][Math.floor(Math.random()*5)]; if(r.P.compFor===r.P.job){ r.P.comp=undefined; r.P.compFor=null; }
+  r.comp=J.raid?null:r.P.compFor===r.P.job&&r.P.comp!==undefined?r.P.comp:[null,'power','shift','dog','rival'][Math.floor(Math.random()*5)]; if(r.P.compFor===r.P.job){ r.P.comp=undefined; r.P.compFor=null; }
   if(r.comp==='dog'){ const d=stActor('dog',{name:'',look:{h:'#5a3a1a',s:'#5a3a1a',c:'#5a3a1a',C:'#3a2410',b:'#5a3a1a'},speed:48}); stPlace(d,...loop[2]); d.wp=3; d.susp=0; d.stun=0; d.dog=1; stGo(d,...loop[3]); r.guards.push(d); setTimeout(()=>opsSay('A guard dog on the grounds tonight.'),600); }
   if(r.comp==='power') setTimeout(()=>opsSay('Power’s out — darker, shorter sight lines.'),600);
   if(r.comp==='rival'){ const rv=stActor('rival',{name:'Rival',look:{h:'#c8c8c8',s:'#e0b090',c:'#4a1a1a',C:'#2a0e0e',b:'#c8a45c'},speed:22,tint:'#ff9c88'}); stPlace(rv,...(opsSpot(D,[[-10,0],[10,0],[0,-10]],6)||loop[0])); stGo(rv,...r.obj); setTimeout(()=>opsSay('Another crew is going for the same score — be quick.'),600); }
   if(r.P.app==='loud') setTimeout(()=>opsAlarm(r,'You kick the door — alarm’s ringing!'),400);
+  if(J.raid&&typeof raidEnter==='function') raidEnter(r);
   opsStageHud(r); r.update=dt=>opsTick(r,dt); }
 function opsSay(t){ const r=OPS.run; if(!r) return; const a=STG.actors.get('crew0'); if(a) stSay(a,t,2200); else toast(t,'gold'); }
 function opsAlarm(r,why){ if(r.alarm) return; r.alarm=true; if(r.crewS&&typeof cwEmit==='function') cwEmit('alarm'); r.stats.alarms++; r.alarmMax=r.alarmT=40+r.lvl('wheels')*15+(r.escBonus||0); stEmote(r.guards[0]||{},'!'); tone(220,.3,'sawtooth',.05); tone(180,.3,'sawtooth',.05,.2); opsSay(why||'Alarm! Get out!'); opsStageHud(r); }
 function opsTick(r,dt){ const me=GR.me, J=r.J, dark=r.comp==='power';
   // guards: patrol the loop, investigate sounds, chase during an alarm; suspicion fills inside their sight cones
   STG.cones=[]; STG.marks=[]; const lookout=r.lvl('hobb')>0, scan=r.has('scanner')||r.tracker;
-  for(const g of r.guards){ if(g.stun>0){ g.stun-=dt; g.path=[]; if(g.stun<=0) stGo(g,...r.loop[g.wp]); continue; }
+  for(const g of r.guards){
+    if(g.cam){ g.path=[]; g.wait=(g.wait||0)+dt; g.look=[Math.cos(g.wait*.9+g.ph),Math.sin(g.wait*.9+g.ph)*.7]; if(!(g.jam>0)){ STG.cones.push({g,len:64,half:.45,alert:g.susp>45});   // a sweeping security camera: sees, never chases
+        if(!r.alarm&&stSees(g,64,.45)>0){ g.susp=Math.min(100,g.susp+dt*70); if(g.susp>=100) opsAlarm(r,'A camera caught you!'); } else g.susp=Math.max(0,g.susp-dt*30); } continue; }
+    if(g.stun>0){ g.stun-=dt; g.path=[]; if(g.stun<=0) stGo(g,...r.loop[g.wp]); continue; }
     if(r.alarm&&r.smokeT<=0){ g.ct=(g.ct||0)-dt; if(g.ct<=0){ g.ct=.45; const t=wdMeT(); stGo(g,t[0],t[1],g.dog?70:58); } }
     else if(g.inv){ if(!g.path.length){ g.wait=(g.wait||0)+dt; g.look=[Math.cos(g.wait*2),Math.sin(g.wait*2)*.6]; if(g.wait>2.4){ g.inv=null; g.wait=0; g.look=null; stGo(g,...r.loop[g.wp]); } } }
     else if(!g.path.length){ g.wait=(g.wait||0)+dt; g.look=[Math.cos(g.wait*1.7),Math.sin(g.wait*1.7)*.5]; if(g.wait>1.3){ g.wait=0; g.look=null; g.wp=(g.wp+1)%4; stGo(g,...r.loop[g.wp]); } }
@@ -166,12 +170,13 @@ function opsClear(){ const r=OPS.run; if(!r) return; r.dead=true; r.hud.remove()
 function opsCrewAfter(r,ok){ for(const id of r.crew){ const c=opsCrewS(id); c.jobs++; c.loyal=Math.max(0,Math.min(100,c.loyal+(ok?6:-8))); if(ok){ c.xp+=r.J.tier*20; while(c.lvl<5&&c.xp>=c.lvl*60){ c.xp-=c.lvl*60; c.lvl++; toast('⬆️ '+OPS_CREW[id].name+' is now level '+c.lvl,'gold'); } } } }
 function opsUseKit(r){ const O=opsS(); if(r.P.kit.includes('noise')) O.kit.noise=Math.max(0,(O.kit.noise||0)-(Math.min(3,O.kit.noise||0)-r.noise)); for(const k of ['smoke','token']) if(r.used[k]) O.kit[k]=Math.max(0,(O.kit[k]||0)-1); }
 function opsSuccess(r){ const O=opsS(), J=r.J, secs=(performance.now()-r.t0)/1000, stars=Math.min(r.cpUsed?2:3,1+(r.stats.alarms?0:1)+(!r.stats.alarms&&secs<=J.par?1:0));
+  if(J.raid&&typeof raidDone==='function') return raidDone(r,true,stars);
   const cut=r.crew.length*.15, take=Math.round(r.take*(1-cut)); if(r.crewS&&typeof cwFinish==='function') cwFinish(r,true,take,stars); else setBank(take); opsUseKit(r); opsCrewAfter(r,true);
   const xp=J.tier*40+stars*15; O.xp+=xp; const before=O.done[r.id]; O.done[r.id]={stars:Math.max(stars,before?before.stars:0),runs:(before?before.runs:0)+1,best:Math.min(secs,before?before.best:1e9)}; O.cd[r.id]=Date.now()+45*60e3;
   opsAddHeat(J.loc,J.fac,(r.P.app==='loud'?45:r.stats.alarms?30:10)*J.tier/(J.tier>1?1.5:1)); fgEmit('operation',{job:r.id,ok:true,stars,take,alarms:r.stats.alarms,coop:!!r.crewS}); save();
   const rk=opsRank(); opsClear(); try{ fx.confetti(stars===3?120:60); }catch(e){} [523,659,784,1047].forEach((f,i)=>tone(f,.1,'square',.04,i*.08));
   modal('<div class="cel"><div class="cel-t">'+esc(J.name)+'</div><div class="cel-big">'+(r.crewS?'Crew take '+esc(fmt$(take)):'+'+esc(fmt$(take)))+'</div><p style="text-align:center">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+' · +'+xp+' xp · '+esc(OPS_RANKS[rk][1])+(r.crew.length?' · crew cut '+Math.round(cut*100)+'%':'')+'<br><span class="muted">Heat at '+esc(J.loc)+': '+Math.round(opsHeat(J.loc))+'</span></p><div class="fgm-row"><button class="btn gold" data-a="closeModal">Lay low</button></div></div>'); }
-function opsBusted(r,why){ if(r.dead) return; const J=r.J; if(r.crewS&&typeof cwFinish==='function') cwFinish(r,false,0,0); tone(200,.4,'sawtooth',.06); opsAddHeat(J.loc,J.fac,40); opsCrewAfter(r,false); fgEmit('operation',{job:r.id,ok:false}); save();
+function opsBusted(r,why){ if(r.dead) return; const J=r.J; if(J.raid&&typeof raidDone==='function'){ tone(200,.4,'sawtooth',.06); return raidDone(r,false,0); } if(r.crewS&&typeof cwFinish==='function') cwFinish(r,false,0,0); tone(200,.4,'sawtooth',.06); opsAddHeat(J.loc,J.fac,40); opsCrewAfter(r,false); fgEmit('operation',{job:r.id,ok:false}); save();
   const canCp=!r.cpUsed&&r.stage>0; const P=r.P, stage=r.stage; opsUseKit(r); opsClear();
   modal('<div class="cel"><div class="cel-t">Busted</div><p style="text-align:center">'+esc(why||'They’ve got you.')+' You’re escorted off the grounds empty-handed.<br><span class="muted">No money lost · heat +40 · crew shaken</span></p><div class="fgm-row" style="flex-direction:column;gap:8px">'
     +(canCp?'<button class="btn gold wide" data-a="opsRetry" data-v="'+stage+'">Try again from the checkpoint</button>':'')+'<button class="btn wide" data-a="closeModal">Walk away</button></div></div>');

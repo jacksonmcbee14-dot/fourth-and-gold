@@ -10,3 +10,4 @@
 - 2026-12-01: `S.sh` (client save, additive): fac, dogs, staff, log, rating, disg, payDay/payAt, lastInc. Existing S.pet, S.lodge, homes untouched. No SQL migration.
 - 2026-12-01: **supabase/update-29-crew-sessions.sql** applied to production. New private tables `fg_resort_private.crew_sessions`, `crew_members` (RLS on, no direct grants); public RPC wrappers fg_crew_create/join/sync/claim/leave. Additive; no existing table changed. Client: `S.ops.crewSess`, `S.ops.coop`.
 - 2026-12-01: **supabase/update-30-organizations.sql** applied to production. New private tables orgs, org_members (one org per player), org_withdrawals, org_log, org_points, org_member_day, org_trophies (RLS on, no direct grants) + public fg_org_* RPCs. Additive. Client: `S.org` cache (name, tag, emblem, trophy count).
+- 2026-12-01: **supabase/update-31-raids.sql** applied to production: private raid_defense, raids (RLS on, no direct grants) + public fg_raid_* RPCs. Additive.
