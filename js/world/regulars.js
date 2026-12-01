@@ -72,7 +72,7 @@ const rgPhase=()=>(Date.now()/720000)%1;      // same clock as the Grounds' day/
 function rgSlot(C){ const p=rgPhase(); let s=C.day[0][1]; for(const [at,k] of C.day) if(p>=at) s=k; return s; }
 function rgPlaceName(key){ const [k,v]=key.split(':'); if(k==='golf') return courseName(v); if(k==='track') return (HTRACKS[v]||{}).name+' track'; if(k==='home') return 'the lodge'; if(k==='marsh') return 'the marsh'; return ({stables:'the stables',dogpark:'the dog park',gunsmith:'the gunsmith'})[k]||k; }
 const rgInside=a=>a.place&&a.place.startsWith('casino:')&&!a.path.length&&!a.invite&&!(RG.act&&RG.act.id===a.id)&&RG.comp!==a.id;
-const rgHidden=()=>(typeof OPEN!=='undefined'&&OPEN.run)||(typeof FIELD!=='undefined'&&FIELD.run);
+const rgHidden=()=>grScene()||(typeof FIELD!=='undefined'&&FIELD.run);
 
 function rgActor(C,i){ let a=RG.actors.get(C.id); if(a) return a; const key=rgSlot(C), p=rgPlace(key,i);
   a={id:C.id,name:C.name,look:C.look,tint:C.tint,x:p[0]*16+8,y:p[1]*16+15,face:1,speed:58,path:[],walk:0,emote:null,emoteT:0,place:key,goal:p,i}; RG.actors.set(C.id,a); return a; }

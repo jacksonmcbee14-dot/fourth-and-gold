@@ -25,3 +25,4 @@ Client-authoritative for most state (saved `S` blob synced to Supabase). Server 
 - `js/world/regulars.js` — the Regulars (NPC sim + relationships + matches). Draws via storyGroundDraw wrapper; hidden while OPEN.run/FIELD.run.
 - `js/core/phone.js` — unified phone tabs (phoneTab/phoneOpen). `js/casino/bjtour.js` — blackjack tournament engine. `js/world/casinos.js` — establishments, access, interiors, reputation, discovery record (wraps wdFree, storyGroundDraw, rgPlace).
 - `js/core/ui.js` + `css/ui.css` — shared visual components (uiSprite, uiPaintVenue, uiChipStack, uiEmote, uiPodium). See VISUAL_DESIGN_SYSTEM.md.
+- `js/ops/operations.js` — operations career; wraps storyGroundDraw/storyGroundTap/closeGrounds; uses stage engine + `.op-hud` + heist dial classes. `grScene()` in js/core/interact.js.
