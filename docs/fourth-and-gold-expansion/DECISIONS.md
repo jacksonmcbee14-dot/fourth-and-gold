@@ -10,3 +10,5 @@
 | 2026-12-01 | No force-pushes/hard resets from now on; sync branches with merges | Previous reset workflow | Spec §2 | Developer requirement |
 - 2026-12-01: Story scenes run inside the Grounds on a generic stage engine (`js/story/stage.js`) instead of separate overlays, so missions share the open world, pet and owned security items. Chapter files own content only.
 - 2026-12-01: Mission scene logic freezes while a level-up card or modal is open (fairness for stealth/defence).
+- 2026-12-01: New establishments are overlays at deterministic free spots found at runtime — world generation (and chest indices stored in saves) is untouched.
+- 2026-12-01: Tournament hands use their own shoe with the identical blackjack rules/payouts; player money is only the buy-in and prize. Interrupted tournaments refund the buy-in.

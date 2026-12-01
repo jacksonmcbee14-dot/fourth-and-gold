@@ -44,3 +44,11 @@ that is roughly 88–90% gameplay if nothing is skipped, more with tap-to-skip.
 | Invitations | Solid | NPCs walk up to you with an invite chosen by personality, skill and memory (rematch after a loss); cooldowns; ignoring or declining is harmless | Ten-minute day cycle means routines change quickly | Director forced in playtest |
 | Favors | Deep | Each regular asks for real gameplay (beat their rival at golf/cards, 3 high-stake blackjack wins, top-3 at a track, 8 birds in a hunt, level-par round); paid back with services: free round, horse training (+2 stat), cash dividend, introductions, a guide who marks hidden chests | One favor type per regular | Playtest: blackjack favor → owed → intro service |
 | Social network | Solid | Unmet regulars show as “?”; cautious ones refuse strangers and need an introduction; introductions carry the introducer’s relationship (rivals start with rivalry) | No NPC-initiated events yet | Playtest |
+
+## Casino circuit & tournaments
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Establishments | Solid | Five venues of rising tier; buildings are solid in the world; walkable interiors with patrons, bartender, tournament host and regulars who spend their evenings there (their routines physically walk them to the door) | Interiors share one layout with per-venue palettes | casino-playtest + screenshots |
+| Access & discovery | Deep | Vouching through a regular’s friendship (or arriving with them as companion), memberships gated by reputation, a hatch you only spot at dusk/night and a knock you learn from a bartender, a legendary room unlocked only by an elite championship win; the record never lists undiscovered venues | — | casino-playtest |
+| Blackjack tournaments | Deep | Equal stacks, fixed hands, everyone plays against the same dealer hand with the table’s rules; opponents bet by personality and standings (press when trailing late, protect leads); heat → final table; prizes from the pool (50/30/20); interrupted buy-ins refunded; ranking of busted players by elimination order | No splits in tournament hands; only blackjack formats | casino-playtest: quick win, championship heat→final |
+| Casino reputation | Solid | Separate meter from real hands at venues (daily cap) and tournament placings; gates memberships | No decay | casino-playtest |
