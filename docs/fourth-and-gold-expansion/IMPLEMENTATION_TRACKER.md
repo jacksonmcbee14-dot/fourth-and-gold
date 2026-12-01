@@ -1,0 +1,32 @@
+# Implementation tracker
+
+Statuses: Not started · In progress · Implemented but unverified · Verified · Blocked · Requires developer approval.
+Section numbers refer to MASTER_SPEC.md. "Verified" = functionally tested (see TEST_MATRIX.md).
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 2–4 | Persistent docs, AGENTS.md/CLAUDE.md, handoff procedure | Verified | This folder |
+| 5 | Existing-game audit | Verified | PROJECT_STATE.md |
+| 6 | Player-data preservation (no destructive migrations) | Verified (ongoing rule) | No migrations this session |
+| 7 | Independent campaign progression for established players | Implemented but unverified | Story flags in `gsState()`; established-profile fixture passes `tools/gilded-progression-check.cjs` |
+| 8 | Shared game-event bus for real games | Verified | `js/core/events.js`: blackjack, golf, race, hunt |
+| 8 | Universal interaction engine | Not started | Grounds has landmark/door interactions only |
+| 8 | NPC simulation engine | Not started | |
+| 8 | Mission engine (generic) | In progress | Opening missions use bespoke engine in `js/story/opening.js` |
+| 8 | Business, economy/inventory, world sim, relationship, activity director, progression, cinematic engines | Not started | |
+| 9 | Preserve existing gambling | Verified | Regression sweeps |
+| 10 | Undercover gambling (real games in story) | In progress | Campaign Mission 02 uses real blackjack |
+| 11–17 | Casino network, tournaments(NPC), ownership, surveillance, encounters, wagering, progression | Not started | Existing tournaments (`js/casino/tourney.js`) are player-only |
+| 18–26 | Safe houses & security expansion | Not started | Existing: homes, vault, cameras, guard dog decor |
+| 27–37 | Operations career | Not started | Existing: heists |
+| 38 | Preserve golf | Verified | |
+| 39–49 | Golf social/career/clubs/builder | Not started | Campaign Mission 03 uses real golf |
+| 50–63 | Horses/hunting/wilderness expansion | Not started | Campaign Mission 05 uses real racing; loaner horse persists |
+| 64–79 | NPC relationships & living characters | Not started | |
+| 80–95 | Open-world action, transport, phone, HUD, clock | Not started | Grounds has day/night visual only |
+| 96–111 | Underground economy | Not started | Existing market/rares |
+| 112–126 | Multiplayer missions & cooperation | Not started | Presence exists; mission co-op only a hook in M04 |
+| 127–142 | Careers, rewards, endgame | Not started | |
+| 143–151 | Campaign: five polished missions | In progress | M01–M05 playable; real-game integration done for M02/M03/M05; reading-ratio not yet measured |
+| 152–158 | Pixel-art overhaul | In progress | Grounds 8-bit; casino showcase not started |
+| 159–164 | Server authority, DB integrity, sync, perf, a11y, compat | Not started (perf measured for Grounds) | Client-authoritative today |
