@@ -1,25 +1,27 @@
 # Handoff (spoiler-neutral)
 
 ## Last completed task
-Campaign Missions 01–05 rebuilt to the gameplay-depth standard (see GAMEPLAY_QUALITY.md):
-- New generic stage engine `js/story/stage.js` (actors on real paths, bubbles, cinematics, sight cones, markers, choices).
-- `js/story/opening.js` rewritten: pursuit, real blackjack + tailing, real golf vs. a live rival + stealth, night defence waves
-  (cameras / guard dog / pet participate), real horse race + finale. Checkpoints (`opState().cp`), stars, choices, pause menu.
-- Grounds hooks: `GR.focus` eased camera, `GR.lock` input lock, `GR.slow` crouch speed, `GR.pet.chase`.
-- `golfHole` event in `js/core/events.js`. Headless playtest `tools/opening-playtest.cjs` (+ `--alt` for other branches).
+**The Regulars + universal interaction engine** (Phase 1 NPC/relationship/interaction foundations, Phase 3 integration):
+- `js/core/interact.js`: tap anything registered → walk over → contextual chips in-world.
+- `js/world/regulars.js`: six recurring NPCs (not campaign content) with routines, relationships (friendship/trust/respect/rivalry),
+  memory, head-to-head, invitations, favors (real gameplay), services, introductions, companions, contacts list (📇 button).
+  Matches use the real golf (per-hole rival scoring), blackjack (5-hand chip race) and horse racing (NPC horse in your field).
+- Previous milestone: Campaign Missions 01–05 rebuilt (see GAMEPLAY_QUALITY.md).
 
 ## Current / exact next task
-1. Hand-play Missions 01–05 on a phone viewport; tune pursuit speed and guard suspicion rates if too hard/easy.
-2. Hook video poker / slots / roulette / craps into `js/core/events.js` (needed for later undercover missions).
-3. Start Campaign Mission 06+ on the stage engine, reusing opening.js patterns (opHud, opUntil, opCp, opFinish).
+1. Unified phone (spec 76/89): fold Contacts, mission list and map into one phone panel.
+2. Casino network (spec 11) using the interaction engine: discoverable establishments with access by relationship/invitation;
+   regulars can invite you in. Then NPC blackjack tournaments with the regulars (spec 12).
+3. Hook poker/slots/roulette/craps into the event bus.
+4. Hand-play the campaign and the regulars on a phone; tune.
 
 ## Key files
-- `js/core/events.js`, `js/story/stage.js` (generic), `js/story/opening.js` (spoiler-sensitive), `js/lodge/grounds.js`.
+`js/core/events.js`, `js/core/interact.js`, `js/world/regulars.js`, `js/story/stage.js`, `js/story/opening.js` (spoiler-sensitive), `js/lodge/grounds.js`.
 
 ## Run & test
-- Serve: `python3 -m http.server 8765`; checks: `node tools/resort-checks.cjs`, `node tools/gilded-progression-check.cjs`,
-  `node tools/opening-playtest.cjs <screenshotDir>` and `--alt`.
+- Serve: `python3 -m http.server 8765`. Checks: `node tools/resort-checks.cjs`, `node tools/gilded-progression-check.cjs`,
+  `node tools/opening-playtest.cjs <dir>` (+ `--alt`), `node tools/regulars-playtest.cjs <dir>`.
 - Before committing: `python3 tools/stamp-version.py`.
 
 ## Outstanding / pending
-- Pending migrations: none. Known regressions: none found. Merging to `main` deploys via GitHub Pages.
+- Pending SQL migrations: none (S.npc is additive client state). Known regressions: none found. Merging to `main` deploys via GitHub Pages.

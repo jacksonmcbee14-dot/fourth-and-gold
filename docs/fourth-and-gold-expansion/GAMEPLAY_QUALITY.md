@@ -33,3 +33,14 @@ that is roughly 88–90% gameplay if nothing is skipped, more with tap-to-skip.
 1. Hook poker/slots/roulette/craps into the event bus so later undercover missions can use them.
 2. NPC schedules + memory (relationship values exist per mission but do not yet change the world outside missions).
 3. Hand-play on a real phone; tune the pursuit and stealth difficulty.
+
+## The Regulars (open-world NPCs, not campaign content)
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Interaction engine | Solid | Tap a person → you walk over → contextual chips anchored above them (talk, matches, favors, intros, companion) | Only the Regulars use it so far | regulars-playtest: tap from 6 tiles walks over and opens the menu |
+| Routines & world presence | Solid | Six regulars follow day-cycle routines between courses, tracks, marshes, stables and the lodge; walk real paths near you, jump when off-screen; friends chat (♪) and rivals bristle (!) when routines cross | No weather influence | Screenshots, positions per phase |
+| Relationships & memory | Deep | Friendship, trust, respect, rivalry tracked separately; status label + optional detail bars; memory of results drives their next line (rematch demands, grudges, “you never showed”) | Client-side only | Playtest: stand-up drops trust 24→14 and changes greeting |
+| Real-game matches | Deep | Golf: they card a score every hole live; Cards: 5 real hands vs their own fair simulated hands (units); Race: their horse joins your real race field. Optional equal stakes (explicit button; cautious/low-trust NPCs refuse); generous friends pay your green fee; competitive NPCs improve after losing | NPC hands use an infinite-deck sim | Playtest: all three settle h2h, memory and relationships |
+| Invitations | Solid | NPCs walk up to you with an invite chosen by personality, skill and memory (rematch after a loss); cooldowns; ignoring or declining is harmless | Ten-minute day cycle means routines change quickly | Director forced in playtest |
+| Favors | Deep | Each regular asks for real gameplay (beat their rival at golf/cards, 3 high-stake blackjack wins, top-3 at a track, 8 birds in a hunt, level-par round); paid back with services: free round, horse training (+2 stat), cash dividend, introductions, a guide who marks hidden chests | One favor type per regular | Playtest: blackjack favor → owed → intro service |
+| Social network | Solid | Unmet regulars show as “?”; cautious ones refuse strangers and need an introduction; introductions carry the introducer’s relationship (rivals start with rivalry) | No NPC-initiated events yet | Playtest |

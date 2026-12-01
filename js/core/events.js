@@ -1,6 +1,6 @@
 // 🔔 Shared game events. Missions, careers, achievements and the activity director listen to the REAL games
 // through these instead of re-implementing them. Each game keeps its own rules and odds; this only reports results.
-//   blackjack → {bet, min, wins, losses, pushes}           (after every settled round, js/casino/blackjack.js)
+//   blackjack → {bet, min, wins, losses, pushes, units}  (units: +1 win, +1.5 blackjack, −1 loss, scaled by doubles/splits)           (after every settled round, js/casino/blackjack.js)
 //   golf      → {course, holes, total, rel, mission} (after a round's scorecard, js/golf/golf.js)
 //   golfHole  → {hole, strokes, par, course, mission}  (after each hole, before the next one starts)
 //   race      → {track, place, practice, field}  (after a horse race, js/lodge/horses.js)
@@ -12,7 +12,8 @@ function fgEmit(type,data){ for(const fn of (FG_EV[type]||[]).slice()){ try{ fn(
 
 if(typeof bjSettle==='function'){ const _bjSettleEv=bjSettle;
   bjSettle=function(){ const r=_bjSettleEv.apply(this,arguments);
-    try{ const res=(BJ.hands||[]).map(h=>h.res||''); fgEmit('blackjack',{bet:(BJ.hands||[]).reduce((t,h)=>t+(h.bet||0),0),min:typeof tableMin==='function'?tableMin():1000,wins:res.filter(x=>x==='Win'||x==='Blackjack').length,losses:res.filter(x=>x==='Lose'||x==='Bust'||x==='Dealer BJ').length,pushes:res.filter(x=>x==='Push').length}); }catch(e){}
+    try{ const res=(BJ.hands||[]).map(h=>h.res||''), base=Math.min(...(BJ.hands||[]).map(h=>h.bet||1)), U={Blackjack:1.5,Win:1,Push:0,Lose:-1,Bust:-1,'Dealer BJ':-1};
+      const units=(BJ.hands||[]).reduce((t,h)=>t+(U[h.res]||0)*(h.bet||base)/base,0); fgEmit('blackjack',{units,bet:(BJ.hands||[]).reduce((t,h)=>t+(h.bet||0),0),min:typeof tableMin==='function'?tableMin():1000,wins:res.filter(x=>x==='Win'||x==='Blackjack').length,losses:res.filter(x=>x==='Lose'||x==='Bust'||x==='Dealer BJ').length,pushes:res.filter(x=>x==='Push').length}); }catch(e){}
     return r; }; }
 if(typeof golfFinish==='function'){ const _golfFinishEv=golfFinish;
   golfFinish=async function(){ const r=await _golfFinishEv.apply(this,arguments);

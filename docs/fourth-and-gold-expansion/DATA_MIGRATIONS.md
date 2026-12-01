@@ -3,3 +3,5 @@
 - Location: `supabase/*.sql`, applied manually in order (update-3 … update-28). Latest: `update-28-presence.sql` (opt-in presence, no save writes).
 - This session: **no new migrations**. New client fields are additive inside the save blob: `S.openingAway` (temporary objective while away from the Grounds), `S.horse` (only created when the player had none, at Campaign Mission 05).
 - Rules: additive only; back up `fg_players` before any migration touching `state`; never use production accounts for destructive tests.
+
+- 2026-12-01: `S.npc` (client save, additive): rel, mem, h2h, sk, met, cd, fav, freeRound, lastInvite. Created lazily; never removes existing keys. No SQL migration.

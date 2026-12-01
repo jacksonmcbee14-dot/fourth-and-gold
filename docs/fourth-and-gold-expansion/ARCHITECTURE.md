@@ -21,3 +21,5 @@ Extension point: add a wrapper per new game here. Listeners must never change ga
 ## Server/client
 Client-authoritative for most state (saved `S` blob synced to Supabase). Server RPCs own multiplayer records (inbox, market, heists, presence…). See KNOWN_ISSUES for the security gap vs. spec §159.
 - `js/story/stage.js` — generic stage engine for playable story scenes (loaded before chapter files). `golfHole` event added to `js/core/events.js`.
+- `js/core/interact.js` — universal interaction engine (providers → in-world chip menu; wraps storyGroundTap, skipped during story scenes).
+- `js/world/regulars.js` — the Regulars (NPC sim + relationships + matches). Draws via storyGroundDraw wrapper; hidden while OPEN.run/FIELD.run.
