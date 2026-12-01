@@ -5,6 +5,7 @@ Start every session by reading `docs/fourth-and-gold-expansion/`:
 Update HANDOFF/PROJECT_STATE/TRACKER/TEST_MATRIX/CHANGELOG with every milestone.
 
 Rules:
+- A parallel visual overhaul runs on a separate branch (ChatGPT Work): read `docs/fourth-and-gold-expansion/AGENT_COORDINATION.md`; never overwrite/delete/merge that branch; log markup dependencies there.
 - Static vanilla-JS site, no build. Script order in `index.html` matters; run `python3 tools/stamp-version.py` before committing.
 - Never reset or reduce player data; additive migrations only. Never force-push or hard-reset without explicit permission.
 - Missions must drive the real games (see `js/core/events.js`). Never change gambling odds.

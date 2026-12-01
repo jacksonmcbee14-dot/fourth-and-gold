@@ -52,3 +52,12 @@ that is roughly 88–90% gameplay if nothing is skipped, more with tap-to-skip.
 | Access & discovery | Deep | Vouching through a regular’s friendship (or arriving with them as companion), memberships gated by reputation, a hatch you only spot at dusk/night and a knock you learn from a bartender, a legendary room unlocked only by an elite championship win; the record never lists undiscovered venues | — | casino-playtest |
 | Blackjack tournaments | Deep (visual standard met 2026-12-01) | Equal stacks, fixed hands, everyone plays against the same dealer hand with the table’s rules; opponents bet by personality and standings (press when trailing late, protect leads); heat → final table; prizes from the pool (50/30/20); interrupted buy-ins refunded; ranking of busted players by elimination order | No splits in tournament hands; only blackjack formats | casino-playtest: quick win, championship heat→final |
 | Casino reputation | Solid | Separate meter from real hands at venues (daily cap) and tournament placings; gates memberships | No decay | casino-playtest |
+
+## Operations career
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Planning & approaches | Deep | Quiet (crouch, tamper alarm), Social (disguise slows suspicion unless you're known there; misses draw a guard), Loud (alarm on arrival, bigger dial zones, more shoves, smaller take, more heat) | Crew must be hired first | ops-playtest |
+| Infiltration | Deep | Patrolling guards with sight cones and suspicion, investigating noises; lookout reveals sight lines, scanner marks guards; complications change each run | Outdoors at the target's door (no interiors) | ops-playtest + screenshot |
+| Objectives | Solid | Hold-to-work unseen, the lodge-heist safe dial (technician widens zones, token removes dials), lift a keycard from a moving courier by approaching from behind | Four jobs | ops-playtest |
+| Escape & confrontation | Solid | Alarm clock, guards converge, grabs you can shove free of (stamina), smoke breaks pursuit, driver moves the getaway closer | — | ops-playtest grab/shove |
+| Consequences | Deep | Location + faction heat (decays hourly; fixer can cool), recognition voids disguises, hot casinos refuse entry, more guards where you're hot; failure costs only the take + heat; one checkpoint retry; crew loyalty/levels | Heat isn't yet read by regulars | ops-playtest denied/busted/cp |

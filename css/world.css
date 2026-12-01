@@ -22,3 +22,7 @@
 /* phone */
 .ph-tabs{display:flex;gap:6px;margin:-4px 0 10px}.ph-tabs button{flex:1;min-height:38px;border-radius:8px;border:1px solid #6a5a3a;background:#1c1a16;color:#d8c8a0;font:600 13px var(--sans)}.ph-tabs button.on{background:#a8803c;color:#1a1006;border-color:#ffd88a}
 .cas-rep{border:1px solid #6a5a3a;border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#1c1a16;display:grid;grid-template-columns:1fr auto;gap:4px;font-size:13px}.cas-rep u{grid-column:1/-1;height:6px;background:#332c20;border-radius:3px;overflow:hidden;text-decoration:none}.cas-rep u i{display:block;height:100%;background:#d4a83a}.cas-rep small{grid-column:1/-1;color:#a89c80;font-size:11px}
+/* operations (reuses .op-hud and the heist .hg-dial component) */
+.ops-hud .ops-alarm{color:#ff6a5a;animation:ops-blink .6s steps(2) infinite}@keyframes ops-blink{50%{opacity:.3}}
+.ops-dial{margin:6px 0 2px}.ops-dial .hg-dial{width:min(150px,40vw)}
+.ops-sec{margin:8px 0}.ops-sec>b{font:600 13px var(--sans);color:var(--gold2)}

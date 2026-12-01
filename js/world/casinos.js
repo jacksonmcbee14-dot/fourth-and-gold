@@ -56,14 +56,14 @@ if(typeof storyGroundDraw==='function'){ const _sgdCas=storyGroundDraw; storyGro
   return _sgdCas.apply(this,arguments); }; }
 
 /* ---------- the door: access rules ---------- */
-ixRegister((wx,wy)=>{ if(typeof OPEN!=='undefined'&&OPEN.run) return null; const S2=casSpots(), tx=Math.floor(wx/16), ty=Math.floor(wy/16);
+ixRegister((wx,wy)=>{ if(grScene()) return null; const S2=casSpots(), tx=Math.floor(wx/16), ty=Math.floor(wy/16);
   for(const [id,s] of Object.entries(S2)){ const hit=id==='cellar'?(Math.abs(tx-s.x)<=1&&Math.abs(ty-s.y)<=1&&(casVisible('cellar')||wdDay().label==='Night'||wdDay().label==='Dusk')):tx>=s.x&&tx<s.x+s.w&&ty>=s.y-1&&ty<=s.y+s.h;
     if(!hit||(id!=='lodge'&&id!=='cellar'&&!casVisible(id))) continue; return casDoor(id,s); } return null; });
 function casDoor(id,s){ const V=CAS_VENUE[id], C=btCasino(), acts=[], pos={x:s.door[0]*16+8,y:s.door[1]*16+15};
   const t={x:pos.x,y:pos.y-4,title:V.name,sub:V.label+(C.mem[id]||id==='lodge'?' · member':''),actions:acts};
-  if(id==='lodge'){ acts.push({label:'Casino floor',gold:true,fn:()=>casInterior('lodge')},{label:'Back to the lodge',fn:()=>closeGrounds()}); return t; }
+  if(id==='lodge'){ acts.push({label:'Casino floor',gold:true,fn:()=>casInterior('lodge')}); if(typeof opsS==='function'&&opsS().unlocked) acts.push({label:'Operations table',fn:()=>opsBoard()}); acts.push({label:'Back to the lodge',fn:()=>closeGrounds()}); return t; }
   if(id==='cellar'&&!C.found.cellar){ t.title='A hatch in the ground'; t.sub='Voices underneath'; acts.push({label:'Knock',gold:true,fn:()=>casKnock()}); C.found.cellar=1; save(); return t; }
-  if(C.mem[id]){ acts.push({label:'Go in',gold:true,fn:()=>casInterior(id)}); return t; }
+  if(C.mem[id]){ if(typeof opsDenied==='function'&&opsDenied(id)){ t.sub='The doorman knows your face'; acts.push({label:'“Not tonight.”',off:true},{label:'Lay low (heat '+Math.round(opsHeat(id))+')',off:true}); return t; } acts.push({label:'Go in',gold:true,fn:()=>casInterior(id)}); return t; }
   if(id==='boathouse'){ const R=rgRel('teddy'), comp=RG.comp==='teddy'; t.sub='Members and guests only';
     if(comp||R.f>=35) acts.push({label:'Teddy vouches for you',gold:true,fn:()=>{ C.mem.boathouse=1; save(); toast('⚓ Teddy signs you in — you’re a member of The Boathouse','gold'); rgAdj('teddy',{t:4}); rgRemember('teddy','vouch','Vouched for you at The Boathouse'); casInterior('boathouse'); }});
     const fee=nice(Math.max(250000,cashNow()*.004)); acts.push({label:C.rep>=30?'Membership · '+k$(fee):'Membership (needs Regular rep)',off:C.rep<30||S.bank<fee,fn:()=>{ setBank(-fee); C.mem.boathouse=1; save(); toast('⚓ Welcome to The Boathouse','gold'); casInterior('boathouse'); }});
@@ -116,7 +116,7 @@ function casInterior(id){ ixClose(); grPause(); CAS.inside=id; const V=CAS_VENUE
   CAS.ui={el,loop}; loop.start(); }
 function casUse(a,id){ const V=CAS_VENUE[id], C=btCasino();
   if(a==='bj'){ casToTable(id); return; }
-  if(a==='bar'){ const line=CAS_BAR[id]; toast('🍸 “'+line+'”','gold'); if(id==='boathouse'){ C.pw.cellar=1; C.found.cellar=C.found.cellar||0; } save(); return; }
+  if(a==='bar'){ const line=CAS_BAR[id]; toast('🍸 “'+line+'”','gold'); if(id==='boathouse'){ C.pw.cellar=1; C.found.cellar=C.found.cellar||0; } if(id==='cellar'&&typeof opsUnlock==='function') setTimeout(opsUnlock,1800); save(); return; }
   if(a==='tour'){ const opts=Object.entries(BT_FMT).filter(([k])=>k!=='champ'||V.tier>=3).map(([k,F])=>{ const b=id==='lodge'&&k==='quick'&&C.freeroll!==dayKey()?0:btBuyin(k,V.mul);
       return '<button class="btn '+(k==='standard'?'gold':'')+' wide" data-a="casTour" data-v="'+id+'" data-f="'+k+'" '+(b>S.bank?'disabled':'')+'>'+F.name+' · '+(F.final?'heat + final table':F.seats+' players · '+F.hands+' hands')+' · '+(b?'buy-in '+k$(b):'free roll')+'</button>'; }).join('');
     const T=C.tours[id], pres=casPresent(id);
