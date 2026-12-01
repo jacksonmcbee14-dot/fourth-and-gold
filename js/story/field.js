@@ -18,7 +18,7 @@ function fieldCard(){
     (FIELD.objectives[n]||'Your signal station is available in the Grounds.')+
     '</p><button class="btn gold wide" data-a="fieldStart">'+(n===4?'Use signal station':'Enter the Grounds')+'</button></section>';
 }
-function fieldBrief(){modal('<div class="gs-kicker">A black envelope slides under the door</div>'+fieldCard(),'gs-modal');}
+function fieldBrief(){modal(openingCard(),'gs-modal');}
 ACT.fieldStart=()=>{
   gsCollect('invitation');
   if(GS_UI.safe)gsSafeClose();

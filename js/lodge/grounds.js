@@ -304,8 +304,9 @@ function wdMapOpen(){ const Wd=wdGen(), s=2, c=document.createElement('canvas');
     x.fillStyle=!seen?'#0c0a1a':(col[Wd.map[i]]||R.g[0]); x.fillRect(xx*s,y*s,s,s); if(seen&&!regOpen(Wd.reg[i])){ x.fillStyle='rgba(12,10,26,.6)'; x.fillRect(xx*s,y*s,s,s); } }
   x.font='11px sans-serif'; x.textAlign='center'; for(const L of Wd.L){ if(!wdDiscovered(L,W)) continue; if(regOpen(L.reg))x.fillText(L.ic,(L.x+L.w/2)*s,(L.y+L.h/2)*s+4); }
   x.fillStyle='#fff'; x.fillRect(GR.me.x/16*s-3,GR.me.y/16*s-3,7,7); x.fillStyle='#e0203a'; x.fillRect(GR.me.x/16*s-2,GR.me.y/16*s-2,5,5);
+  const marker=OPEN.run&&OPEN.guide&&OPEN.run.target;if(marker){x.fillStyle='#121421';x.fillRect(marker[0]*s-5,marker[1]*s-5,10,10);x.fillStyle='#ffd260';x.fillRect(marker[0]*s-3,marker[1]*s-3,6,6);}
   const seenN=[...W.seen].filter(v=>v==='1').length;
-  modal(`<div class="fgm-k">🗺️ The Grounds</div><div class="wd-map"></div><div class="tchips"><span>🧭 ${Math.round(seenN/W.seen.length*100)}% explored</span><span>🧰 ${W.chests.length}/${Wd.chests.length} chests</span><span>🦆 ${Object.values(W.marsh).filter(v=>v.beat).length}/${HU_MARSH.length} marshes</span></div>
+  modal(`<div class="fgm-k">🗺️ The Grounds</div><div class="wd-map"></div>${marker?'<button class="btn wide" data-a="openingWaypoint">Walk to mission marker</button>':''}<div class="tchips"><span>🧭 ${Math.round(seenN/W.seen.length*100)}% explored</span><span>🧰 ${W.chests.length}/${Wd.chests.length} chests</span><span>🦆 ${Object.values(W.marsh).filter(v=>v.beat).length}/${HU_MARSH.length} marshes</span></div>
     <div class="wd-destinations">${wdMapDestinations(Wd,W)}</div><div class="wd-legend">${REG.map((R,i)=>`<span class="${regOpen(i)?'':'lock'}">${regOpen(i)?'':'⭐'+R.stars+' '}${esc(R.name)}</span>`).join('')}</div>`);
   const box=document.querySelector('.fgm .wd-map'); if(box){ c.className='wd-map-c'; box.appendChild(c); } }
 function wdPackOpen(){ const W=wdState(), P=huMine(), Wd=wdGen(), wins=HU_MARSH.filter((M,i)=>W.marsh[i]&&W.marsh[i].beat);
@@ -320,8 +321,9 @@ function wdHud(flash){ if(!GR.el) return; const R=REG[Math.max(0,GR.ri)], W=wdSt
   if(flash){ const e=GR.el.querySelector('.gr-zone'); e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } }
 function wdSize(){ const w=innerWidth, h=innerHeight, sc=Math.max(2,Math.round(Math.min(w,h*.62)/185)); GR.sc=sc; GR.VW=Math.ceil(w/sc); GR.VH=Math.ceil(h/sc); GR.c.width=GR.VW; GR.c.height=GR.VH; GR.c.style.width=GR.VW*sc+'px'; GR.c.style.height=GR.VH*sc+'px'; GR.ctx.imageSmoothingEnabled=false; GR.parts=[]; }
 function grDom(){ if(GR.el) return; const el=document.createElement('div'); el.className='grounds'; el.innerHTML=`<canvas class="wd-c"></canvas>
-  <div class="gr-top"><button class="gr-back" data-gr="close">← Lodge</button><div class="gr-zone"></div><div class="wd-btns"><button data-gr="map" aria-label="Map">🗺️</button><button data-gr="pack" aria-label="Pack">🎒</button></div></div>
+  <div class="gr-top"><button class="gr-back" data-gr="close">← Lodge</button><div class="gr-zone"></div><div class="wd-btns"><button data-gr="opening" aria-label="Story missions">Story</button><button data-gr="map" aria-label="Map">🗺️</button><button data-gr="pack" aria-label="Pack">🎒</button></div></div>
   <button class="gr-story-act" data-gr="story"></button><button class="gr-act" data-gr="act"></button><div class="gr-tip">Use the stick or tap to walk · tap a building, chest or marsh to go there</div><div class="wd-joy"><i></i></div>`;
+  el.querySelector('[data-gr=opening]').onclick=()=>fieldBrief();
   document.body.appendChild(el); GR.el=el; GR.c=el.querySelector('canvas'); GR.ctx=GR.c.getContext('2d'); GR.loop=makeLoop(wdDraw);
   GR.c.addEventListener('pointerdown',e=>{ const r=GR.c.getBoundingClientRect(), wx=GR.cam[0]+(e.clientX-r.left)/GR.sc, wy=GR.cam[1]+(e.clientY-r.top)/GR.sc, tx=Math.floor(wx/16), ty=Math.floor(wy/16); el.querySelector('.gr-tip').classList.add('off');
     if(GR.pet&&S.pet&&Math.abs(wx-GR.pet.x)<10&&wy<GR.pet.y+3&&wy>GR.pet.y-16){ const pp=GR.pet; pp.hearts=(pp.hearts||[]).concat([{t:0,ox:-4},{t:-.15,ox:3},{t:-.3,ox:0}]); tone(880,.06,'triangle',.04); tone(1175,.08,'triangle',.03,.08);
@@ -345,7 +347,7 @@ function openGrounds(){ if(typeof closeModal==='function') closeModal(); grDom()
   if(typeof lodgeActive==='function'&&lodgeActive()&&LODGE.hub) LODGE.hub.loop.stop(); wdGen(); wdSize(); const h=WORLD.L[0];
   GR.me=GR.me||{x:h.door[0]*16+8,y:(h.door[1]+1)*16+15,face:1,walk:0,path:null,arrive:null}; GR.forage=null; GR.ri=-1;
   GR.pet=S.pet?{x:GR.me.x-14,y:GR.me.y,face:1,walk:0,dist:0,moving:false,hearts:[]}:null; if(S.pet&&typeof petTick==='function') petTick(); wdHud(); GR.loop.start(); }
-function closeGrounds(){ if(!GR.el) return; GR.loop.stop(); GR.open=false; GR.el.classList.remove('on'); document.body.classList.remove('in-golf'); GR.el.querySelectorAll('.wd-look').forEach(e=>e.remove()); save();
+function closeGrounds(){ if(!GR.el) return; openingStop(); GR.loop.stop(); GR.open=false; GR.el.classList.remove('on'); document.body.classList.remove('in-golf'); GR.el.querySelectorAll('.wd-look').forEach(e=>e.remove()); save();
   if(typeof lodgeActive==='function'&&lodgeActive()&&LODGE.hub) LODGE.hub.loop.start(); else render(); }
 function grPause(){ GR.joy=null; GR.paused=true; if(GR.loop) GR.loop.stop(); }
 function grResume(){ if(!GR.open) return; GR.paused=false; if(S.pet&&!GR.pet&&GR.me) GR.pet={x:GR.me.x-14,y:GR.me.y,face:1,walk:0,dist:0,moving:false,hearts:[]}; document.body.classList.add('in-golf'); if(typeof lodgeActive==='function'&&lodgeActive()&&LODGE.hub) LODGE.hub.loop.stop(); wdHud(); GR.loop.start(); }
