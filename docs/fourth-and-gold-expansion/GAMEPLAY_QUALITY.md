@@ -61,3 +61,12 @@ that is roughly 88–90% gameplay if nothing is skipped, more with tap-to-skip.
 | Objectives | Solid | Hold-to-work unseen, the lodge-heist safe dial (technician widens zones, token removes dials), lift a keycard from a moving courier by approaching from behind | Four jobs | ops-playtest |
 | Escape & confrontation | Solid | Alarm clock, guards converge, grabs you can shove free of (stamina), smoke breaks pursuit, driver moves the getaway closer | — | ops-playtest grab/shove |
 | Consequences | Deep | Location + faction heat (decays hourly; fixer can cool), recognition voids disguises, hot casinos refuse entry, more guards where you're hot; failure costs only the take + heat; one checkpoint retry; crew loyalty/levels | Heat isn't yet read by regulars | ops-playtest denied/busted/cp |
+
+## Safe house & security
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Facilities | Solid | Each changes play: cameras/feeds, kennel, staff, ops intel + kit slot, tailored disguises, getaway car; each needs money plus an accomplishment | One HQ (your home); fixed bay layout | safehouse-playtest |
+| Dogs | Deep | Named, breed sprites, personality changes drill pace and XP; guard/tracker/retriever change operations (tackle, mark guards, +take) and hunts (retrieve birds); patrol dogs chase intruders; level/loyalty from drills and use; never lost | No dog-only tracking mission yet | safehouse-playtest drill/tackle/hunt |
+| Staff | Solid | Physical posts at HQ and your door; guards intercept, technician repairs and boosts safe zones, concierge signs for deliveries and screens visitors, operator identifies visitors, driver improves getaways, chief boosts all; wages and loyalty; unpaid staff quit | — | safehouse-playtest |
+| Incidents | Deep | Visitors walk to your door (talk: tourist / salesman offer / thief who bolts), camera malfunctions you rewire at the post, deliveries, intruder runs; outcomes adjust security standing; nothing owned is ever lost | Single-player only | safehouse-playtest |
+| Surveillance | Solid | Live CCTV render of the world around your home, camera switching, motion flag, incident log, remote via phone | Feeds limited to your home area | screenshot h2 |

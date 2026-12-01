@@ -16,6 +16,7 @@
 | Casino circuit + tournaments | `node tools/casino-playtest.cjs <dir>` | discovery, solid walls, vouch/membership/knock access, quick + championship tournaments settle prizes/records/rep, real-table rep, refund on reload | pass |
 | Tournament visual QA | 390×844 @2x screenshots per venue (boathouse/gilt/cellar/midnight): mid-hand, settle, podium | seated characters, venue atmosphere, no overlaps/clipping | pass after fixes (plates, badges, card clipping) |
 | Operations career | `node tools/ops-playtest.cjs <dir>` | unlock, hire, kit, all approaches/objectives, grab+shove, bust, checkpoint retry, heat door refusal, phone tab | pass |
+| Safe house & security | `node tools/safehouse-playtest.cjs <dir>` | gates, build, staff wages, drill, 4 incident types, cameras, ops intel/dog tackle/garage/kit slot, hunt retriever, phone | pass |
 
 ## Gaps
 - No hand-played mobile run of Missions 01–05 (bot only); reading ratio measured from bubble time.

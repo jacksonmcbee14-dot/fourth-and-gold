@@ -50,6 +50,7 @@ function stDraw(ctx,t,cx,cy,VW,VH){
     ctx.fillStyle=c.alert?'rgba(255,80,60,.3)':'rgba(255,220,120,.22)'; ctx.beginPath(); ctx.moveTo(x,y); ctx.arc(x,y,c.len,ang-c.half,ang+c.half); ctx.closePath(); ctx.fill(); }
   const list=[...STG.actors.values()].filter(a=>!a.hidden).sort((p,q)=>p.y-q.y);
   for(const a of list){ const X=Math.round(a.x-cx), Y=Math.round(a.y-cy); if(X<-20||Y<-30||X>VW+20||Y>VH+30) continue;
+    if(a.pet&&typeof drawPet==='function'){ drawPet(ctx,a.pet,X,Y,a.face,t,a.path.length?(Math.floor(t*8)%2):0,1); continue; }
     if(a.horse&&typeof drawHorse==='function'){ drawHorse(ctx,a.horse,X,Y,a.path.length?(Math.floor(t*8)%2):0,1,a.silk||'#e0203a',t); continue; }
     ctx.fillStyle='rgba(0,0,0,.3)'; ctx.fillRect(X-5,Y-1,10,2);
     const fr=a.path.length?'walk'+((a.walk*8|0)%4):(Math.sin(t*.9+a.x)>.97?'idle1':'idle0');

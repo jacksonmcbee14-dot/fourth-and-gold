@@ -7,3 +7,4 @@
 - 2026-12-01: `S.npc` (client save, additive): rel, mem, h2h, sk, met, cd, fav, freeRound, lastInvite. Created lazily; never removes existing keys. No SQL migration.
 - 2026-12-01: `S.casino` (client save, additive): found, mem, pw, tours, rep, repDay/repToday, trophies, freeroll, at, tlive (live buy-in; refunded on next load). No SQL migration.
 - 2026-12-01: `S.ops` (client save, additive): unlocked, xp, heat/fheat {v,at}, crew {hired,lvl,xp,loyal,jobs}, kit, done {stars,runs,best}, cd. No SQL migration.
+- 2026-12-01: `S.sh` (client save, additive): fac, dogs, staff, log, rating, disg, payDay/payAt, lastInc. Existing S.pet, S.lodge, homes untouched. No SQL migration.
