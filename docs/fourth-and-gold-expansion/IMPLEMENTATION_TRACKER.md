@@ -19,14 +19,17 @@ Section numbers refer to MASTER_SPEC.md. "Verified" = functionally tested (see T
 | 8 | Business, economy/inventory, world sim, relationship, activity director, progression, cinematic engines | Not started | |
 | 9 | Preserve existing gambling | Verified | Regression sweeps |
 | 10 | Undercover gambling (real games in story) | In progress | Campaign Mission 02 uses real blackjack; NPC chip races at the real table (Regulars) |
-| 11–17 | Casino network, tournaments(NPC), ownership, surveillance, encounters, wagering, progression | Not started | Existing tournaments (`js/casino/tourney.js`) are player-only |
+| 11 | Casino network | Verified (headless) | `js/world/casinos.js`: 5 establishments (public/private/underground/elite/legendary) placed on the shared map without touching world generation; walkable interiors; access by vouching regular, membership+reputation, password rumour, championship; discovery record shows only found venues |
+| 12 | NPC gambling tournaments | Verified (headless) | `js/casino/bjtour.js`: blackjack Quick/Standard/Championship (heat→final), equal chips, same rules as the table, NPC betting by personality/standings, records, trophies, regulars’ h2h; buy-in refunded if interrupted. Slots/poker formats not yet |
+| 13–16 | Ownership, surveillance, encounters, exclusive wagering | Not started | |
+| 17 | Casino progression | In progress | Casino reputation (separate from relationships) from real hands at venues + tournaments; memberships persist |
 | 18–26 | Safe houses & security expansion | Not started | Existing: homes, vault, cameras, guard dog decor |
 | 27–37 | Operations career | Not started | Existing: heists |
 | 38 | Preserve golf | Verified | |
 | 39–49 | Golf social/career/clubs/builder | Not started | Campaign Mission 03 uses real golf |
 | 50–63 | Horses/hunting/wilderness expansion | Not started | Campaign Mission 05 uses real racing; loaner horse persists |
 | 64–79 | NPC relationships & living characters | In progress | Six regulars: 64 identity ✔, 65 dimensions ✔, 66 schedules ✔ (no weather), 67 memory ✔, 68 traits change behaviour ✔, 69 NPC network + introductions ✔, 70 invitations ✔, 71 favors via real games ✔, 72 companions (walk + guide) partial, 75 h2h + rivals improve ✔, 76 contacts list ✔ (no unified phone yet), 79 deterioration/no-show + reconciliation ✔. 73/74/78 not started |
-| 80–95 | Open-world action, transport, phone, HUD, clock | Not started | Grounds has day/night visual only |
+| 80–95 | Open-world action, transport, phone, HUD, clock | In progress | Unified phone foundation `js/core/phone.js` (Contacts + Casinos tabs); NPC routines use the day clock |
 | 96–111 | Underground economy | Not started | Existing market/rares |
 | 112–126 | Multiplayer missions & cooperation | Not started | Presence exists; mission co-op only a hook in M04 |
 | 127–142 | Careers, rewards, endgame | Not started | |

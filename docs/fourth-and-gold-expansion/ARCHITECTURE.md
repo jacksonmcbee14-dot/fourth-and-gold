@@ -23,3 +23,4 @@ Client-authoritative for most state (saved `S` blob synced to Supabase). Server 
 - `js/story/stage.js` — generic stage engine for playable story scenes (loaded before chapter files). `golfHole` event added to `js/core/events.js`.
 - `js/core/interact.js` — universal interaction engine (providers → in-world chip menu; wraps storyGroundTap, skipped during story scenes).
 - `js/world/regulars.js` — the Regulars (NPC sim + relationships + matches). Draws via storyGroundDraw wrapper; hidden while OPEN.run/FIELD.run.
+- `js/core/phone.js` — unified phone tabs (phoneTab/phoneOpen). `js/casino/bjtour.js` — blackjack tournament engine. `js/world/casinos.js` — establishments, access, interiors, reputation, discovery record (wraps wdFree, storyGroundDraw, rgPlace).

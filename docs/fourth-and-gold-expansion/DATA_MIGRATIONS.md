@@ -5,3 +5,4 @@
 - Rules: additive only; back up `fg_players` before any migration touching `state`; never use production accounts for destructive tests.
 
 - 2026-12-01: `S.npc` (client save, additive): rel, mem, h2h, sk, met, cd, fav, freeRound, lastInvite. Created lazily; never removes existing keys. No SQL migration.
+- 2026-12-01: `S.casino` (client save, additive): found, mem, pw, tours, rep, repDay/repToday, trophies, freeroll, at, tlive (live buy-in; refunded on next load). No SQL migration.

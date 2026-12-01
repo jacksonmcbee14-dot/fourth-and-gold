@@ -13,6 +13,7 @@
 | Stealth detection | Stand in a guard's cone | caught within ~1 s, checkpoint reset | pass (~0.8 s) |
 | Scene freezes under level-up / pause | Code review + bot | no guard/intruder movement while a card is open | implemented |
 | Regulars: matches, favors, intros, invites, stand-up | `node tools/regulars-playtest.cjs <dir>` | real golf/blackjack/race settle h2h + memory + relationships; no errors | pass |
+| Casino circuit + tournaments | `node tools/casino-playtest.cjs <dir>` | discovery, solid walls, vouch/membership/knock access, quick + championship tournaments settle prizes/records/rep, real-table rep, refund on reload | pass |
 
 ## Gaps
 - No hand-played mobile run of Missions 01–05 (bot only); reading ratio measured from bubble time.

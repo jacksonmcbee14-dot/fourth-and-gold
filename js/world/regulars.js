@@ -71,6 +71,7 @@ function rgPlace(key,i){ const [k,v]=key.split(':'), L=wdGen().L.find(o=>o.k===k
 const rgPhase=()=>(Date.now()/720000)%1;      // same clock as the Grounds' day/night
 function rgSlot(C){ const p=rgPhase(); let s=C.day[0][1]; for(const [at,k] of C.day) if(p>=at) s=k; return s; }
 function rgPlaceName(key){ const [k,v]=key.split(':'); if(k==='golf') return courseName(v); if(k==='track') return (HTRACKS[v]||{}).name+' track'; if(k==='home') return 'the lodge'; if(k==='marsh') return 'the marsh'; return ({stables:'the stables',dogpark:'the dog park',gunsmith:'the gunsmith'})[k]||k; }
+const rgInside=a=>a.place&&a.place.startsWith('casino:')&&!a.path.length&&!a.invite&&!(RG.act&&RG.act.id===a.id)&&RG.comp!==a.id;
 const rgHidden=()=>(typeof OPEN!=='undefined'&&OPEN.run)||(typeof FIELD!=='undefined'&&FIELD.run);
 
 function rgActor(C,i){ let a=RG.actors.get(C.id); if(a) return a; const key=rgSlot(C), p=rgPlace(key,i);
@@ -95,7 +96,7 @@ function rgUpdate(dt){ const me=GR.me, now=Date.now();
   rgActUpdate(dt); rgDirector(now); ixTick(); }
 
 /* ---------- drawing ---------- */
-function rgDraw(ctx,t,cx,cy,VW,VH){ for(const a of [...RG.actors.values()].sort((p,q)=>p.y-q.y)){ const X=Math.round(a.x-cx), Y=Math.round(a.y-cy); if(X<-20||Y<-30||X>VW+20||Y>VH+30) continue;
+function rgDraw(ctx,t,cx,cy,VW,VH){ for(const a of [...RG.actors.values()].sort((p,q)=>p.y-q.y)){ if(rgInside(a)) continue; const X=Math.round(a.x-cx), Y=Math.round(a.y-cy); if(X<-20||Y<-30||X>VW+20||Y>VH+30) continue;
     ctx.fillStyle='rgba(0,0,0,.3)'; ctx.fillRect(X-5,Y-1,10,2); const fr=a.path.length?'walk'+((a.walk*8|0)%4):(Math.sin(t*.9+a.x)>.97?'idle1':'idle0');
     ctx.save(); ctx.translate(X,Y-PERSON_H); if(a.face<0) ctx.scale(-1,1); ctx.drawImage(personSprite('player',fr,a.look),-6,0); ctx.restore();
     if(a.emoteT>0&&a.emote){ ctx.fillStyle='#fff6dc'; ctx.fillRect(X-4,Y-PERSON_H-11,8,9); ptext(ctx,a.emote,X-1,Y-PERSON_H-9,a.emote==='!'?'#e0203a':'#1a1006'); }
@@ -114,7 +115,7 @@ if(typeof storyGroundDraw==='function'){ const _sgdRG=storyGroundDraw;
     if(!document.querySelector('.lvlup,#fgModal.on')) rgUpdate(dt); rgDraw(ctx,t,cx,cy,VW,VH); return r; }; }
 
 /* ---------- tapping a regular: contextual actions (universal interaction engine) ---------- */
-ixRegister((wx,wy)=>{ if(rgHidden()) return null; for(const a of RG.actors.values()) if(Math.abs(a.x-wx)<11&&wy>a.y-PERSON_H-6&&wy<a.y+6) return rgMenu(a); return null; });
+ixRegister((wx,wy)=>{ if(rgHidden()) return null; for(const a of RG.actors.values()) if(!rgInside(a)&&Math.abs(a.x-wx)<11&&wy>a.y-PERSON_H-6&&wy<a.y+6) return rgMenu(a); return null; });
 function rgMenu(a){ const C=RGC[a.id], R=rgRel(a.id), met=rgMet(a.id), N=rgS(), acts=[];
   const t={x:a.x,y:a.y,follow:a,title:met?C.name:'Someone',sub:met?C.prof+' · '+rgStatus(a.id):'A regular you haven’t met',actions:acts,refresh:()=>rgMenu(a)};
   if(a.invite) return rgInviteMenu(a);
@@ -249,8 +250,9 @@ function rgGuide(){ const Wd=wdGen(), W=wdState(), me=GR.me; let best=null, bd=1
   RG.guide=best?{x:best.x*16+8,y:best.y*16+8}:null; }
 
 /* ---------- contacts (phone-style list: status, records, memory, invites, favors) ---------- */
-function rgContacts(){ const met=RG_CAST.filter(C=>rgMet(C.id)), unmet=RG_CAST.length-met.length, N=rgS();
-  modal('<div class="fgm-k">📇 Contacts</div><div class="rg-list">'+met.map(C=>{ const R=rgRel(C.id), M=(N.mem[C.id]||[]).slice(-1)[0], rec=rgRecord(C.id), F=N.fav[C.id];
+function rgContacts(){ phoneOpen('contacts'); }
+function rgContactsHTML(){ const met=RG_CAST.filter(C=>rgMet(C.id)), unmet=RG_CAST.length-met.length, N=rgS();
+  return ('<div class="rg-list">'+met.map(C=>{ const R=rgRel(C.id), M=(N.mem[C.id]||[]).slice(-1)[0], rec=rgRecord(C.id), F=N.fav[C.id];
     const pals=Object.entries(C.knows).filter(([k])=>rgMet(k)).map(([k,v])=>(v==='rival'?'⚔️ ':'🤝 ')+RGC[k].name).join(' ');
     return '<div class="rg-card" style="--t:'+C.tint+'"><div><b>'+esc(C.name)+'</b> <small>'+esc(C.prof)+'</small><em>'+esc(rgStatus(C.id))+'</em></div>'
       +'<p>'+(rec?esc(rec):'No matches yet')+(M?' · <i>'+esc(M.x)+(M.c>1?' ×'+M.c:'')+'</i>':'')+'</p>'
@@ -258,8 +260,9 @@ function rgContacts(){ const met=RG_CAST.filter(C=>rgMet(C.id)), unmet=RG_CAST.l
       +'<details><summary>Details</summary>'+[['Friendship','f'],['Trust','t'],['Respect','r'],['Rivalry','v']].map(([l,k])=>'<label>'+l+'<u><i style="width:'+R[k]+'%"></i></u></label>').join('')+'</details>'
       +'<div class="rg-btns">'+['golf','cards','race'].filter(g=>C.sk[g==='race'?'ride':g]>=.5||R.v>=30).map(g=>'<button class="btn" data-a="rgInvite" data-v="'+C.id+'" data-g="'+g+'"'+(RG.act||(g==='race'&&!S.horse)||!GR.open?' disabled':'')+'>Invite: '+({golf:'golf',cards:'cards',race:'race'})[g]+'</button>').join('')+'</div></div>'; }).join('')
     +(unmet?'<p class="muted" style="text-align:center">'+unmet+' regular'+(unmet>1?'s':'')+' you haven’t met yet — get introduced, or say hello in the Grounds.</p>':'')+'</div>'); }
+phoneTab('contacts','Contacts',rgContactsHTML);
 ACT.rgInvite=el=>{ closeModal(); const id=el.dataset.v, g=el.dataset.g, C=RGC[id], R=rgRel(id); if(R.t<12){ toast(C.name+' isn’t answering','gold'); return; } setTimeout(()=>rgPropose(id,g,false),120); };
 ACT.rgContacts=()=>rgContacts();
 if(typeof openGrounds==='function'){ const _ogRG=openGrounds; openGrounds=function(){ const r=_ogRG.apply(this,arguments);
-  if(GR.el&&!GR.el.querySelector('.rg-cbtn')){ const b=document.createElement('button'); b.className='rg-cbtn'; b.setAttribute('aria-label','Contacts'); b.textContent='📇'; b.onclick=e=>{ e.stopPropagation(); rgContacts(); }; GR.el.appendChild(b); }
+  if(GR.el&&!GR.el.querySelector('.rg-cbtn')){ const b=document.createElement('button'); b.className='rg-cbtn'; b.setAttribute('aria-label','Phone'); b.textContent='📱'; b.onclick=e=>{ e.stopPropagation(); phoneOpen(); }; GR.el.appendChild(b); }
   RG.last=0; RG.dirAt=Date.now()+45e3; rgHud(); return r; }; }
