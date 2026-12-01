@@ -78,3 +78,10 @@ that is roughly 88–90% gameplay if nothing is skipped, more with tap-to-skip.
 | Synchronized puzzle | Solid | Co-op safes have a power lock that opens only while inside is at the door AND overwatch holds the bypass; NPC operator covers if overwatch drops | One puzzle type | coop-playtest |
 | Sessions | Solid | Join/rejoin by 6-character code, host transfer to whoever keeps the sim alive, checkpoint resume from shared stage | Polling (~0.7 s), no realtime channel | server test (rolled back) + coop-playtest |
 | Rewards | Solid | Server-side once-only claim; share = half equal split + half contribution; shares sum to the crew take; personal ops XP | — | coop-playtest |
+
+## Organizations
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Shared fund | Solid | Deposits from anyone; withdrawals need a different founder/officer (instant only for a solo org); amounts reserved; claimed once | Client applies bank changes (server keeps the fund ledger) | server test (rolled back) + org-playtest |
+| Team competition | Solid | Points from operations, crew jobs, tournaments, par rounds, race wins, good hunts, card wins; 400/day cap per member on the server; weekly board always has NPC house teams | Points are client-reported (capped) | org-playtest |
+| Legacy | Basic | Trophies (first crew op, tournament champions, 100 / 1,000 points), activity log, banner + cups on the HQ wall | No photo/snapshot memorabilia yet | screenshot org2 |

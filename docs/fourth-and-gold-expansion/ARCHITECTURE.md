@@ -28,3 +28,4 @@ Client-authoritative for most state (saved `S` blob synced to Supabase). Server 
 - `js/ops/operations.js` — operations career; wraps storyGroundDraw/storyGroundTap/closeGrounds; uses stage engine + `.op-hud` + heist dial classes. `grScene()` in js/core/interact.js.
 - `js/home/safehouse.js` — safe house/security; wraps casDoor (adds Headquarters), storyGroundDraw (incident actors); hooks consumed by operations (`shOpsMods`, `shIntel`, `shBoardExtra`, `opsKitMax`). Stage engine draws `a.pet` actors with drawPet.
 - `js/ops/crew.js` — co-op operations client (lobby in phone Crew tab, 0.7 s sync, overwatch console, power lock); hooks into operations via `cwOpsMods`, `cwTickRun`, `cwBoardExtra`, `cwEmit`, `cwFinish`.
+- `js/social/orgs.js` — organizations client (phone Org tab, fund flows, points via fgOn hooks, emblem painter `orgEmblem`). Safe-house HQ wall reads `S.org`. Operation events now carry `coop`.
