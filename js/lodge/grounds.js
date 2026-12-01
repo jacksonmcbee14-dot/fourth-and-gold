@@ -191,12 +191,16 @@ function wdAtmosphere(x,t,dt,R,VW,VH){
   const label=day.label+(wet?' · Rain':'');if(GR.atmosLabel!==label){GR.atmosLabel=label;const el=GR.el&&GR.el.querySelector('.gr-zone b');if(el)el.textContent=R.name+' · '+label;}
 }
 function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW, VH=GR.VH;
-  const J=GR.joy; if(J&&(J.dx||J.dy)){ m.path=null; m.arrive=null; const sp=88*dt*Math.min(1,Math.hypot(J.dx,J.dy)), nx=m.x+J.dx*sp, ny=m.y+J.dy*sp;
+  const J=GR.lock?null:GR.joy; if(J&&(J.dx||J.dy)){ m.path=null; m.arrive=null; const sp=88*dt*(GR.slow||1)*Math.min(1,Math.hypot(J.dx,J.dy)), nx=m.x+J.dx*sp, ny=m.y+J.dy*sp;
     if(wdFree(nx,m.y)) m.x=nx; if(wdFree(m.x,ny)) m.y=ny; if(Math.abs(J.dx)>.15) m.face=J.dx<0?-1:1; m.walk+=dt; m.moving=true; } else m.moving=false;
-  if(m.path&&m.path.length){ const [nx,ny]=m.path[0], gx=nx*16+8, gy=ny*16+15, dx=gx-m.x, dy=gy-m.y, d=Math.hypot(dx,dy), sp=80*dt;
+  if(m.path&&m.path.length){ const [nx,ny]=m.path[0], gx=nx*16+8, gy=ny*16+15, dx=gx-m.x, dy=gy-m.y, d=Math.hypot(dx,dy), sp=80*dt*(GR.slow||1);
     if(d<=sp){ m.x=gx; m.y=gy; m.path.shift(); } else { m.x+=dx/d*sp; m.y+=dy/d*sp; } if(Math.abs(dx)>.5) m.face=dx<0?-1:1; m.walk+=dt;
     if(!m.path.length&&m.arrive){ const a=m.arrive; m.arrive=null; setTimeout(a,80); } }
-  GR.cam[0]=Math.max(0,Math.min(WD.W*T-VW,Math.round(m.x-VW/2))); GR.cam[1]=Math.max(0,Math.min(WD.H*T-VH,Math.round(m.y-VH/2-10)));
+  { // camera: on you, or eased onto a story character (GR.focus) and smoothly back
+    const fx=GR.focus?GR.focus[0]:m.x, fy=GR.focus?GR.focus[1]:m.y, tx=Math.max(0,Math.min(WD.W*T-VW,fx-VW/2)), ty=Math.max(0,Math.min(WD.H*T-VH,fy-VH/2-10));
+    if(!GR.camF||(!GR.focus&&!GR.camEase)) GR.camF=[tx,ty]; else { const k=1-Math.exp(-dt*5); GR.camF[0]+=(tx-GR.camF[0])*k; GR.camF[1]+=(ty-GR.camF[1])*k; }
+    if(GR.focus) GR.camEase=1; else if(GR.camEase&&Math.hypot(tx-GR.camF[0],ty-GR.camF[1])<1.5) GR.camEase=0;
+    GR.cam[0]=Math.round(GR.camF[0]); GR.cam[1]=Math.round(GR.camF[1]); }
   const [cx,cy]=GR.cam; x.fillStyle='#000'; x.fillRect(0,0,VW,VH);
   for(let gy=Math.floor(cy/(T*CH));gy<=Math.floor((cy+VH)/(T*CH));gy++) for(let gx=Math.floor(cx/(T*CH));gx<=Math.floor((cx+VW)/(T*CH));gx++) x.drawImage(wdChunk(gx,gy),gx*T*CH-cx,gy*T*CH-cy);
   if(m.path&&m.path.length){const [px,py]=m.path[m.path.length-1], ax=px*T+8-cx,ay=py*T+8-cy; if(ax>=0&&ay>=0&&ax<VW&&ay<VH){x.strokeStyle='#ffe6a2';x.globalAlpha=.5+.25*Math.sin(t*7);x.strokeRect(ax-5,ay-5,10,10);x.globalAlpha=1;}}
@@ -220,8 +224,8 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
   if(typeof presenceDraw==='function')presenceDraw(x,t,dt,cx,cy,VW,VH);
   const fr=(m.path&&m.path.length)||m.moving?'walk'+((m.walk*8|0)%4):'idle0', spr=personSprite('player',fr,typeof lodgeLook==='function'?lodgeLook():null);
   // your pet trots along on a leash a few steps behind (drawn behind or in front of you by depth)
-  const P=S.pet, pp=GR.pet; if(P&&pp){ const dx=m.x-pp.x, dy=m.y-pp.y, d=Math.hypot(dx,dy); pp.moving=d>18; if(d>18){ const st=Math.min(d-16,(d>60?160:95)*dt); pp.x+=dx/d*st; pp.y+=dy/d*st; if(Math.abs(dx)>1) pp.face=dx<0?-1:1; pp.walk+=dt; pp.dist+=st; }
-    if(d>200){ pp.x=m.x-(m.face||1)*14; pp.y=m.y; }
+  const P=S.pet, pp=GR.pet; if(P&&pp){ const ch=pp.chase, dx=(ch?ch[0]:m.x)-pp.x, dy=(ch?ch[1]:m.y)-pp.y, d=Math.hypot(dx,dy); pp.moving=d>18; if(d>(ch?2:18)){ const st=Math.min(ch?d:d-16,(ch?130:d>60?160:95)*dt); pp.x+=dx/d*st; pp.y+=dy/d*st; if(Math.abs(dx)>1) pp.face=dx<0?-1:1; pp.walk+=dt; pp.dist+=st; }
+    if(d>200&&!ch){ pp.x=m.x-(m.face||1)*14; pp.y=m.y; }
     if(pp.dist>480){ pp.dist=0; if(typeof petTick==='function') petTick(); P.happy=Math.min(100,(P.happy||0)+1); } }
   const drawMe=()=>{ x.fillStyle='rgba(0,0,0,.3)'; x.fillRect(Math.round(m.x-cx-5),Math.round(m.y-cy-1),10,2);
     x.save(); x.translate(Math.round(m.x-cx),Math.round(m.y-cy-PERSON_H)); if(m.face<0) x.scale(-1,1); x.drawImage(spr,-6,0); x.restore(); };

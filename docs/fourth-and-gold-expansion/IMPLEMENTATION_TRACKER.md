@@ -12,7 +12,8 @@ Section numbers refer to MASTER_SPEC.md. "Verified" = functionally tested (see T
 | 8 | Shared game-event bus for real games | Verified | `js/core/events.js`: blackjack, golf, race, hunt |
 | 8 | Universal interaction engine | Not started | Grounds has landmark/door interactions only |
 | 8 | NPC simulation engine | Not started | |
-| 8 | Mission engine (generic) | In progress | Opening missions use bespoke engine in `js/story/opening.js` |
+| 8 | Mission engine (generic) | In progress | `js/story/stage.js`: actors, paths, bubbles, cinematics, sight cones, markers, choices (generic). Mission flow still per chapter |
+| 8 | Cinematic engine | Verified | `stCine` letterbox + input lock + camera easing (`GR.focus`) |
 | 8 | Business, economy/inventory, world sim, relationship, activity director, progression, cinematic engines | Not started | |
 | 9 | Preserve existing gambling | Verified | Regression sweeps |
 | 10 | Undercover gambling (real games in story) | In progress | Campaign Mission 02 uses real blackjack |
@@ -27,6 +28,6 @@ Section numbers refer to MASTER_SPEC.md. "Verified" = functionally tested (see T
 | 96–111 | Underground economy | Not started | Existing market/rares |
 | 112–126 | Multiplayer missions & cooperation | Not started | Presence exists; mission co-op only a hook in M04 |
 | 127–142 | Careers, rewards, endgame | Not started | |
-| 143–151 | Campaign: five polished missions | In progress | M01–M05 playable; real-game integration done for M02/M03/M05; reading-ratio not yet measured |
+| 143–151 | Campaign: five polished missions | Verified (headless) | M01–M05 rebuilt as playable scenes (pursuit, real blackjack + tail, real golf + stealth, defence waves, real race). Bot plays both choice branches with no errors; reading ≈10% worst case. Phone hand-play pending. See GAMEPLAY_QUALITY.md |
 | 152–158 | Pixel-art overhaul | In progress | Grounds 8-bit; casino showcase not started |
 | 159–164 | Server authority, DB integrity, sync, perf, a11y, compat | Not started (perf measured for Grounds) | Client-authoritative today |

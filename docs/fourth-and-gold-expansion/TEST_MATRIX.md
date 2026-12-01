@@ -9,8 +9,11 @@
 | Campaign M05 uses real racing | Headless: no horse → loaner; mount up; finish race | real race at Clover Downs; loaner persists; story advances to final cinematic | pass |
 | Casino/theme tab sweep | Headless sweep across 7 tabs × themes | no errors | pass |
 | Old-fashioned multipliers per game | Forced outcomes | slots ×10, roulette ×3, craps ×3, poker ×2.5, blackjack ×1.75, pinball ×3 | pass |
+| Campaign M01–M05 full play | `node tools/opening-playtest.cjs <dir>` and `--alt` (server on :8765) | all five complete, no page errors, reward once | pass both branches |
+| Stealth detection | Stand in a guard's cone | caught within ~1 s, checkpoint reset | pass (~0.8 s) |
+| Scene freezes under level-up / pause | Code review + bot | no guard/intruder movement while a card is open | implemented |
 
 ## Gaps
-- No hand-played mobile run of Missions 01–05; reading-to-play ratio not measured.
+- No hand-played mobile run of Missions 01–05 (bot only); reading ratio measured from bubble time.
 - No multi-client multiplayer test of the mission co-op hook.
 - No signed-in cross-device persistence test of story flags this session.
