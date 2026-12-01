@@ -5,7 +5,7 @@ _Last updated: 2026-12-01 · branch `claude/drink-powers-borrowing-oifjlx` → P
 ## Phase
 - **Phase 0 (audit & protection): done** — docs folder created, audit below, regression scripts listed in TEST_MATRIX.md.
 - **Phase 1 (shared foundations): started** — shared game-event bus (`js/core/events.js`) hooking the real games. Mission engine, NPC registry and relationship engine are still per-campaign code (see `js/story/*`), not yet generalized.
-- **Phase 2 (first vertical slice): in progress** — Campaign Missions 01–05 (opening set, built by a previous agent) now drive the *real* blackjack, golf and horse-racing games (previously stand-in minigames). Tested headless; not yet hand-played on a phone.
+- **Phase 2 (first vertical slice): playable** — Campaign Missions 01–05 rebuilt as real-time scenes on a new stage engine (`js/story/stage.js`) and driven through the *real* blackjack, golf and racing games. Headless bot completes both choice branches; quality per mission in GAMEPLAY_QUALITY.md. Phone hand-play pending.
 
 ## Architecture (audited)
 - Static site, vanilla JavaScript, no build step. ~88 deferred `<script>` files in `index.html` (order matters), 24 CSS files. Hosted on GitHub Pages.
@@ -25,6 +25,6 @@ Casino (slots, roulette, blackjack, video poker, craps, pinball; themes/decks; t
 - 30 SQL files in `supabase/` (latest: `update-28-presence.sql`). This session added **no** migrations.
 
 ## Immediate priorities
-1. Hand-play Missions 01–05 on mobile; measure the reading ratio; fix friction.
+1. Hand-play Missions 01–05 on mobile; tune pursuit/stealth difficulty.
 2. Generalize the mission/NPC/relationship engines out of `js/story/opening.js` (Phase 1).
 3. Server-side validation for story rewards (Phase 1/7 security).
