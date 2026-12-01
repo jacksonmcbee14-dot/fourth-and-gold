@@ -26,3 +26,6 @@
 .ops-hud .ops-alarm{color:#ff6a5a;animation:ops-blink .6s steps(2) infinite}@keyframes ops-blink{50%{opacity:.3}}
 .ops-dial{margin:6px 0 2px}.ops-dial .hg-dial{width:min(150px,40vw)}
 .ops-sec{margin:8px 0}.ops-sec>b{font:600 13px var(--sans);color:var(--gold2)}
+/* safe house (minimal; restyle freely) */
+.sh-drill{display:flex;flex-direction:column;gap:8px;align-items:center}.sh-cmd{font:400 34px var(--serif);color:var(--gold2);min-height:40px}.sh-timer{display:block;width:80%;height:4px;background:var(--gold);transform-origin:left}@keyframes sh-t{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.sh-feed{width:100%;aspect-ratio:192/112;image-rendering:pixelated;border:2px solid #2a3a2a;background:#000}.sh-log{max-height:30vh;overflow:auto}

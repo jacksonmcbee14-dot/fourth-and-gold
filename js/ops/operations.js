@@ -52,11 +52,11 @@ function opsBoard(job){ const O=opsS(), rk=opsRank(); if(!O.unlocked){ toast('No
     +'<div class="ops-sec"><b>Approach</b><div class="fgm-row" style="gap:6px">'+[['quiet','Quiet'],['social','Social'],['loud','Loud']].map(([k,l])=>chip(P.app===k,'opsApp',k,l,k==='social'&&!O.kit.disguise)).join('')+'</div>'
     +'<p class="small muted">'+esc({quiet:'Crouch, stay out of sight lines, misses on the dial raise the alarm.',social:'Walk in disguised — guards are slow to suspect you (unless they know your face). Misses draw a guard’s eye.',loud:'Smash and grab: the alarm goes off as you arrive. Bigger dial zones, two extra shoves, smaller take, more heat.'}[P.app])+'</p></div>'
     +'<div class="ops-sec"><b>Crew</b> <small class="muted">(up to 2 · 15% cut each)</small><div class="fgm-row" style="flex-wrap:wrap;gap:6px">'+(hire.length?hire.map(id=>{ const c=opsCrewS(id); return chip(P.crew.includes(id),'opsCrew',id,OPS_CREW[id].name+' · '+OPS_CREW[id].role+' L'+c.lvl,c.loyal<20); }).join(''):'<span class="small muted">No crew yet — hire them from the phone (Ops tab).</span>')+'</div></div>'
-    +'<div class="ops-sec"><b>Kit</b> <small class="muted">(up to 3)</small><div class="fgm-row" style="flex-wrap:wrap;gap:6px">'+Object.keys(OPS_KIT).filter(k=>O.kit[k]&&k!=='disguise').map(k=>chip(P.kit.includes(k),'opsKit',k,OPS_KIT[k].name+(OPS_KIT[k].perm?'':' ×'+O.kit[k]))).join('')+'</div></div>'
-    +'<div class="fgm-row" style="flex-direction:column;gap:8px;margin-top:10px"><button class="btn gold wide" data-a="opsGo" '+(locked||cd||(P.app==='social'&&!O.kit.disguise)?'disabled':'')+'>Go</button><button class="btn wide" data-a="closeModal">Not tonight</button></div>'); }
+    +'<div class="ops-sec"><b>Kit</b> <small class="muted">(up to '+(typeof opsKitMax==='function'?opsKitMax():3)+')</small><div class="fgm-row" style="flex-wrap:wrap;gap:6px">'+Object.keys(OPS_KIT).filter(k=>O.kit[k]&&k!=='disguise').map(k=>chip(P.kit.includes(k),'opsKit',k,OPS_KIT[k].name+(OPS_KIT[k].perm?'':' ×'+O.kit[k]))).join('')+'</div></div>'
+    +(typeof shBoardExtra==='function'?shBoardExtra(P):'')+(typeof shIntel==='function'?shIntel(P):'')+'<div class="fgm-row" style="flex-direction:column;gap:8px;margin-top:10px"><button class="btn gold wide" data-a="opsGo" '+(locked||cd||(P.app==='social'&&!O.kit.disguise)?'disabled':'')+'>Go</button><button class="btn wide" data-a="closeModal">Not tonight</button></div>'); }
 Object.assign(ACT,{ opsPick:el=>opsBoard(el.dataset.v), opsApp:el=>{ OPS_PLAN.app=el.dataset.v; opsBoard(); },
   opsCrew:el=>{ const P=OPS_PLAN, id=el.dataset.v; P.crew=P.crew.includes(id)?P.crew.filter(x=>x!==id):P.crew.concat([id]).slice(-2); opsBoard(); },
-  opsKit:el=>{ const P=OPS_PLAN, id=el.dataset.v; P.kit=P.kit.includes(id)?P.kit.filter(x=>x!==id):P.kit.concat([id]).slice(-3); opsBoard(); },
+  opsKit:el=>{ const P=OPS_PLAN, id=el.dataset.v; P.kit=P.kit.includes(id)?P.kit.filter(x=>x!==id):P.kit.concat([id]).slice(-(typeof opsKitMax==='function'?opsKitMax():3)); opsBoard(); },
   opsGo:()=>{ closeModal(); opsStart(OPS_PLAN); }, opsBoard:()=>opsBoard() });
 
 /* ---------- the run ---------- */
@@ -74,6 +74,7 @@ function opsStart(P){ if(grScene()) return; const J=OPS_JOBS[P.job], D=J.door();
   hud.onpointerup=hud.onpointercancel=hud.onpointerleave=()=>{ r.hold=false; };
   // the crew walk with you
   crew.forEach((id,i)=>{ const a=stActor('crew'+i,{name:OPS_CREW[id].name,look:OPS_CREW[id].look,speed:84,tint:'#ffe9b0'}); a.x=GR.me.x-14-i*10; a.y=GR.me.y; a.crewId=id; });
+  if(typeof shOpsMods==='function') shOpsMods(r);
   STG.marks=[{x:start[0]*16+8,y:start[1]*16+4,col:'#ffd84a'}];
   opsHud('Get to the staging point near '+J.name+'.',[]); r.update=dt=>{ if(opsNear(start,1.5)) opsEnter(r); }; }
 const opsNear=(t,n)=>Math.hypot(GR.me.x-(t[0]*16+8),GR.me.y-(t[1]*16+15))<=(n||1)*16;
@@ -82,17 +83,17 @@ function opsEnter(r){ const J=r.J, D=r.D, O=opsS(), extra=Math.floor(opsHeat(J.l
   const loop=[[-4,1],[4,1],[4,5],[-4,5]].map(([dx,dy])=>wdNearPass(D[0]+dx,D[1]+dy)||[D[0],D[1]+2]); r.loop=loop; r.guards=[];
   for(let i=0;i<J.guards+extra;i++){ const g=stActor('g'+i,{name:'Guard',look:OPS_GUARD,speed:26+i*3}); stPlace(g,...loop[i%4]); g.wp=(i+1)%4; g.susp=0; g.stun=0; stGo(g,...loop[g.wp]); r.guards.push(g); }
   // a random complication per run (power cut, shift change, a guard dog, a rival crew)
-  r.comp=[null,'power','shift','dog','rival'][Math.floor(Math.random()*5)];
+  r.comp=r.P.compFor===r.P.job&&r.P.comp!==undefined?r.P.comp:[null,'power','shift','dog','rival'][Math.floor(Math.random()*5)]; if(r.P.compFor===r.P.job){ r.P.comp=undefined; r.P.compFor=null; }
   if(r.comp==='dog'){ const d=stActor('dog',{name:'',look:{h:'#5a3a1a',s:'#5a3a1a',c:'#5a3a1a',C:'#3a2410',b:'#5a3a1a'},speed:48}); stPlace(d,...loop[2]); d.wp=3; d.susp=0; d.stun=0; d.dog=1; stGo(d,...loop[3]); r.guards.push(d); setTimeout(()=>opsSay('A guard dog on the grounds tonight.'),600); }
   if(r.comp==='power') setTimeout(()=>opsSay('Power’s out — darker, shorter sight lines.'),600);
   if(r.comp==='rival'){ const rv=stActor('rival',{name:'Rival',look:{h:'#c8c8c8',s:'#e0b090',c:'#4a1a1a',C:'#2a0e0e',b:'#c8a45c'},speed:22,tint:'#ff9c88'}); stPlace(rv,...(opsSpot(D,[[-10,0],[10,0],[0,-10]],6)||loop[0])); stGo(rv,...r.obj); setTimeout(()=>opsSay('Another crew is going for the same score — be quick.'),600); }
   if(r.P.app==='loud') setTimeout(()=>opsAlarm(r,'You kick the door — alarm’s ringing!'),400);
   opsStageHud(r); r.update=dt=>opsTick(r,dt); }
 function opsSay(t){ const r=OPS.run; if(!r) return; const a=STG.actors.get('crew0'); if(a) stSay(a,t,2200); else toast(t,'gold'); }
-function opsAlarm(r,why){ if(r.alarm) return; r.alarm=true; r.stats.alarms++; r.alarmT=40+r.lvl('wheels')*15; stEmote(r.guards[0]||{},'!'); tone(220,.3,'sawtooth',.05); tone(180,.3,'sawtooth',.05,.2); opsSay(why||'Alarm! Get out!'); opsStageHud(r); }
+function opsAlarm(r,why){ if(r.alarm) return; r.alarm=true; r.stats.alarms++; r.alarmMax=r.alarmT=40+r.lvl('wheels')*15+(r.escBonus||0); stEmote(r.guards[0]||{},'!'); tone(220,.3,'sawtooth',.05); tone(180,.3,'sawtooth',.05,.2); opsSay(why||'Alarm! Get out!'); opsStageHud(r); }
 function opsTick(r,dt){ const me=GR.me, J=r.J, dark=r.comp==='power';
   // guards: patrol the loop, investigate sounds, chase during an alarm; suspicion fills inside their sight cones
-  STG.cones=[]; STG.marks=[]; const lookout=r.lvl('hobb')>0, scan=r.has('scanner');
+  STG.cones=[]; STG.marks=[]; const lookout=r.lvl('hobb')>0, scan=r.has('scanner')||r.tracker;
   for(const g of r.guards){ if(g.stun>0){ g.stun-=dt; g.path=[]; if(g.stun<=0) stGo(g,...r.loop[g.wp]); continue; }
     if(r.alarm&&r.smokeT<=0){ g.ct=(g.ct||0)-dt; if(g.ct<=0){ g.ct=.45; const t=wdMeT(); stGo(g,t[0],t[1],g.dog?70:58); } }
     else if(g.inv){ if(!g.path.length){ g.wait=(g.wait||0)+dt; g.look=[Math.cos(g.wait*2),Math.sin(g.wait*2)*.6]; if(g.wait>2.4){ g.inv=null; g.wait=0; g.look=null; stGo(g,...r.loop[g.wp]); } } }
@@ -100,10 +101,10 @@ function opsTick(r,dt){ const me=GR.me, J=r.J, dark=r.comp==='power';
     const len=(g.dog?34:r.crouch?34:56)*(dark?.7:1), half=g.dog?1.3:.55, near=Math.hypot(g.x-me.x,g.y-me.y)<120;
     if(lookout||near) STG.cones.push({g,len,half,alert:g.susp>45});
     if(scan||lookout) STG.marks.push({x:g.x,y:g.y-14,col:'#ff6a5a'});
-    if(!r.alarm){ const s=stSees(g,len,half); if(s>0){ let rate=(55+120*s)*(r.hold?1.5:1); if(r.P.app==='social'&&!r.recog&&!g.dog) rate*=r.lvl('duchess')?.22:.35; g.susp=Math.min(100,g.susp+dt*rate); if(g.susp>45&&g.emoteT<=0) stEmote(g,'?',600); if(g.susp>=100) opsAlarm(r,r.P.app==='social'?'Your cover’s blown!':'Spotted!'); }
+    if(!r.alarm){ const s=stSees(g,len,half); if(s>0){ let rate=(55+120*s)*(r.hold?1.5:1); if(r.P.app==='social'&&!r.recog&&!g.dog) rate*=(r.lvl('duchess')?.22:.35)*(r.disgMul||1); g.susp=Math.min(100,g.susp+dt*rate); if(g.susp>45&&g.emoteT<=0) stEmote(g,'?',600); if(g.susp>=100) opsAlarm(r,r.P.app==='social'?'Your cover’s blown!':'Spotted!'); }
       else g.susp=Math.max(0,g.susp-dt*28); }
     // arcade confrontation: a guard who reaches you grabs you — shove free or you're done
-    if(r.alarm&&!g.dog&&!r.grab&&g.stun<=0&&Math.hypot(g.x-me.x,g.y-me.y)<11&&r.smokeT<=0){ r.grab={g,t:1.8}; opsStageHud(r); }
+    if(r.alarm&&!g.dog&&!r.grab&&g.stun<=0&&Math.hypot(g.x-me.x,g.y-me.y)<11&&r.smokeT<=0){ if(r.dogGuard&&!r.dogUsed){ r.dogUsed=1; g.stun=3; stEmote(g,'!',1200); opsSay((r.dog?r.dog.name:'Your dog')+' tackles the guard!'); } else { r.grab={g,t:1.8}; opsStageHud(r); } }
     if(r.alarm&&g.dog&&Math.hypot(g.x-me.x,g.y-me.y)<10&&!r.grab&&r.smokeT<=0){ r.grab={g,t:1.8}; opsStageHud(r); } }
   if(lookout){ const c=STG.actors.get('crew'+r.crew.indexOf('hobb')); if(c&&r.guards.some(g=>g.susp>30)&&c.emoteT<=0) stEmote(c,'!',700); }
   if(r.smokeT>0) r.smokeT-=dt;
@@ -119,7 +120,7 @@ function opsTick(r,dt){ const me=GR.me, J=r.J, dark=r.comp==='power';
     if(st.k==='lift'){ const c=opsCourier(r); STG.marks.push({x:c.x,y:c.y-16,col:'#ffd84a'}); const behind=stSees(c,40,.9)===0, close=Math.hypot(c.x-me.x,c.y-me.y)<16;
       if(r.hold&&close&&behind){ r.prog+=dt/1.4; opsMeter(r.prog); if(r.prog>=1){ STG.actors.delete('courier'); opsStageDone(r); } } else if(r.hold&&close&&!behind&&!r.alarm){ c.susp=(c.susp||0)+dt*90; if(c.susp>=100) opsAlarm(r,'The courier shouts for help!'); } } }
   if(r.phase==='escape'){ STG.marks.push({x:r.exit[0]*16+8,y:r.exit[1]*16+4,col:'#7af07a'}); if(opsNear(r.exit,1.2)) return opsSuccess(r);
-    if(r.alarm){ r.alarmT-=dt; opsMeter(Math.max(0,r.alarmT)/(40+r.lvl('wheels')*15)); if(r.alarmT<=0) return opsBusted(r,'They boxed you in.'); } }
+    if(r.alarm){ r.alarmT-=dt; opsMeter(Math.max(0,r.alarmT)/(r.alarmMax||40)); if(r.alarmT<=0) return opsBusted(r,'They boxed you in.'); } }
   if(r.dial) opsDialTick(r,dt); }
 function opsCourier(r){ let c=STG.actors.get('courier'); if(!c){ c=stActor('courier',{name:'Courier',look:{h:'#3a2a1a',s:'#e0b090',c:'#d8d0c0',C:'#a8a090',b:'#c8a45c'},speed:24,tint:'#ffe9b0'}); const a=opsSpot(r.D,[[-8,3],[8,3]],5)||r.loop[0], b=opsSpot(r.D,[[8,7],[-8,7],[0,8]],5)||r.loop[2]; c.route=[a,b]; c.leg=0; stPlace(c,...a); }
   if(!c.path.length){ c.leg^=1; stGo(c,...c.route[c.leg]); } return c; }
@@ -130,7 +131,7 @@ function opsShift(r){ const g=stActor('g'+r.guards.length,{name:'Guard',look:OPS
 
 /* ---------- the safe dial (same component as the lodge heists) ---------- */
 function opsDialOpen(r){ const st=r.J.stages[r.stage]; if(!st||st.k!=='vault') return; if(!opsNear(r.obj,1)){ toast('Get to the marked door first.','gold'); return; }
-  const n=Math.max(2,st.dials-(r.has('token')?2:0)), zone=30+(r.P.app==='loud'?14:0)+r.lvl('nell')*6+(r.lvl('nell')?4:0);
+  const n=Math.max(2,st.dials-(r.has('token')?2:0)), zone=30+(r.P.app==='loud'?14:0)+r.lvl('nell')*6+(r.lvl('nell')?4:0)+(r.techZone||0);
   if(r.has('token')) r.used.token=1; r.dial={n,i:0,zone,ang:0,spd:170,targets:Array.from({length:n},()=>Math.random()*360)}; opsStageHud(r); }
 function opsDialTick(r,dt){ const d=r.dial; d.ang=(d.ang+d.spd*dt)%360; const n=r.hud.querySelector('.hg-dial .needle'); if(n) n.setAttribute('transform','rotate('+d.ang+')'); }
 function opsDialZone(r){ const d=r.dial, t=d.targets[d.i]*Math.PI/180, z=d.zone*Math.PI/360, R=52, p=a=>[Math.sin(a)*R,-Math.cos(a)*R], [x1,y1]=p(t-z), [x2,y2]=p(t+z); const el=r.hud.querySelector('.hg-dial .zone'); if(el) el.setAttribute('d','M0 0 L'+x1+' '+y1+' A'+R+' '+R+' 0 0 1 '+x2+' '+y2+' Z'); }
