@@ -86,7 +86,7 @@ const casPresent=id=>RG_CAST.filter(C=>rgSlot(C)==='casino:'+id&&rgMet(C.id)&&!(
 const CAS_BAR={lodge:'Members-only place on Mirror Lake — The Boathouse. Teddy’s in there most nights.',boathouse:'There’s a hatch in Whispering Pines. Two knocks, then say “low tide”.',
   cellar:'Win enough down here and the Gilt Room starts asking about you.',gilt:'They say a champion here gets a black card. Never seen one myself.',midnight:'You made it. Most never do.'};
 function casInterior(id){ ixClose(); grPause(); CAS.inside=id; const V=CAS_VENUE[id], C=btCasino(); C.found[id]=1; if(id==='lodge') C.mem.lodge=1; save();
-  const el=document.createElement('div'); el.className='gs-safe cas-in'; el.innerHTML='<header><button class="lg-btn" data-cas="exit">← Outside</button><strong>'+esc(V.name)+'</strong><span>'+esc(V.label)+' · rep '+esc(casRepLabel(C.rep))+'</span></header><div class="gs-safe-stage"></div><footer>Tap a table, the bar or a person.</footer>';
+  const el=document.createElement('div'); el.className='gs-safe cas-in'; el.dataset.venue=id; el.innerHTML='<header><button class="lg-btn" data-cas="exit">← Outside</button><strong>'+esc(V.name)+'</strong><span>'+esc(V.label)+' · rep '+esc(casRepLabel(C.rep))+'</span></header><div class="gs-safe-stage"></div><footer>Tap a table, the bar or a person.</footer>';
   document.body.appendChild(el); const host=el.querySelector('.gs-safe-stage'), {c,ctx}=makeCanvas(host), [c1,c2,acc,felt]=V.pal;
   const bg=document.createElement('canvas'); bg.width=PW; bg.height=PH; const x=bg.getContext('2d'), R=(a,b,w,h,col)=>rect(x,a,b,w,h,col);
   uiPaintVenue(x,id,PW,120,0);   // shared venue wall (same painter as the tournament tables)
@@ -96,13 +96,14 @@ function casInterior(id){ ixClose(); grPause(); CAS.inside=id; const V=CAS_VENUE
   const table=(cx,cy,label)=>{ for(let yy=-16;yy<=16;yy++){ const w=Math.round(Math.sqrt(1-(yy/17)**2)*30); R(cx-w,cy+yy,w*2,1,'#4a2a14'); if(Math.abs(yy)<15){ const w2=w-3; R(cx-w2,cy+yy,w2*2,1,felt); } } R(cx-10,cy-1,20,1,'#ffffff22'); for(let k=0;k<5;k++) R(cx-12+k*6,cy+6,4,2,['#c8a45c','#7d1f2a','#2a3a6a'][k%3]); };
   table(48,168,'21'); table(144,168,'CUP'); if(id!=='lodge') for(let k=0;k<4;k++){ R(176,200+k*22,14,18,'#2a2a3a'); R(178,202+k*22,10,7,'#6af0ff'); }
   R(77,295,38,25,'#1a1006'); R(77,295,38,2,acc); ptext(x,'EXIT',87,299,'#eed4a4');
+  if(id==='lodge') x.drawImage(Fireside.room(),0,0);
   // people: patrons around the tables, regulars who are here tonight, bartender and the tournament host
   const pr=prng(id.length*97+(dayKey().length*13)), looks=()=>({h:['#2a1a10','#d8c8a0','#6a3a1a','#1a1a1a'][Math.floor(pr()*4)],s:['#f0c8a0','#a86a48','#e0b090','#6a4030'][Math.floor(pr()*4)],c:['#3a3a6a','#6a1a2a','#2a5a3a','#5a4a2a','#1a1a1a'][Math.floor(pr()*5)],C:'#1a1018',b:acc});
   const ppl=[]; for(let k=0;k<3+V.tier;k++){ const at=[[24,196],[72,196],[120,196],[168,150],[24,140],[100,250],[150,260],[60,240]][k]; ppl.push({x:at[0],y:at[1],look:looks(),face:k%2?-1:1,patron:true}); }
   const reg=casPresent(id).map((rid,i)=>({x:[60,130,96][i%3],y:[230,230,262][i%3],look:RGC[rid].look,face:i%2?-1:1,id:rid}));
   const host2={x:144,y:142,who:'merchant'}, barman={x:150,y:96,who:'bartender'}, me={x:96,y:286,tx:96,ty:286,face:1}; let arrive=null;
   const walk=(px,py,fn)=>{ me.tx=Math.max(8,Math.min(184,px)); me.ty=Math.max(124,Math.min(290,py)); arrive=fn||null; };
-  const loop=makeLoop((t,dt)=>{ ctx.drawImage(bg,0,0); const dx=me.tx-me.x, dy=me.ty-me.y, d=Math.hypot(dx,dy); if(d>.6){ const k=Math.min(d,70*dt); me.x+=dx/d*k; me.y+=dy/d*k; if(Math.abs(dx)>.1) me.face=dx<0?-1:1; } else if(arrive){ const f=arrive; arrive=null; f(); }
+  const loop=makeLoop((t,dt)=>{ ctx.drawImage(bg,0,0); if(id==='lodge') Fireside.flame(ctx,t); const dx=me.tx-me.x, dy=me.ty-me.y, d=Math.hypot(dx,dy); if(d>.6){ const k=Math.min(d,70*dt); me.x+=dx/d*k; me.y+=dy/d*k; if(Math.abs(dx)>.1) me.face=dx<0?-1:1; } else if(arrive){ const f=arrive; arrive=null; f(); }
     const all=[...ppl.map(p=>({...p,who:'player'})),...reg.map(p=>({...p,who:'player'})),{...host2,face:-1},{...barman,face:-1}].sort((a,b)=>a.y-b.y);
     for(const p of all) drawPerson(ctx,p.who,Math.sin(t*1.3+p.x)>.95?'idle1':'idle0',p.look||null,p.x,p.y,p.face);
     for(const p of reg){ const nm=RGC[p.id].name.toUpperCase(); ptext(ctx,nm,p.x-ptextW(nm)/2,p.y-PERSON_H-8,RGC[p.id].tint); }

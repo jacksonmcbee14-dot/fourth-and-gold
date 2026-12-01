@@ -1879,3 +1879,11 @@ body[data-venue] #hotRow,body[data-venue] #tourneyChip{display:none!important}
 @media(max-width:400px){.hp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.hp-tab{min-height:40px}.th-cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.th-cats button{padding:7px 2px;font-size:10px}.fgm-box{padding-inline:12px}.gs-nav button{font-size:11px}}
 .hall-scene{isolation:isolate}.hall-sign{z-index:3}#view .rk-hall .hall-sign strong{font-size:clamp(26px,7.3vw,34px);line-height:1.05;font-family:var(--serif);font-weight:400}
 body.resort-eco .room-motion i,body.resort-eco .room-light,body.resort-eco .gs-room-enter img{animation:none!important}
+
+/* css/22-fireside.css */
+.fireside-gallery{position:relative;height:clamp(58px,9vh,86px);overflow:hidden;margin:8px 0 0;border-block:2px solid var(--goldd);background:#38282a}
+.fireside-gallery img{image-rendering:pixelated;pointer-events:none}
+.fireside-wall{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.fireside-dealer{position:absolute;left:50%;bottom:-12px;height:59px;transform:translateX(-50%)}
+.cas-in[data-venue=lodge] .gs-safe-hot{background:transparent;border:0;box-shadow:none;color:#ffedc9;text-shadow:1px 1px 2px #211722;align-content:end;font-weight:700}
+.cas-in[data-venue=lodge] .gs-safe-hot:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}

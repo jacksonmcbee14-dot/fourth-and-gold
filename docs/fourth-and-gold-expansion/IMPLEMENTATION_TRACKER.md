@@ -34,5 +34,7 @@ Section numbers refer to MASTER_SPEC.md. "Verified" = functionally tested (see T
 | 112–126 | Multiplayer missions & cooperation | Not started | Presence exists; mission co-op only a hook in M04 |
 | 127–142 | Careers, rewards, endgame | Not started | |
 | 143–151 | Campaign: five polished missions | Verified (headless) | M01–M05 rebuilt as playable scenes (pursuit, real blackjack + tail, real golf + stealth, defence waves, real race). Bot plays both choice branches with no errors; reading ≈10% worst case. Phone hand-play pending. See GAMEPLAY_QUALITY.md |
-| 152–158 | Pixel-art overhaul | In progress | Grounds 8-bit; casino showcase not started |
+| 152–158 | Pixel-art overhaul | In progress | Lodge showcase on visual review branch; see Fireside handoff |
 | 159–164 | Server authority, DB integrity, sync, perf, a11y, compat | Not started (perf measured for Grounds) | Client-authoritative today |
+
+Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).

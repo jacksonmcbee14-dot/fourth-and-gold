@@ -78,3 +78,5 @@ Pixel palettes for venues live in `UI_VENUE_ART` (js/core/ui.js) and `CAS_VENUE.
 - Are wins/losses events? Are animations short and readable?
 - Are themes/customization preserved?
 - Screenshots captured at 390×844 (deviceScaleFactor 2) and inspected; note findings in this file.
+
+Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).

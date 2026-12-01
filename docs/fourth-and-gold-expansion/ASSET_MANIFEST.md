@@ -10,3 +10,5 @@ All visuals are original and generated in code (no external image files or licen
 | Pets | `js/lodge/pets.js` `petSprite` | 12 px wide, 2 walk frames |
 | Horses | `js/lodge/horses.js` `drawHorse` | scalable pixel sprite |
 | Slot symbols | `js/casino/slots-art.js`, themes in `js/casino/themes.js` | SVG symbols / emoji |
+
+Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).

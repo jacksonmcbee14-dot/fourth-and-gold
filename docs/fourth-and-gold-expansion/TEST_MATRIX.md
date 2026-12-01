@@ -20,3 +20,5 @@
 - No hand-played mobile run of Missions 01–05 (bot only); reading ratio measured from bubble time.
 - No multi-client multiplayer test of the mission co-op hook.
 - No signed-in cross-device persistence test of story flags this session.
+
+Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).

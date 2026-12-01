@@ -1,0 +1,6 @@
+.fireside-gallery{position:relative;height:clamp(58px,9vh,86px);overflow:hidden;margin:8px 0 0;border-block:2px solid var(--goldd);background:#38282a}
+.fireside-gallery img{image-rendering:pixelated;pointer-events:none}
+.fireside-wall{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.fireside-dealer{position:absolute;left:50%;bottom:-12px;height:59px;transform:translateX(-50%)}
+.cas-in[data-venue=lodge] .gs-safe-hot{background:transparent;border:0;box-shadow:none;color:#ffedc9;text-shadow:1px 1px 2px #211722;align-content:end;font-weight:700}
+.cas-in[data-venue=lodge] .gs-safe-hot:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}

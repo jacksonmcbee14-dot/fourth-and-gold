@@ -22,3 +22,5 @@ Shared components in `js/core/ui.js` + `css/ui.css`; casino interiors now share 
 
 ## Outstanding / pending
 - Pending SQL migrations: none (S.npc is additive client state). Known regressions: none found. Merging to `main` deploys via GitHub Pages.
+
+Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).

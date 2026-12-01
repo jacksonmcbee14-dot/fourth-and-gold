@@ -8,3 +8,5 @@
 - Added shared game-event bus `js/core/events.js` (blackjack, golf, race, hunt results).
 - Campaign Missions 01–05 rebuilt for gameplay depth: new stage engine (`js/story/stage.js`), pursuit, stealth (vision cones, crouch, distractions, lock picking), night defence waves using owned cameras/guard dog/pet, live per-hole golf rival, checkpoints, star ratings, choices with consequences, pause menu. Added `golfHole` event, camera easing, input lock and pet chase hooks in the Grounds. Added `tools/opening-playtest.cjs` and GAMEPLAY_QUALITY.md.
 - Campaign Missions 02, 03, 05 now use the real blackjack table, real golf round and real horse race; story golf rounds are free; loaner horse for players without one.
+
+Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
