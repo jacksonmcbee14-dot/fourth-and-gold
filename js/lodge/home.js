@@ -71,6 +71,7 @@ function drawHomeBg(tier,room,wins,cams,finish='original'){
   // windows: the big one (window 1) and smaller ones up high; a camera marks each covered window
   if(!steel&&!turf){
     rect(x,64,28,40,56,LP.wal0); rect(x,66,30,36,52,tier>=4?P.trim:LP.wal4); rect(x,68,32,32,48,LP.night1); rect(x,62,82,44,4,tier>=4?P.trim:LP.wal5);
+    resortWindow(x);
     const spots=[8,28,48,112,132,152,172].filter(sx=>!(room==='main'&&sx>=112));
     const extra=room==='main'?Math.min(wins-1,spots.length):0;
     for(let k=0;k<extra;k++){ const sx=spots[k]; rect(x,sx,11,14,16,LP.wal0); rect(x,sx+1,12,12,14,LP.night1); rect(x,sx+6,12,1,14,LP.wal4); rect(x,sx+1,18,12,1,LP.wal4); }

@@ -72,7 +72,7 @@ const rgPhase=()=>(Date.now()/720000)%1;      // same clock as the Grounds' day/
 function rgSlot(C){ const p=rgPhase(); let s=C.day[0][1]; for(const [at,k] of C.day) if(p>=at) s=k; return s; }
 function rgPlaceName(key){ const [k,v]=key.split(':'); if(k==='golf') return courseName(v); if(k==='track') return (HTRACKS[v]||{}).name+' track'; if(k==='home') return 'the lodge'; if(k==='marsh') return 'the marsh'; return ({stables:'the stables',dogpark:'the dog park',gunsmith:'the gunsmith'})[k]||k; }
 const rgInside=a=>a.place&&a.place.startsWith('casino:')&&!a.path.length&&!a.invite&&!(RG.act&&RG.act.id===a.id)&&RG.comp!==a.id;
-const rgHidden=()=>(typeof OPEN!=='undefined'&&OPEN.run)||(typeof FIELD!=='undefined'&&FIELD.run);
+const rgHidden=()=>grScene()||(typeof FIELD!=='undefined'&&FIELD.run);
 
 function rgActor(C,i){ let a=RG.actors.get(C.id); if(a) return a; const key=rgSlot(C), p=rgPlace(key,i);
   a={id:C.id,name:C.name,look:C.look,tint:C.tint,x:p[0]*16+8,y:p[1]*16+15,face:1,speed:58,path:[],walk:0,emote:null,emoteT:0,place:key,goal:p,i}; RG.actors.set(C.id,a); return a; }
@@ -254,7 +254,7 @@ function rgContacts(){ phoneOpen('contacts'); }
 function rgContactsHTML(){ const met=RG_CAST.filter(C=>rgMet(C.id)), unmet=RG_CAST.length-met.length, N=rgS();
   return ('<div class="rg-list">'+met.map(C=>{ const R=rgRel(C.id), M=(N.mem[C.id]||[]).slice(-1)[0], rec=rgRecord(C.id), F=N.fav[C.id];
     const pals=Object.entries(C.knows).filter(([k])=>rgMet(k)).map(([k,v])=>(v==='rival'?'⚔️ ':'🤝 ')+RGC[k].name).join(' ');
-    return '<div class="rg-card" style="--t:'+C.tint+'"><div><b>'+esc(C.name)+'</b> <small>'+esc(C.prof)+'</small><em>'+esc(rgStatus(C.id))+'</em></div>'
+    return '<div class="rg-card" style="--t:'+C.tint+'"><img class="contact-portrait" alt="" src="'+uiSprite(C.look)+'"><div><b>'+esc(C.name)+'</b> <small>'+esc(C.prof)+'</small><em>'+esc(rgStatus(C.id))+'</em></div>'
       +'<p>'+(rec?esc(rec):'No matches yet')+(M?' · <i>'+esc(M.x)+(M.c>1?' ×'+M.c:'')+'</i>':'')+'</p>'
       +'<p class="rg-where">Now near '+esc(rgPlaceName(rgSlot(C)))+(pals?' · '+esc(pals):'')+(F?' · Favor '+esc(rgFavProg(C.id)):'')+(R.owed?' · Owes you '+R.owed:'')+'</p>'
       +'<details><summary>Details</summary>'+[['Friendship','f'],['Trust','t'],['Respect','r'],['Rivalry','v']].map(([l,k])=>'<label>'+l+'<u><i style="width:'+R[k]+'%"></i></u></label>').join('')+'</details>'

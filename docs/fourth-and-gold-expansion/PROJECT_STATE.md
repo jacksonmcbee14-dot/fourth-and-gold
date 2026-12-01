@@ -30,3 +30,5 @@ Casino (slots, roulette, blackjack, video poker, craps, pinball; themes/decks; t
 3. Server-side validation for story rewards (Phase 1/7 security).
 
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
+
+Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).

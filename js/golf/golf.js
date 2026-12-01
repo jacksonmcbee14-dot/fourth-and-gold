@@ -130,6 +130,12 @@ function paintCourse(){
   for(let Y=2;Y<PH-2;Y+=3)for(let X=2;X<PW-2;X+=3){const k=T[Y*PW+X],v=((X*71+Y*137)%31);if(k===0&&v<4){rect(x,X,Y,1,2,'rgba(15,50,22,.22)');rect(x,X+1,Y-1,1,2,'rgba(238,255,171,.16)');}else if(k===5&&v<5&&T[Y*PW+X+1]===5){rect(x,X,Y,2,1,'rgba(255,255,255,.26)');}else if(k===4&&v<4){rect(x,X,Y,2,1,'rgba(91,60,26,.14)');}}
   // out-of-bounds stakes
   for(let y=-10;y<H.len+40;y+=14) for(const sx of [-H.hw,H.hw]){ const [X,Y]=toS(sx,y,cam); if(X>-2&&X<PW+2){ rect(x,X,Y-3,1,3,'#f3ead8'); } }
+  // The starter's bench and club crest sit outside the playable tee.
+  const [benchX,benchY]=toS(-H.hw-5,0,cam);
+  rect(x,benchX-5,benchY-2,11,2,'#543f32');rect(x,benchX-5,benchY-3,11,1,'#be9565');
+  for(const dx of [-4,3]) rect(x,benchX+dx,benchY,1,2,'#493e37');
+  rect(x,benchX-7,benchY-9,1,10,'#926d46');rect(x,benchX-10,benchY-10,7,5,'#284b40');
+  rect(x,benchX-8,benchY-9,3,1,'#d7bd8b');rect(x,benchX-7,benchY-8,1,1,'#d7bd8b');
   // tee markers
   for(const tx of [-4,4]){ const [X,Y]=toS(tx,0,cam); rect(x,X-1,Y-1,2,2,P.flag); }
   // decorations

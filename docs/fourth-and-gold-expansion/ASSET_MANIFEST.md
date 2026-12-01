@@ -12,3 +12,5 @@ All visuals are original and generated in code (no external image files or licen
 | Slot symbols | `js/casino/slots-art.js`, themes in `js/casino/themes.js` | SVG symbols / emoji |
 
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
+
+Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).

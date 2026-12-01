@@ -111,9 +111,7 @@ function wdTree(x,X,Y,type,vv){ x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(X+3,Y+
     for(let yy=1;yy<13;yy++){ const w=1+Math.floor(yy*.55)+(yy%4===0?-1:0); x.fillStyle=c[0]; x.fillRect(X+8-w,Y+yy,w*2,1); x.fillStyle=c[1]; x.fillRect(X+8-w,Y+yy,Math.max(1,w-1),1); }
     if(type==='snowpine'){ x.fillStyle='#f4f8ff'; for(const [a,b,w] of [[7,1,2],[6,4,2],[9,5,2],[5,8,3],[9,9,3]]) x.fillRect(X+a,Y+b,w,1); }
     if(type==='deadpine'&&vv%3===0) px(x,X+8,Y+3,'#ffd84a'); }
-  else if(type==='oak'||type==='blossom'||type==='jungle'){ x.fillStyle='#5a3618'; x.fillRect(X+7,Y+10,2,5); const c=type==='blossom'?['#d85a8a','#ff9ac0','#ffd0e4']:type==='jungle'?['#1a6a2a','#2a8a34','#5ac04a']:['#2a6a2a','#3a8a3a','#6ab04a'];
-    x.fillStyle=c[0]; x.fillRect(X+2,Y+3,12,8); x.fillRect(X+3,Y+2,10,10); x.fillRect(X+4,Y+1,8,1); x.fillStyle=c[1]; x.fillRect(X+3,Y+2,8,6); x.fillRect(X+4,Y+1,6,1); x.fillStyle=c[2]; x.fillRect(X+4,Y+3,3,2); px(x,X+9,Y+2,c[2]);
-    if(type==='blossom') for(let k=0;k<4;k++) px(x,X+3+((vv+k*5)%10),Y+3+((vv+k*3)%7),'#ffffff'); if(type==='jungle'){ x.fillStyle=c[0]; x.fillRect(X+1,Y+6,2,4); x.fillRect(X+13,Y+5,2,4); } }
+  else if(type==='oak'||type==='blossom'||type==='jungle') resortBroadleaf(x,X,Y,type,vv);
   else if(type==='palm'){ x.fillStyle='#8a5a2a'; for(let k=0;k<10;k++) x.fillRect(X+7+Math.round(Math.sin(k*.3)*1.5),Y+5+k,2,1); x.fillStyle='#2a8a3a'; for(const [a,b,w] of [[2,4,5],[9,4,5],[4,2,8],[1,6,3],[12,6,3]]) x.fillRect(X+a,Y+b,w,2); px(x,X+7,Y+6,'#6a3a1a'); px(x,X+9,Y+6,'#6a3a1a'); }
   else if(type==='willow'){ x.fillStyle='#4a3a28'; x.fillRect(X+7,Y+9,2,6); x.fillStyle='#4a6a2a'; x.fillRect(X+3,Y+2,10,5); x.fillStyle='#6a8a3a'; for(let k=0;k<6;k++) x.fillRect(X+2+k*2,Y+4,1,6+((vv+k)%4)); x.fillStyle='#8aaa4a'; x.fillRect(X+5,Y+2,5,1); }
   else if(type==='crystal'){ for(const [a,h,c,c2] of [[4,9,'#3ad0f0','#bff6ff'],[8,12,'#c05ae0','#ffc0ff'],[11,7,'#3ad0f0','#bff6ff']]){ x.fillStyle=c; x.fillRect(X+a,Y+15-h,3,h); x.fillStyle=c2; x.fillRect(X+a,Y+15-h,1,h-1); px(x,X+a+1,Y+14-h,c2); } } }

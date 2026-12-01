@@ -15,6 +15,7 @@
 | Regulars: matches, favors, intros, invites, stand-up | `node tools/regulars-playtest.cjs <dir>` | real golf/blackjack/race settle h2h + memory + relationships; no errors | pass |
 | Casino circuit + tournaments | `node tools/casino-playtest.cjs <dir>` | discovery, solid walls, vouch/membership/knock access, quick + championship tournaments settle prizes/records/rep, real-table rep, refund on reload | pass |
 | Tournament visual QA | 390×844 @2x screenshots per venue (boathouse/gilt/cellar/midnight): mid-hand, settle, podium | seated characters, venue atmosphere, no overlaps/clipping | pass after fixes (plates, badges, card clipping) |
+| Operations career | `node tools/ops-playtest.cjs <dir>` | unlock, hire, kit, all approaches/objectives, grab+shove, bust, checkpoint retry, heat door refusal, phone tab | pass |
 
 ## Gaps
 - No hand-played mobile run of Missions 01–05 (bot only); reading ratio measured from bubble time.
@@ -22,3 +23,5 @@
 - No signed-in cross-device persistence test of story flags this session.
 
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
+
+Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).

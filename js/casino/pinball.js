@@ -125,6 +125,7 @@ function pbBg(st,acc,acc2){ const dpr=Math.min(2,devicePixelRatio||1), key=st.M.
 function pbDraw(st,t){ const x=PB.ctx, pal=pbPal(st), acc=pal[2], acc2=pal[3]||'#ffffff'; x.save();
   if(st.shake>0){ x.translate((Math.random()-.5)*st.shake,(Math.random()-.5)*st.shake); st.shake*=.88; if(st.shake<.3) st.shake=0; }
   x.fillStyle=pal[1]; x.fillRect(-10,-10,PB_W+20,PB_H+20); x.drawImage(pbBg(st,acc,acc2),0,0,PB_W,PB_H);
+  x.drawImage(resortCabinet('pinball'),98,6,144,21);
   for(let i=0;i<14;i++){ const lx=30+(i*23)%300, ly=120+(i*61)%380; x.fillStyle=`rgba(255,255,255,${.08+.08*Math.sin(t*3+i)})`; x.fillRect(lx-2,ly-2,4,4); }
   for(const [ax,ay,d] of [[60,505,1],[280,505,-1]]){ x.fillStyle=`rgba(255,255,255,${.25+.25*Math.sin(t*6)})`; x.beginPath(); x.moveTo(ax,ay); x.lineTo(ax+10*d,ay+10); x.lineTo(ax,ay+20); x.fill(); }
   x.textAlign='center';

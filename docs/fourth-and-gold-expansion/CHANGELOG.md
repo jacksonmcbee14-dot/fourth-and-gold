@@ -1,6 +1,7 @@
 # Changelog (spoiler-neutral)
 
 ## 2026-12-01
+- Operations career (PvE): planning at HQ, approaches, crew, kit, multi-stage jobs with complications, stealth/escape/shoves, heat with casino consequences, rank and mastery (`js/ops/operations.js`, `tools/ops-playtest.cjs`). `grScene()` shared scene check. AGENT_COORDINATION.md for the parallel visual overhaul.
 - Visual standard (MASTER_SPEC PART XI) + VISUAL_DESIGN_SYSTEM.md. Shared UI components (`js/core/ui.js`, `css/ui.css`): sprites, venue painter, chip stacks, emotes, podium. Blackjack tournament rebuilt as a physical table scene with seated characters and animation; casino interiors share the venue painter; recent CSS moved to font tokens.
 - Casino circuit: five discoverable establishments with interiors and earned access, blackjack tournaments (quick/standard/championship) with NPC opponents and regulars, casino reputation, discovery record; unified phone foundation (Contacts + Casinos). `tools/casino-playtest.cjs`.
 - The Regulars: six recurring open-world NPCs with routines, multi-dimensional relationships, memory, invitations, favors, introductions, companions and a contacts list; golf/cards/race matches through the real games (`js/world/regulars.js`). Universal interaction engine (`js/core/interact.js`). Blackjack event gains `units`. `tools/regulars-playtest.cjs`.
@@ -10,3 +11,5 @@
 - Campaign Missions 02, 03, 05 now use the real blackjack table, real golf round and real horse race; story golf rounds are free; loaner horse for players without one.
 
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
+
+Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).

@@ -24,7 +24,7 @@ Section numbers refer to MASTER_SPEC.md. "Verified" = functionally tested (see T
 | 13–16 | Ownership, surveillance, encounters, exclusive wagering | Not started | |
 | 17 | Casino progression | In progress | Casino reputation (separate from relationships) from real hands at venues + tournaments; memberships persist |
 | 18–26 | Safe houses & security expansion | Not started | Existing: homes, vault, cameras, guard dog decor |
-| 27–37 | Operations career | Not started | Existing: heists |
+| 27–37 | Operations career | In progress (verified headless) | `js/ops/operations.js` (PvE; PvP heists untouched): fixer unlock in the underground casino, planning table at HQ (approach/crew/kit), 4 jobs small→elaborate, multi-stage objectives (hold, safe dial, keycard lift), complications (power cut, shift change, guard dog, rival crew), stealth (cones, suspicion, crouch, disguises with recognition, noisemakers), alarm escape with arcade shoves and smoke, checkpoint retry, location+faction heat with decay and casino-door consequences, 5 hireable specialists (loyalty, levels), kit trade-offs, rank and mastery stars. Not yet: co-op (34), multiple crews/rosters per job type, more job variety |
 | 38 | Preserve golf | Verified | |
 | 39–49 | Golf social/career/clubs/builder | Not started | Campaign Mission 03 uses real golf |
 | 50–63 | Horses/hunting/wilderness expansion | Not started | Campaign Mission 05 uses real racing; loaner horse persists |
@@ -38,3 +38,5 @@ Section numbers refer to MASTER_SPEC.md. "Verified" = functionally tested (see T
 | 159–164 | Server authority, DB integrity, sync, perf, a11y, compat | Not started (perf measured for Grounds) | Client-authoritative today |
 
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
+
+Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).
