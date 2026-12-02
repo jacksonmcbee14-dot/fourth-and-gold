@@ -17,10 +17,19 @@
 | Tournament visual QA | 390×844 @2x screenshots per venue (boathouse/gilt/cellar/midnight): mid-hand, settle, podium | seated characters, venue atmosphere, no overlaps/clipping | pass after fixes (plates, badges, card clipping) |
 | Operations career | `node tools/ops-playtest.cjs <dir>` | unlock, hire, kit, all approaches/objectives, grab+shove, bust, checkpoint retry, heat door refusal, phone tab | pass |
 | Safe house & security | `node tools/safehouse-playtest.cjs <dir>` | gates, build, staff wages, drill, 4 incident types, cameras, ops intel/dog tackle/garage/kit slot, hunt retriever, phone | pass |
+| Crew sessions (server) | SQL test inside a DO block that raises to roll back (two throwaway players) | roles, host-only events, whitelist, host transfer, finish, once-only claims, closed join | pass; 0 test rows remain |
+| Co-op operation (client) | `node tools/coop-playtest.cjs <dir>` — two browser contexts + in-memory fake of the crew RPCs | create/join/start, jam reaches inside sim, power lock needs bypass, escape, both claim, shares sum to take | pass |
+| Organizations (server) | SQL test in a DO block that raises to roll back (three throwaway players) | duplicate names/tags refused, solo auto-approve, once-only claim, no overdraw, members/requesters can't approve, officer deny, founder-only roles, daily point cap, bad kinds, trophies, founder hand-off | pass; 0 rows remain |
+| Organizations (client) | `node tools/org-playtest.cjs <dir>` (two clients, fake RPCs) | found (fee), join by code, deposit, request → approve by other → claim once, points + trophy, board with house teams, HQ banner | pass |
+| Raids (server) | SQL in a DO block that raises to roll back (three throwaway players) | opt-in required, self/unknown/duplicate refused, layout frozen at accept, only attacker finishes, winner paid once, declined/expired refunds | pass; 0 rows remain |
+| Raids (client) | `node tools/raid-playtest.cjs <dir>` (two clients, fake RPCs) | publish, staked offer+accept escrow, raid vs their guards/dog/cameras, win → 2× once; bust → defender XP + standing | pass |
+| Org ventures (server) | SQL in a DO block that raises to roll back | proposals wait for majority, outsider can't vote, fund-paid buy, staff vote with a no, control required, fund-too-low fails, dividends once/day, sale 90%, solo passes | pass; 0 rows remain |
+| Casino ownership (client) | `node tools/business-playtest.cjs <dir>` | buy, control gate + premium, owner reaction, dividends/turnover, office, staff, event night (regulars present, half buy-in), org proposals/collect | pass |
+| Stables, top-tier horse | `node tools/stables-toptier-check.cjs http://localhost:8765/ <dir>` | opens every tab, trains, races, wins at tier 6 with 4+ wins | pass |
 
 ## Gaps
 - No hand-played mobile run of Missions 01–05 (bot only); reading ratio measured from bubble time.
-- No multi-client multiplayer test of the mission co-op hook.
+- Co-op tested with two clients against a faithful fake of the crew RPCs; not yet against the live server with two real profiles.
 - No signed-in cross-device persistence test of story flags this session.
 
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).

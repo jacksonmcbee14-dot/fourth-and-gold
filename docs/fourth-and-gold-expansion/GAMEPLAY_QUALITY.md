@@ -70,3 +70,32 @@ that is roughly 88–90% gameplay if nothing is skipped, more with tap-to-skip.
 | Staff | Solid | Physical posts at HQ and your door; guards intercept, technician repairs and boosts safe zones, concierge signs for deliveries and screens visitors, operator identifies visitors, driver improves getaways, chief boosts all; wages and loyalty; unpaid staff quit | — | safehouse-playtest |
 | Incidents | Deep | Visitors walk to your door (talk: tourist / salesman offer / thief who bolts), camera malfunctions you rewire at the post, deliveries, intruder runs; outcomes adjust security standing; nothing owned is ever lost | Single-player only | safehouse-playtest |
 | Surveillance | Solid | Live CCTV render of the world around your home, camera switching, motion flag, incident log, remote via phone | Feeds limited to your home area | screenshot h2 |
+
+## Co-op operations
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Asymmetric roles | Deep | Inside plays the real operation; overwatch runs a live CCTV console of the site with every guard's sight cone and acts on the real simulation: jam a guard's radio (cone off 6 s), lure guards with a noise, hold the power bypass, reset tamper, ping spots, quick calls | Max 4 members, one inside | coop-playtest (two browsers) |
+| Synchronized puzzle | Solid | Co-op safes have a power lock that opens only while inside is at the door AND overwatch holds the bypass; NPC operator covers if overwatch drops | One puzzle type | coop-playtest |
+| Sessions | Solid | Join/rejoin by 6-character code, host transfer to whoever keeps the sim alive, checkpoint resume from shared stage | Polling (~0.7 s), no realtime channel | server test (rolled back) + coop-playtest |
+| Rewards | Solid | Server-side once-only claim; share = half equal split + half contribution; shares sum to the crew take; personal ops XP | — | coop-playtest |
+
+## Organizations
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Shared fund | Solid | Deposits from anyone; withdrawals need a different founder/officer (instant only for a solo org); amounts reserved; claimed once | Client applies bank changes (server keeps the fund ledger) | server test (rolled back) + org-playtest |
+| Team competition | Solid | Points from operations, crew jobs, tournaments, par rounds, race wins, good hunts, card wins; 400/day cap per member on the server; weekly board always has NPC house teams | Points are client-reported (capped) | org-playtest |
+| Legacy | Basic | Trophies (first crew op, tournament champions, 100 / 1,000 points), activity log, banner + cups on the HQ wall | No photo/snapshot memorabilia yet | screenshot org2 |
+
+## Consensual raids
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Consent & stakes | Solid | Defender opts in and must accept each raid; optional equal stake held from both and paid to the winner once; declined/expired offers refund; 3 offers/day, no repeat raids within ~a day | Stakes escrowed client-side, settled server-side once | server test (rolled back) + raid-playtest |
+| The defence is theirs | Deep | Their snapshot (frozen at acceptance) becomes the field: guard staff + standing set the guards, patrol dogs keep name/breed/level/speed, chief speeds guards, cameras sweep and raise alarms but never chase, facilities/standing add safe dials | Async: the defender doesn't play live | raid-playtest + screenshot raid0 |
+| Consequences | Solid | Held defences train the defender's dogs and guards (+XP) and raise security standing; raiders earn ops XP; nothing owned is touched | — | raid-playtest |
+
+## Casino ownership & shared ventures
+| System | Depth | What makes it work | Known limits | Evidence |
+|---|---|---|---|---|
+| Personal stakes | Solid | Fixed prices, control gate (rep + premium), bounded dividends shaped by management and by your own real hands at the venue; selling returns 90% | Personal and organization stakes are separate registries | business-playtest |
+| Management in the world | Solid | Owner's office inside the venue; staff appear dealing at both tables / on the door / as a floor host; decor plants; event nights fill the room with your regulars and halve tournament buy-ins; manager automation | One office layout | business-playtest + screenshot biz1 |
+| Org ventures (118) | Deep | Every buy/sell/policy/hire/decor/event is a proposal; executes only on a member majority inside one transaction, paid from the server-side fund; control needed for management; dividends collected once a day into the fund | — | server test (rolled back) + business-playtest |

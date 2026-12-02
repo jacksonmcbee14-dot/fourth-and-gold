@@ -29,3 +29,17 @@
 /* safe house (minimal; restyle freely) */
 .sh-drill{display:flex;flex-direction:column;gap:8px;align-items:center}.sh-cmd{font:400 34px var(--serif);color:var(--gold2);min-height:40px}.sh-timer{display:block;width:80%;height:4px;background:var(--gold);transform-origin:left}@keyframes sh-t{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .sh-feed{width:100%;aspect-ratio:192/112;image-rendering:pixelated;border:2px solid #2a3a2a;background:#000}.sh-log{max-height:30vh;overflow:auto}
+/* co-op overwatch console + crew code (minimal; restyle freely — see AGENT_COORDINATION.md) */
+.cw-ov{position:fixed;inset:0;z-index:58;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:#070b08;color:var(--text);font-family:var(--sans)}
+.cw-ov header{display:flex;align-items:center;gap:8px}.cw-ov header button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:#120c08;color:var(--gold2);font:24px/1 var(--serif)}
+.cw-ov header b{font:400 20px var(--serif);color:var(--gold2)}.cw-st{margin-left:auto;font:700 11px var(--mono);color:#9af0a0;text-align:right}
+.cw-ov canvas{width:100%;flex:1 1 auto;min-height:0;object-fit:contain;image-rendering:pixelated;border:2px solid #2a3a2a;background:#000}
+.cw-msg{margin:0;min-height:18px;text-align:center;font:italic 15px var(--serif);color:#9af0a0;opacity:0}.cw-msg.on{animation:cw-msg 2.4s ease-out}@keyframes cw-msg{0%,80%{opacity:1}100%{opacity:0}}
+.cw-act,.cw-say{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.cw-act button,.cw-say button{flex:1 1 30%;min-height:46px;border-radius:8px;border:1px solid #4a6a4a;background:#122016;color:#cfe8cf;font:600 13px var(--sans);touch-action:none}
+.cw-act button.gold{background:#a8803c;border-color:#ffd88a;color:#1a1006}.cw-act button.on{background:#ffd84a;color:#1a1006}.cw-say button{min-height:38px;font-size:12px;background:#0e140f}
+.cw-join{display:flex;gap:8px;margin:8px 0}.cw-code{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--line2);background:#120c08;color:var(--gold2);font:700 20px var(--mono);letter-spacing:.2em;text-align:center;text-transform:uppercase}
+/* organizations (minimal; restyle freely) */
+.org-board{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:3px}.org-board li{display:flex;align-items:center;gap:6px;font:13px var(--sans);padding:3px 6px;border-radius:6px;background:#1c1a16}.org-board li.me{outline:1px solid #ffd84a}.org-board i{font:700 12px var(--mono);color:var(--gold);width:16px}.org-board img{width:24px}.org-board span{flex:1;min-width:0}.org-board small{color:var(--muted)}.org-board b{font:700 13px var(--mono);color:var(--gold2)}
+.org-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}.org-head img{width:48px}.org-head b{display:block;font:400 22px var(--serif);color:var(--gold2)}.org-head small{color:var(--muted)}
+.org-new{display:flex;gap:10px;align-items:center}.org-new img{width:48px}.org-new div{flex:1;display:flex;gap:6px}.org-new input{min-height:42px;border-radius:8px;border:1px solid var(--line2);background:#120c08;color:var(--gold2);font:600 15px var(--sans);padding:0 8px;min-width:0}.org-name{flex:1}.org-tag{width:70px;text-transform:uppercase}
+.org-tro{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}.org-tro span{background:#1c1a16;border:1px solid #6a5a3a;border-radius:6px;padding:3px 6px}
