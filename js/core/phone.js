@@ -4,5 +4,5 @@
 const PHONE={tabs:[],cur:null};
 function phoneTab(id,label,html){ PHONE.tabs=PHONE.tabs.filter(t=>t.id!==id).concat([{id,label,html}]); }
 function phoneOpen(id){ const t=PHONE.tabs.find(x=>x.id===(id||PHONE.cur))||PHONE.tabs[0]; if(!t) return; PHONE.cur=t.id;
-  modal('<div class="ph-tabs">'+PHONE.tabs.map(x=>'<button data-a="phoneTab" data-v="'+x.id+'" class="'+(x.id===t.id?'on':'')+'">'+esc(x.label)+'</button>').join('')+'</div><div class="ph-body">'+t.html()+'</div>'); }
+  modal('<section class="resort-phone"><div class="phone-earpiece" aria-hidden="true"></div><div class="ph-tabs">'+PHONE.tabs.map(x=>'<button data-a="phoneTab" data-v="'+x.id+'" class="'+(x.id===t.id?'on':'')+'">'+esc(x.label)+'</button>').join('')+'</div><div class="ph-body">'+t.html()+'</div></section>'); }
 ACT.phoneTab=el=>phoneOpen(el.dataset.v);

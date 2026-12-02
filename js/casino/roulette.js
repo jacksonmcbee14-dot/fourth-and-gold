@@ -28,7 +28,7 @@ function viewRoulette(){
   ['c3','c2','c1'].forEach((k,r)=>cells+=rCell(k,'2:1','o',`grid-column:14;grid-row:${r+1}`));
   [['d1','1st 12'],['d2','2nd 12'],['d3','3rd 12']].forEach(([k,l],i)=>cells+=rCell(k,l,'o',`grid-column:${2+i*4}/span 4;grid-row:4`));
   [['low','1–18'],['even','Even'],['red','<span style="color:#c0505a">●</span> Red'],['black','● Black'],['odd','Odd'],['high','19–36']].forEach(([k,l],i)=>cells+=rCell(k,l,'o',`grid-column:${2+i*2}/span 2;grid-row:5`));
-  return `<div class="felt roulette-salon">
+  return `<div class="felt roulette-salon">${resortPit('roulette')}
     <div class="label">European Roulette · single zero</div>
     <div class="wheelwrap ${RL.spinning?'in-motion':''}"><div class="pointer"></div><div class="wheel" id="wheel" style="transform:rotate(${RL.rot}deg)">${wheelSVG()}</div><div class="balltrack" id="ball" style="transform:rotate(${RL.brot}deg)"><div class="ball"></div></div><div class="hub">${RL.res!=null&&!RL.spinning?`<div><b style="color:${colOf(RL.res)==='R'?'#e2858b':colOf(RL.res)==='Z'?'#7cc89c':'#f3ead8'}">${RL.res}</b><small>${colOf(RL.res)==='R'?'Red':colOf(RL.res)==='Z'?'Zero':'Black'}</small></div>`:`<div><small>${RL.spinning?'No more bets':'Place bets'}</small></div>`}</div></div>
     <div class="hist">${RL.hist.slice(0,10).map(n=>`<span style="background:${colOf(n)==='R'?'#6e1d24':colOf(n)==='Z'?'#1f4a36':'#2a1f18'}">${n}</span>`).join('')}</div>

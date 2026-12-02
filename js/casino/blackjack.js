@@ -13,6 +13,7 @@ function viewBlackjack(){
   const canSplit=BJ.phase==='play'&&BJ.hands.length===1&&h&&h.cards.length===2&&cv(h.cards[0])===cv(h.cards[1])&&S.bank>=h.bet;
   return `<div class="felt bj-salon">
     <div class="label">Blackjack pays 3 to 2 · Dealer stands on all 17s</div>
+    ${(!S.casino?.at||S.casino.at==='lodge'||Clubrooms.has(S.casino.at))?'<div class="fireside-gallery" aria-hidden="true"><img class="fireside-wall" src="'+(Clubrooms.has(S.casino?.at)?Clubrooms.wallURL(S.casino.at):firesideGalleryURL())+'"><img class="fireside-dealer" src="'+uiSprite(null,'bartender')+'"></div>':''}
     <div class="bj-dealer-stage" style="text-align:center;margin-top:12px"><div class="eyebrow" style="color:rgba(255,255,255,.55)">Dealer</div>
     <div class="hand" style="margin-top:8px">${BJ.dealer.map((c,i)=>cardHTML(c,{back:i===1&&!showD,d:i*120})).join('')||'<div style="height:88px"></div>'}</div>
     ${BJ.dealer.length?`<span class="htot">${dv}</span>`:''}</div>

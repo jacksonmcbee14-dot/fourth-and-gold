@@ -19,6 +19,8 @@ const UI_VENUE_ART={
   gilt:{wall:['#efe6d4','#ddd0b8'],trim:'#d4a83a',prop:'columns'},
   midnight:{wall:['#16112a','#0e0a1c'],trim:'#b06aff',prop:'neon'}};
 function uiPaintVenue(x,id,w,h,t){ const A=UI_VENUE_ART[id]||UI_VENUE_ART.lodge, R=(a,b,c,d,col)=>rect(x,a,b,c,d,col), fl=k=>.75+.25*Math.sin(t*7+k*1.7)*Math.sin(t*3.1+k);
+  if(Clubrooms.has(id)){ x.drawImage(Clubrooms.plate(id),0,0,192,120,0,0,w,h); return; }
+  if(id==='lodge'){ x.drawImage(Fireside.gallery(),0,0,w,h); return; }
   for(let yy=0;yy<h;yy+=4) R(0,yy,w,4,yy%8?A.wall[0]:A.wall[1]);
   if(id==='cellar') for(let yy=0;yy<h-10;yy+=6) for(let xx=(yy/6)%2*6;xx<w;xx+=12){ R(xx,yy,11,5,'#4a3426'); R(xx,yy,11,1,'#5a4232'); }
   if(id==='gilt') for(const cx of [14,w-22]){ R(cx,0,8,h,'#f8f2e6'); R(cx+1,0,1,h,'#ffffff'); R(cx+6,0,2,h,'#cfc2a8'); R(cx-2,4,12,3,A.trim); }

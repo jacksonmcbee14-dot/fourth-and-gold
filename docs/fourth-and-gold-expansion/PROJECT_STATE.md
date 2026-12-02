@@ -28,3 +28,7 @@ Casino (slots, roulette, blackjack, video poker, craps, pinball; themes/decks; t
 1. Hand-play Missions 01–05 on mobile; tune pursuit/stealth difficulty.
 2. Generalize the mission/NPC/relationship engines out of `js/story/opening.js` (Phase 1).
 3. Server-side validation for story rewards (Phase 1/7 security).
+
+Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
+
+Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).

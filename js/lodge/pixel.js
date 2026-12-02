@@ -58,6 +58,11 @@ function personSprite(who,frame,colors){
   x.globalCompositeOperation='source-atop';
   x.fillStyle='rgba(255,232,184,.085)';x.fillRect(2,1,2,rows.length-2);
   x.fillStyle='rgba(22,12,20,.18)';x.fillRect(8,2,2,rows.length-2);
+  // Small highlights follow each pose and the original paper-doll palette.
+  x.fillStyle='rgba(255,223,170,.26)';
+  for(const [a,b] of [[4,3],[5,3],[3,5],[4,7],[3,10],[4,11],[3,17]]) x.fillRect(a,b,1,1);
+  x.fillStyle='rgba(48,22,31,.28)';
+  for(const [a,b] of [[7,4],[8,5],[7,7],[6,8],[8,12],[8,13],[7,18]]) x.fillRect(a,b,1,1);
   x.globalCompositeOperation='source-over';
   if(colors&&colors._gear&&typeof drawGear==='function') drawGear(x,colors._gear,frame);   // hats, glasses, watch, carried item (js/lodge/shop.js)
   return SPR_CACHE[key]=c;

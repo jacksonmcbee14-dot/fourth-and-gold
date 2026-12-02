@@ -31,3 +31,7 @@
 - No hand-played mobile run of Missions 01–05 (bot only); reading ratio measured from bubble time.
 - Co-op tested with two clients against a faithful fake of the crew RPCs; not yet against the live server with two real profiles.
 - No signed-in cross-device persistence test of story flags this session.
+
+Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
+
+Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).

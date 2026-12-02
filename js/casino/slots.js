@@ -15,7 +15,7 @@ function viewSlots(){
   const flakes=Array.from({length:24},()=>`<b style="left:${(rng()*100).toFixed(1)}%;--s:${(.5+rng()).toFixed(2)};--t:${(6+rng()*7).toFixed(1)}s;--dl:${(-rng()*12).toFixed(1)}s;--x:${((rng()-.5)*50).toFixed(0)}px"></b>`).join('');
   return `<div class="cab" id="cab">
     <div class="snow">${flakes}</div>
-    <div class="marq">${bulbs}</div>
+    <img class="resort-marquee" alt="" src="${resortMarqueeURL()}"><div class="marq">${bulbs}</div>
     
     ${ladderHTML()}
     <div class="reelwin"><div class="reels" id="reels">${[0,1,2,3,4].map(r=>`<div class="reel">${reelHTML(r)}</div>`).join('')}</div><div class="fsb" id="fsb"></div><div class="flash" id="flash"></div></div>

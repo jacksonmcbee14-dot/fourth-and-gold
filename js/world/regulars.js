@@ -254,7 +254,7 @@ function rgContacts(){ phoneOpen('contacts'); }
 function rgContactsHTML(){ const met=RG_CAST.filter(C=>rgMet(C.id)), unmet=RG_CAST.length-met.length, N=rgS();
   return ('<div class="rg-list">'+met.map(C=>{ const R=rgRel(C.id), M=(N.mem[C.id]||[]).slice(-1)[0], rec=rgRecord(C.id), F=N.fav[C.id];
     const pals=Object.entries(C.knows).filter(([k])=>rgMet(k)).map(([k,v])=>(v==='rival'?'⚔️ ':'🤝 ')+RGC[k].name).join(' ');
-    return '<div class="rg-card" style="--t:'+C.tint+'"><div><b>'+esc(C.name)+'</b> <small>'+esc(C.prof)+'</small><em>'+esc(rgStatus(C.id))+'</em></div>'
+    return '<div class="rg-card" style="--t:'+C.tint+'"><img class="contact-portrait" alt="" src="'+uiSprite(C.look)+'"><div><b>'+esc(C.name)+'</b> <small>'+esc(C.prof)+'</small><em>'+esc(rgStatus(C.id))+'</em></div>'
       +'<p>'+(rec?esc(rec):'No matches yet')+(M?' · <i>'+esc(M.x)+(M.c>1?' ×'+M.c:'')+'</i>':'')+'</p>'
       +'<p class="rg-where">Now near '+esc(rgPlaceName(rgSlot(C)))+(pals?' · '+esc(pals):'')+(F?' · Favor '+esc(rgFavProg(C.id)):'')+(R.owed?' · Owes you '+R.owed:'')+'</p>'
       +'<details><summary>Details</summary>'+[['Friendship','f'],['Trust','t'],['Respect','r'],['Rivalry','v']].map(([l,k])=>'<label>'+l+'<u><i style="width:'+R[k]+'%"></i></u></label>').join('')+'</details>'

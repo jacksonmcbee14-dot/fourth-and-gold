@@ -72,6 +72,7 @@ function shOpen(){ ixClose(); grPause(); shPayday(); const H=shS(); const el=doc
   document.body.appendChild(el); const host=el.querySelector('.gs-safe-stage'), {c,ctx}=makeCanvas(host), me={x:96,y:286,tx:96,ty:286,face:1}; let arrive=null;
   const bg=document.createElement('canvas'); bg.width=PW; bg.height=PH; const x=bg.getContext('2d'), R=(a,b,w,h,col)=>rect(x,a,b,w,h,col);
   for(let y=0;y<120;y+=4) R(0,y,PW,4,y%8?'#2e3338':'#282d32'); R(0,112,PW,8,'#8a7048'); for(let y=120;y<PH;y+=6){ R(0,y,PW,6,y%12?'#5a4632':'#634d37'); for(let a=(y%12)*3;a<PW;a+=31) R(a,y,1,5,'#3a2c20'); }
+  paintHQArchitecture(x);
   R(86,0,20,100,'#3a3f46'); R(88,4,16,92,'#4a5058'); ptext(x,'HQ',91,46,'#c8a45c');
   // your organization's banner and trophy cups on the wall (shared legacy, spec 115/122)
   if(S.org&&typeof orgEmblem==='function'){ R(110,6,30,40,S.org.emblem&&S.org.emblem.c1||'#7d1f2a'); R(110,6,30,2,'#c8a45c'); for(let k=0;k<5;k++) R(111+k*6,46,4,3,S.org.emblem&&S.org.emblem.c1||'#7d1f2a'); orgEmblem(x,S.org.emblem,119,14,1); ptext(x,String(S.org.tag||''),113,32,'#ffe9b0');
