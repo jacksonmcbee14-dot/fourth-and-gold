@@ -41,6 +41,7 @@ function render(){
   if(S.mode==='football') html={today:viewToday,home:viewHome,predict:viewPredict,bets:viewBets,ranks:viewRanks}[S.ftab]();
   else if(S.ctab==='ranks') html=viewRanks();
   else { const V={slots:['Jingle Jackpot',viewSlots],roulette:['Roulette',viewRoulette],blackjack:['Blackjack',viewBlackjack],poker:['Video Poker',viewPoker],craps:['Craps',viewCraps],pinball:['Pinball',typeof viewPinball==='function'?viewPinball:()=>'']}[S.ctab]; html=gameHead(S.ctab,V[0])+(S.howto[S.ctab]?TIPS[S.ctab]():V[1]()); }
+  if(S.mode==='football'||S.ctab==='ranks')html=ActivityArt.strip(cur)+html;
   const key=S.mode+(S.mode==='football'?S.ftab+S.lg:S.ctab);
   const v=$('#view');
   v.innerHTML=`<div class="${key!==lastViewKey?'view':''}">${html}</div>`;

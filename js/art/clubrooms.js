@@ -88,7 +88,9 @@ function resortPit(game){
   if(PIT_SCENES.has(game)) return PIT_SCENES.get(game);
   const c=document.createElement('canvas');c.width=192;c.height=34;
   const x=c.getContext('2d'), box=(a,b,w,h,col)=>rect(x,a,b,w,h,col);
-  x.drawImage(Fireside.gallery(),0,26,192,58,0,0,192,31);
+  const hall={roulette:'gilt',poker:'midnight',craps:'cellar'}[game];
+  if(hall)x.drawImage(Clubrooms.plate(hall),0,0,192,76,0,0,192,32);
+  else x.drawImage(Fireside.gallery(),0,26,192,58,0,0,192,31);
   box(0,24,192,10,'#322728');box(0,24,192,2,'#c59d6d');
   for(const [a,who] of [[26,'merchant'],[97,'bartender'],[161,'player']]){
     drawPerson(x,who,'idle0',who==='player'?{c:'#394f61',h:'#695044'}:null,a,29,a>100?-1:1);

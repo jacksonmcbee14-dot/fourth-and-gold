@@ -87,9 +87,7 @@ function rangeEnd(){
 }
 function rangeDraw(t,dt){
   const x=RANGE.ctx;
-  // the range: mown stripes, yardage boards and a tee mat
-  for(let y=0;y<PH;y+=10) rect(x,0,y,PW,10,(y/10)%2?'#3e8a3a':'#45953f');
-  rect(x,0,0,PW,14,'#2a5a6a'); for(let i=0;i<PW;i+=9) rect(x,i,10+(i%3),6,4,'#2a6a3a');
+  x.drawImage(ActivityArt.plate('range'),0,0);
   for(const yd of [50,100,150,200,250]){ const y=R_Y(yd); rect(x,0,y,PW,1,'rgba(255,255,255,.25)'); rect(x,4,y-6,18,9,'#f3ead8'); ptext(x,String(yd),6,y-4,'#1a1006'); }
   rect(x,PW/2-14,PH-28,28,10,'#2a6a3a'); rect(x,PW/2-14,PH-28,28,1,'#7ad070');
   if(RANGE.game==='target'&&RANGE.phase!=='menu'){ const ty=R_Y(RANGE.target), tx=R_X(0);

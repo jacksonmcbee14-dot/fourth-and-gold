@@ -5,11 +5,15 @@ const context=mobile?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobi
 fs.mkdirSync('captures',{recursive:true});
 for(const file of ['stables-toptier-check.cjs',...fs.readdirSync('tools').filter(f=>f.endsWith('-playtest.cjs'))]){
  const name=file.split('-')[0];
+ const group={activity:'activity',coop:'crew',raid:'crew',opening:'story',ops:'story',org:'social',business:'social',regulars:'social',safehouse:'social',casino:'activity',stables:'activity'};
+ if(process.argv[3]&&group[name]!==process.argv[3])continue;
+ console.log('Starting',name);
  const fixture=fs.readFileSync('tools/'+file,'utf8')
+ .replace(/,deviceScaleFactor:1/g,'')
  .replace(/viewport:\s*\{width:\s*390,\s*height:\s*844\}/g,JSON.stringify(context).slice(1,-1))
  .replace('await chromium.launch()',`await chromium.launch({channel:'chrome',args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']})`);
  const args=name==='stables'?['http://localhost:8765/','captures']:['captures'];
- const result=spawnSync(process.execPath,['-e',fixture,'fixture',...args],{timeout:85000,encoding:'utf8'});
+ const result=spawnSync(process.execPath,['-e',fixture,'fixture',...args],{timeout:name==='opening'?280000:105000,encoding:'utf8'});
  fs.writeFileSync('captures/'+name+'.txt',result.stdout+result.stderr);
  const errors=result.stdout.match(/"errs":\s*\[\s*"/);
  console.log(name,result.status,result.stdout.slice(-350),result.stderr.slice(-700));

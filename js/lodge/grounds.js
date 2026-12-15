@@ -334,7 +334,7 @@ function wdHud(flash){ if(!GR.el) return; const R=REG[Math.max(0,GR.ri)], W=wdSt
   if(flash){ const e=GR.el.querySelector('.gr-zone'); e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } }
 function wdSize(){ const w=innerWidth, h=innerHeight, sc=Math.max(2,Math.round(Math.min(w,h*.62)/185)); GR.sc=sc; GR.VW=Math.ceil(w/sc); GR.VH=Math.ceil(h/sc); GR.c.width=GR.VW; GR.c.height=GR.VH; GR.c.style.width=GR.VW*sc+'px'; GR.c.style.height=GR.VH*sc+'px'; GR.ctx.imageSmoothingEnabled=false; GR.parts=[]; }
 function grDom(){ if(GR.el) return; const el=document.createElement('div'); el.className='grounds'; el.innerHTML=`<canvas class="wd-c"></canvas>
-  <div class="gr-top"><button class="gr-back" data-gr="close">← Lodge</button><div class="gr-zone"></div><div class="wd-btns"><button data-gr="opening" aria-label="Story missions">Story</button><button data-gr="map" aria-label="Map">🗺️</button><button data-gr="pack" aria-label="Pack">🎒</button></div></div>
+  <div class="gr-top"><button class="gr-back" data-gr="close">← Lodge</button><div class="gr-zone"></div><div class="wd-btns"><button data-gr="opening" aria-label="Story missions">Story</button><button data-gr="map" aria-label="Map">${lodgeGlyph("library")}</button><button data-gr="pack" aria-label="Pack">${lodgeGlyph("merchant")}</button></div></div>
   <button class="gr-story-act" data-gr="story"></button><button class="gr-act" data-gr="act"></button><div class="gr-tip">Use the stick or tap to walk · tap a building, chest or marsh to go there</div><div class="wd-joy"><i></i></div>`;
   el.querySelector('[data-gr=opening]').onclick=()=>fieldBrief();
   document.body.appendChild(el); GR.el=el; GR.c=el.querySelector('canvas'); GR.ctx=GR.c.getContext('2d'); GR.loop=makeLoop(wdDraw);

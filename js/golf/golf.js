@@ -303,6 +303,7 @@ function golfHud(){
 function golfDraw(t,dt){
   const x=GOLF.ctx, H=GOLF.H, P=GPAL[SEASON.id]||GPAL.holiday; if(!H) return;
   x.drawImage(GOLF.bg,0,0);
+  ActivityArt.rival(x,t);
   // flag
   const [cX,cY]=toS(H.cup[0],H.cup[1]), u=Math.max(1,Math.round(GOLF.cam.s/1.6)), ph=Math.max(10,Math.round(4*GOLF.cam.s));
   rect(x,cX-u,cY-u*.5,u*2,u,'#121216');

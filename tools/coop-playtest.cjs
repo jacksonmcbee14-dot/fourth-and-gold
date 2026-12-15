@@ -18,8 +18,8 @@ const fake={
     return {share:Math.round((0.5/n+0.5*(tot?mm.contrib/tot:1/n))*1e4)/1e4,contrib:mm.contrib,total:tot,members:n,result:s.result}; },
   fg_crew_leave:a=>({ok:true}) };
 (async()=>{ const b=await chromium.launch(); const D=process.argv[2]||'/tmp'; const errs=[]; const out={};
-  const mk=async tok=>{ const ctx=await b.newContext({viewport:{width:390,height:844}}); await ctx.route('**/rest/v1/**',async route=>{ const u=route.request().url(), fn=(u.match(/rpc\/([a-z_0-9]+)/)||[])[1]; let body={}; try{ body=JSON.parse(route.request().postData()||'{}'); }catch(e){}
-      const res=fn&&fake[fn]?fake[fn](body):{}; await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(res)}); });
+  const database=process.env.CREW_SQL?await require(process.cwd()+'/tools/crew-db.cjs')():null; const server=database?.api||fake; const mk=async tok=>{ const ctx=await b.newContext({viewport:{width:390,height:844}}); await ctx.route('**/rest/v1/**',async route=>{ const u=route.request().url(), fn=(u.match(/rpc\/([a-z_0-9]+)/)||[])[1]; let body={}; try{ body=JSON.parse(route.request().postData()||'{}'); }catch(e){}
+      const res=fn&&server[fn]?await server[fn](body):{}; await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(res)}); });
     const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(tok+': '+e.message+' '+(e.stack||'').split('\n')[1])); await p.goto('http://localhost:8765/'); await p.waitForTimeout(2000);
     await p.evaluate(tok=>{ PROF.me={token:tok,name:tok==='tA'?'Ace':'Bea'}; S.bank=5e8; const d=gsState().deductions; for(let i=0;i<5;i++) d['openingWin'+i]=true; opsS().unlocked=1; opsS().xp=150; save(); openGrounds(); },tok); await p.waitForTimeout(900); await p.evaluate(()=>{ openingStop(); try{closeModal()}catch(e){} }); return p; };
   const A=await mk('tA'), B=await mk('tB'); const z=ms=>A.waitForTimeout(ms);
@@ -42,5 +42,5 @@ const fake={
   await A.evaluate(async()=>{ const r=OPS.run; GR.me.x=r.exit[0]*16+8; GR.me.y=r.exit[1]*16+15; }); await z(4500);
   out.after=await A.evaluate(b0=>({gain:S.bank-b0,modal:document.querySelector('#fgModal')?.textContent.slice(0,140),crew:!!CW.s}),bankA0);
   out.afterB=await B.evaluate(b0=>({gain:S.bank-b0,modal:document.querySelector('#fgModal')?.textContent.slice(0,140)}),bankB0);
-  out.server=Object.values(F.m).map(M=>Object.values(M).map(m=>m.id+':'+m.role+':'+m.contrib+':'+m.claimed));
+  out.server=database?await database.check():Object.values(F.m).map(M=>Object.values(M).map(m=>m.id+':'+m.role+':'+m.contrib+':'+m.claimed));
   console.log(JSON.stringify({out,errs:[...new Set(errs)]},null,1)); await b.close(); })();

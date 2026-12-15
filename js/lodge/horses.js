@@ -126,7 +126,7 @@ function hrDraw(t,dt){ const x=HR.ctx, R=HR.race;
   const fx2=60+(R.D-cam)*1.2; if(fx2<PW+10){ for(let yy=114;yy<286;yy+=6) rect(x,fx2,yy,4,3,((yy/6)|0)%2?'#16161c':'#ffffff'); }
   for(const f of R.field.slice().sort((a,b)=>a.lane-b.lane)){ const sx=60+(f.pos-cam)*1.2, sy=134+f.lane*27; if(sx<-30||sx>PW+30) continue;
     rect(x,sx-12,sy-1,25,3,'rgba(0,0,0,.25)');if(f.v>0)for(let j=0;j<3;j++){const a=(t*4+j*.29)%1;rect(x,sx-14-j*3-a*9,sy-2-a*5,2,1,'rgba(255,235,195,'+(.35*(1-a))+')');}
-    drawHorse(x,f.h,sx,sy,((t*(4+f.v/20))|0)%2,f.me?2:2,f.silk,t); if(f.me){ rect(x,sx-3,sy-30,6,4,'#ffd84a'); rect(x,sx-1,sy-26,2,2,'#ffd84a'); } }
+    drawHorse(x,f.h,sx,sy,((t*(4+f.v/20))|0)%2,2,f.silk,t); ActivityArt.jockey(x,f,sx,sy,t); if(f.me){ rect(x,sx-3,sy-37,6,4,'#ffd84a'); rect(x,sx-1,sy-33,2,2,'#ffd84a'); } }
   const pl=R.field.slice().sort((a,b)=>b.pos-a.pos).findIndex(f=>f.me)+1; rect(x,0,0,PW,16,'rgba(5,9,15,.6)'); ptext(x,'#'+pl+' OF 6',4,5,'#ffd84a'); ptext(x,Math.max(0,Math.round(R.D-me.pos))+'M',PW-ptextW(Math.max(0,Math.round(R.D-me.pos))+'M')-4,5,'#ffffff');
   if(R.phase==='count'){ const n=String(Math.ceil(R.cd)); ptext(x,n,96-ptextW(n)*1.5,60,'#ffffff',3); }
   if(R.flash&&R.flashT>0){ R.flashT-=dt; ptext(x,R.flash,96-ptextW(R.flash),40,R.flash==='STUMBLE!'||R.flash==='TIRED!'?'#e0203a':'#3ad08a',2); } }

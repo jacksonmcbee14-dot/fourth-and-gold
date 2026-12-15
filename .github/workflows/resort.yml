@@ -12,22 +12,23 @@ jobs:
       fail-fast: false
       matrix:
         screen: [phone, desktop]
+        suite: [activity, crew, story, social]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright@1.56.1
+      - run: npm install --no-save playwright@1.56.1 @electric-sql/pglite@0.3.14
       - name: Test game
         run: |
           python3 -m http.server 8765 > /tmp/resort.log 2>&1 &
           mkdir captures
           node tools/resort-checks.cjs
           node tools/gilded-progression-check.cjs
-          node tools/visual-check.cjs ${{ matrix.screen }}
+          CREW_SQL=1 node tools/visual-check.cjs ${{ matrix.screen }} ${{ matrix.suite }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screens-${{ matrix.screen }}
+          name: screens-${{ matrix.screen }}-${{ matrix.suite }}
           path: captures
 

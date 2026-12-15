@@ -204,8 +204,7 @@ const PK_ACT={
 function petFx(ch){ KEN.fx.push({ch,x:96+(Math.random()-.5)*40,y:170,t:0}); }
 function kenDraw(t,dt){
   const x=KEN.ctx, P=S.pet;
-  for(let y=0;y<200;y+=8) rect(x,0,y,PW,8,(y/8)%2?'#5a3a28':'#553624'); rect(x,0,196,PW,4,'#c8a45c');
-  for(let y=200;y<PH;y+=10) for(let xx=0;xx<PW;xx+=20) rect(x,xx+((y/10)%2)*10,y,20,10,((xx/20+y/10)|0)%2?'#c9b48a':'#bba57a');
+  kenBg(x);
   // signs: grocery and groomer on the wall, a ribbon board
   rect(x,10,30,54,30,'#2a6a3a'); ptext(x,'GROCERY',14,40,'#f3ead8'); rect(x,128,30,54,30,'#3a7aa0'); ptext(x,'GROOMER',132,40,'#f3ead8');
   rect(x,72,22,48,40,'#1a1006'); rect(x,72,22,48,2,'#ffd84a'); ptext(x,'SHOWS',82,28,'#ffd84a'); if(P) ptext(x,(P.wins||0)+' WINS',78,42,'#f3ead8');

@@ -26,7 +26,7 @@ render=function(){
   LV.av=[];
   const html={league:viewLeague,challenge:viewChallenges,golf:viewGolf,invite:viewInvite}[S.ltab]();
   const key='league'+S.ltab, v=$('#view');
-  v.innerHTML=`<div class="${key!==lastViewKey?'view':''}">${html}</div>`; lastViewKey=key;
+  v.innerHTML=`<div class="${key!==lastViewKey?'view':''}">${ActivityArt.strip(S.ltab)}${html}</div>`; lastViewKey=key;
   slipBar(); paintAvatars(); socBadge();
 };
 const _tabL=ACT.tab;

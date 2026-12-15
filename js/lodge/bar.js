@@ -25,7 +25,7 @@ function drinkPrice(d){ return (d.id==='cocoa'&&(S.debt||0)>0)?0:d.price; }
 function openBar(){
   const box=LODGE.el.querySelector('.lg-dialog')||(()=>{const b=document.createElement('div');b.className='lg-dialog';LODGE.el.querySelector('.lg-stage').appendChild(b);return b;})();
   const held=heldDrink();
-  box.innerHTML=`<div class="lg-dlg-who">MACK · BARTENDER</div><div class="lg-dlg-text" id="lgSay"></div>
+  box.innerHTML=`${ActivityArt.strip("bar")}<div class="lg-dlg-who">MACK · BARTENDER</div><div class="lg-dlg-text" id="lgSay"></div>
     <div class="lg-drinks">${DRINKS.map(d=>{const pr=drinkPrice(d);return `<button class="lg-btn lg-drink" data-lg="drink" data-id="${d.id}" ${pr>S.bank?'disabled':''}><i style="--c:${d.cup};--t:${d.top}"></i>${esc(d.name)}<b>${pr?k$(pr):'FREE'}</b></button>`;}).join('')}</div>
     <button class="lg-btn" data-lg="barClose">${held?'Cheers — back to the room':'Maybe later'}</button>`;
   box.classList.add('on'); typeSay(barGreeting());
