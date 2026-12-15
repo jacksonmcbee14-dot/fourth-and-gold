@@ -7,7 +7,7 @@ for(const file of ['stables-toptier-check.cjs',...fs.readdirSync('tools').filter
  const name=file.split('-')[0];
  const fixture=fs.readFileSync('tools/'+file,'utf8')
  .replace(/viewport:\s*\{width:\s*390,\s*height:\s*844\}/g,JSON.stringify(context).slice(1,-1))
- .replace('await chromium.launch()',`await chromium.launch({args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']})`);
+ .replace('await chromium.launch()',`await chromium.launch({channel:'chrome',args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']})`);
  const args=name==='stables'?['http://localhost:8765/','captures']:['captures'];
  const result=spawnSync(process.execPath,['-e',fixture,'fixture',...args],{timeout:85000,encoding:'utf8'});
  fs.writeFileSync('captures/'+name+'.txt',result.stdout+result.stderr);

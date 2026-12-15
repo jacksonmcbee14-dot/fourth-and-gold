@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   play:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright@1.56.1 && npx playwright install --with-deps chromium --only-shell
+      - run: npm install --no-save playwright@1.56.1
       - name: Test game
         run: |
           python3 -m http.server 8765 > /tmp/resort.log 2>&1 &
