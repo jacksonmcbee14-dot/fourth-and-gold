@@ -108,7 +108,7 @@ function drawHubStatic(){
   }
   glow(96,165,56,'rgba(232,150,60,.13)');
   glow(96,244,64,'rgba(232,150,60,.065)');
-  return HUB_BG=c;
+  return HUB_BG=Atelier.room(c,'hub');
 }
 // What the TV shows: your NFL team's next game and your chance to win it.
 function tvInfo(){
@@ -213,5 +213,6 @@ function walkable(x,y){
 // Draw a person standing with their feet at (x, y), facing left (-1) or right (1).
 function drawPerson(ctx,who,frame,look,x,y,face){
   const spr=personSprite(who,frame,look), X=Math.round(x-6), Y=Math.round(y-PERSON_H);
+  rect(ctx,X+1,Y+20,11,2,'#130e244d');rect(ctx,X+3,Y+21,7,1,'#130e245a');
   if(face<0){ ctx.save(); ctx.translate(X+12,Y); ctx.scale(-1,1); ctx.drawImage(spr,0,0); ctx.restore(); } else ctx.drawImage(spr,X,Y);
 }

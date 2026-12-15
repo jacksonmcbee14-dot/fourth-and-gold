@@ -80,3 +80,7 @@ Pixel palettes for venues live in `UI_VENUE_ART` (js/core/ui.js) and `CAS_VENUE.
 - Screenshots captured at 390×844 (deviceScaleFactor 2) and inspected; note findings in this file.
 
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
+
+## 2026-12-15 · Visual release candidate
+
+Reviewed 390 × 844 entry, directory and shop plus the desktop shop. Long notifications now wrap. Contact portraits use the existing sprite renderer. Club and activity plates are cached. Rival silks and a score plate connect the player to the opponent. Inspect the phone and desktop workflow artifacts on each revision.

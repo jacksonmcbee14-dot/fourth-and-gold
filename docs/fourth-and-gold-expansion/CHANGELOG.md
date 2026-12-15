@@ -19,3 +19,7 @@
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
 
 Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).
+
+## 2026-12-15 · Visual release candidate
+
+Added cached regional scenery, character poses, clubhouse silhouettes, parallax foliage, activity artwork, cabinet details and HUD elements. Restored the marsh tree call, wrapped notifications and corrected crew console letterboxing.

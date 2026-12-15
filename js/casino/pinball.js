@@ -116,7 +116,17 @@ function pbBg(st,acc,acc2){ const dpr=Math.min(2,devicePixelRatio||1), key=st.M.
   const g=x.createLinearGradient(0,0,0,PB_H); g.addColorStop(0,pal[0]); g.addColorStop(1,pal[1]); x.fillStyle=g; x.fillRect(0,0,PB_W,PB_H);
   // Layered cabinet screenprint and metal playfield rails, cached at display density.
   x.save();x.globalAlpha=.14;x.strokeStyle=acc2;x.lineWidth=1;for(let i=-PB_H;i<PB_W;i+=22){x.beginPath();x.moveTo(i,0);x.lineTo(i+PB_H,PB_H);x.stroke();}x.restore();
-  pbArt(x,st.art,0,acc,acc2); x.globalAlpha=.07; x.font='170px serif'; x.textAlign='center'; x.fillText(st.art==='classic'?TTHEMES[curTheme()].icon:st.M.icon,170,420); x.globalAlpha=1;
+  pbArt(x,st.art,0,acc,acc2); x.save();
+  x.translate(170,365);x.globalAlpha=.18;
+  for(let k=0;k<8;k++){
+    x.rotate(Math.PI/4);
+    for(let j=0;j<12;j++){
+      const w=2*Math.min(12-j,j+1);
+      rect(x,-w,-30-j*6,w*2,5,acc);
+      rect(x,-w,-30-j*6,w,5,acc2);
+    }
+  }
+  x.restore();
   x.shadowColor=acc; x.shadowBlur=10; x.strokeStyle=acc; x.lineWidth=4; x.lineCap='round'; for(const w of st.walls){ x.beginPath(); x.moveTo(w[0],w[1]); x.lineTo(w[2],w[3]); x.stroke(); }
   x.shadowBlur=0;x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1;for(const w of st.walls){x.beginPath();x.moveTo(w[0]-1,w[1]-1);x.lineTo(w[2]-1,w[3]-1);x.stroke();}x.strokeStyle=acc;
   x.lineWidth=2; x.beginPath(); x.moveTo(st.gate[0],st.gate[1]); x.lineTo(st.gate[2],st.gate[3]); x.stroke(); x.shadowBlur=0;

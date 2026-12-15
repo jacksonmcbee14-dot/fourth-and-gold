@@ -1,6 +1,19 @@
 // Regression: the stables must open and race for a top-tier horse with more than 3 wins. Usage: node tools/stables-toptier-check.cjs http://localhost:8765/ <dir>
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const URL=process.argv[2];const D=process.argv[3];
-const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,4).join(' | ')));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
+const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,4).join(' | ')));p.on('console',m=>{if(m.type()!=='error')return;
+ const url=m.location().url||'';
+ if(process.env.RESORT_OFFLINE==='1'&&m.text().includes('net::ERR_NAME_NOT_RESOLVED')&&!url.startsWith('http://localhost:8765/')){
+   console.warn('Offline external request',url.split('?')[0]);return;
+ }
+ errs.push('console: '+m.text()+' '+url.split('?')[0])});
+// Isolate external assets and live feeds. Local game resource failures still surface.
+p.on('requestfailed',r=>{
+ if(r.url().startsWith('http://localhost:8765/')&&['script','stylesheet','image'].includes(r.resourceType()))errs.push('Local asset unavailable: '+r.url());
+});
+await p.route(/^https:\/\//,route=>{
+ const css=route.request().resourceType()==='stylesheet';
+ return route.fulfill({status:200,contentType:css?'text/css':'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:css?'':'{}'});
+});
 await p.goto(URL);await p.waitForTimeout(2500);
 await p.evaluate(async()=>{ const z=ms=>new Promise(r=>setTimeout(r,ms)); S.bank=2e12; S.horse={acc:84,spd:85,sta:90,name:'Comet Glory',silk:'#3a7aff',tier:6,wins:4,breed:'pegasus',races:25}; const d=gsState().deductions; for(let i=0;i<5;i++) d['openingWin'+i]=true; save(); try{closeModal()}catch(e){} openGrounds(); await z(1000); try{openingStop()}catch(e){} try{closeModal()}catch(e){} const L=wdGen().L.find(o=>o.k==='stables'); wdAct(L); });
 await p.waitForTimeout(800); await p.screenshot({path:D+'/s0.png'});

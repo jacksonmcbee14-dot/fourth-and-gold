@@ -61,7 +61,7 @@ function showLabels(){
     <header><div><small>FOURTH &amp; GOLD</small><h2>Explore the Lodge</h2></div><button class="lg-btn" data-lg="labels" aria-label="Close directory">×</button></header>
     <div class="lg-directory-list">${SPOTS.map(([id,x,y,w,h,label])=>{
       const [place,activity]=label.split(' · ');
-      return `<button data-lg="visit" data-spot="${esc(id)}"><strong>${esc(activity||place)}</strong><span>${esc(place)}</span><i aria-hidden="true">›</i></button>`;
+      return `<button data-lg="visit" data-spot="${esc(id)}">${lodgeGlyph(id)}<strong>${esc(activity||place)}</strong><span>${esc(place)}</span><i aria-hidden="true">›</i></button>`;
     }).join('')}</div></section>`;
   box.classList.add('on');
 }

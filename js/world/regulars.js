@@ -264,5 +264,5 @@ phoneTab('contacts','Contacts',rgContactsHTML);
 ACT.rgInvite=el=>{ closeModal(); const id=el.dataset.v, g=el.dataset.g, C=RGC[id], R=rgRel(id); if(R.t<12){ toast(C.name+' isn’t answering','gold'); return; } setTimeout(()=>rgPropose(id,g,false),120); };
 ACT.rgContacts=()=>rgContacts();
 if(typeof openGrounds==='function'){ const _ogRG=openGrounds; openGrounds=function(){ const r=_ogRG.apply(this,arguments);
-  if(GR.el&&!GR.el.querySelector('.rg-cbtn')){ const b=document.createElement('button'); b.className='rg-cbtn'; b.setAttribute('aria-label','Phone'); b.textContent='📱'; b.onclick=e=>{ e.stopPropagation(); phoneOpen(); }; GR.el.appendChild(b); }
+  if(GR.el&&!GR.el.querySelector('.rg-cbtn')){ const b=document.createElement('button'); b.className='rg-cbtn'; b.setAttribute('aria-label','Phone'); b.innerHTML='<svg aria-hidden="true" viewBox="0 0 12 16"><path fill-rule="evenodd" d="M1 0h10v16H1zM2 2v10h8V2zM5 13v2h2v-2z"/></svg>'; b.onclick=e=>{ e.stopPropagation(); phoneOpen(); }; GR.el.appendChild(b); }
   RG.last=0; RG.dirAt=Date.now()+45e3; rgHud(); return r; }; }

@@ -9,10 +9,7 @@
 
 const PG_KINDS=new Set(['feed','scrub','tug','memory','show','glow']);
 const PGT={ptr:null,down:false};
-function kenBg(x){
-  for(let y=0;y<200;y+=8) rect(x,0,y,PW,8,(y/8)%2?'#5a3a28':'#553624'); rect(x,0,196,PW,4,'#c8a45c');
-  for(let y=200;y<PH;y+=10) for(let xx=0;xx<PW;xx+=20) rect(x,xx+((y/10)%2)*10,y,20,10,((xx/20+y/10)|0)%2?'#c9b48a':'#bba57a');
-}
+function kenBg(x){x.drawImage(ActivityArt.plate('kennel'),0,0)}
 const bark=P=>P.species==='cat'?'MEOW!':'WOOF!';
 // A pet striking a pose, feet at (cx, cy).
 function petPose(x,P,cx,cy,sc,t,pose,k){

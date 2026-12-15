@@ -126,7 +126,7 @@ function renderShop(){
         return `<button class="lg-item ${locked?'locked':''} ${wearing?'wearing':''}" data-lg="shopSel" data-id="${i.id}"><span class="lg-ic" data-ic="${i.id}"></span><span class="lg-in">${esc(i.name)}</span><span class="lg-ip">${SHOP.tab==='closet'?(wearing?'WEARING':'TAP TO WEAR'):mine?'OWNED':locked?'LV '+i.lvl:k$(shopPrice(i))}</span></button>`;}).join('')||'<div class="lg-prev-desc">Nothing here yet.</div>'}</div>`;
   }
   box.innerHTML=`<div class="lg-shop-head"><span class="lg-dlg-who">SILAS · MERCHANT</span><span class="lg-bank-s">${bank$(S.bank)} · LV ${lv}</span><button class="lg-btn lg-round" data-lg="shopClose" aria-label="Close">X</button></div>
-    <div class="lg-dlg-text" id="lgSilas"></div>
+    ${ActivityArt.strip('shop')}<div class="lg-dlg-text" id="lgSilas"></div>
     <div class="lg-tabs">${tabs.map(([k,l])=>`<button class="lg-tab ${SHOP.tab===k?'on':''}" data-lg="shopTab" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="lg-shop-body">${body}</div>`;
   LODGE.el.querySelector('.lg-stage').appendChild(box);

@@ -18,8 +18,8 @@ const fake={
     return {share:Math.round((0.5/n+0.5*(tot?mm.contrib/tot:1/n))*1e4)/1e4,contrib:mm.contrib,total:tot,members:n,result:s.result}; },
   fg_crew_leave:a=>({ok:true}) };
 (async()=>{ const b=await chromium.launch(); const D=process.argv[2]||'/tmp'; const errs=[]; const out={};
-  const mk=async tok=>{ const ctx=await b.newContext({viewport:{width:390,height:844}}); await ctx.route('**/rest/v1/**',async route=>{ const u=route.request().url(), fn=(u.match(/rpc\/([a-z_0-9]+)/)||[])[1]; let body={}; try{ body=JSON.parse(route.request().postData()||'{}'); }catch(e){}
-      const res=fn&&fake[fn]?fake[fn](body):{}; await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(res)}); });
+  const database=process.env.CREW_SQL?await require(process.cwd()+'/tools/crew-db.cjs')():null; const server=database?.api||fake; const mk=async tok=>{ const ctx=await b.newContext({viewport:{width:390,height:844}}); await ctx.route('**/rest/v1/**',async route=>{ const u=route.request().url(), fn=(u.match(/rpc\/([a-z_0-9]+)/)||[])[1]; let body={}; try{ body=JSON.parse(route.request().postData()||'{}'); }catch(e){}
+      const res=fn&&server[fn]?await server[fn](body):{}; await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(res)}); });
     const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(tok+': '+e.message+' '+(e.stack||'').split('\n')[1])); await p.goto('http://localhost:8765/'); await p.waitForTimeout(2000);
     await p.evaluate(tok=>{ PROF.me={token:tok,name:tok==='tA'?'Ace':'Bea'}; S.bank=5e8; const d=gsState().deductions; for(let i=0;i<5;i++) d['openingWin'+i]=true; opsS().unlocked=1; opsS().xp=150; save(); openGrounds(); },tok); await p.waitForTimeout(900); await p.evaluate(()=>{ openingStop(); try{closeModal()}catch(e){} }); return p; };
   const A=await mk('tA'), B=await mk('tB'); const z=ms=>A.waitForTimeout(ms);
@@ -30,8 +30,26 @@ const fake={
     return {cards:n,crewS:!!r.crewS,guards:r.guards.length,take:Math.round(r.take)}; });
   await z(2500);
   await B.screenshot({path:D+'/coop-ow.png'});
-  out.jam=await B.evaluate(async()=>{ const V=CW.view; const cv=document.querySelector('.cw-ov canvas'), r=cv.getBoundingClientRect(); const g=V.g[0], px=(g[0]-(V.D[0]*16+8-96))/192*r.width+r.left, py=(g[1]-6-(V.D[1]*16+40-100))/200*r.height+r.top;
-    cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:px,clientY:py,bubbles:true})); document.querySelector('[data-cw=jam]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); return {sel:CW.sel,status:document.querySelector('.cw-st').textContent}; });
+  await B.waitForFunction(()=>CW.view?.g?.length&&CW.ui.positions.has('g0'));
+  const target=await B.evaluate(()=>{
+    const V=CW.view,cv=document.querySelector('.cw-ov canvas'),r=cv.getBoundingClientRect();
+    const unit=Math.min(cv.clientWidth/192,cv.clientHeight/200);
+    const choices=V.g.map((g,i)=>{
+      const {x,y}=CW.ui.positions.get('g'+i);
+      return {x:x-(V.D[0]*16+8),y:y-6-(V.D[1]*16+40),i};
+    });
+    const hit=choices.find(g=>Math.abs(g.x)<92&&Math.abs(g.y)<96);
+    if(!hit)throw Error('No visible actor');
+    const x=r.left+r.width/2+hit.x*unit,y=r.top+r.height/2+hit.y*unit;
+    const cover=document.elementFromPoint(x,y);
+    if(cover!==cv)throw Error('Feed blocked by '+cover?.className);
+    return {x,y,touch:navigator.maxTouchPoints>0};
+  });
+  const input=target.touch?B.touchscreen:B.mouse;
+  if(target.touch)await input.tap(target.x,target.y);else await input.click(target.x,target.y);
+  out.jam=await B.evaluate(()=>({sel:CW.sel,status:document.querySelector('.cw-st').textContent}));
+  if(out.jam.sel<0)throw Error('Visible actor could not be selected');
+  await B.locator('[data-cw=jam]')[target.touch?'tap':'click']();
   await z(2200); out.jamApplied=await A.evaluate(()=>OPS.run.guards.some(g=>g.jam>0));
   out.lock=await A.evaluate(async()=>{ const r=OPS.run; r.guards.forEach(g=>g.stun=999); GR.me.x=r.obj[0]*16+8; GR.me.y=r.obj[1]*16+15; await new Promise(z=>setTimeout(z,300)); opsDialOpen(r); return {dialBlocked:!r.dial,lock:r.powerLock}; });
   await B.evaluate(()=>document.querySelector('[data-cw=bypass]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))); await z(5500);
@@ -42,5 +60,5 @@ const fake={
   await A.evaluate(async()=>{ const r=OPS.run; GR.me.x=r.exit[0]*16+8; GR.me.y=r.exit[1]*16+15; }); await z(4500);
   out.after=await A.evaluate(b0=>({gain:S.bank-b0,modal:document.querySelector('#fgModal')?.textContent.slice(0,140),crew:!!CW.s}),bankA0);
   out.afterB=await B.evaluate(b0=>({gain:S.bank-b0,modal:document.querySelector('#fgModal')?.textContent.slice(0,140)}),bankB0);
-  out.server=Object.values(F.m).map(M=>Object.values(M).map(m=>m.id+':'+m.role+':'+m.contrib+':'+m.claimed));
+  out.server=database?await database.check():Object.values(F.m).map(M=>Object.values(M).map(m=>m.id+':'+m.role+':'+m.contrib+':'+m.claimed));
   console.log(JSON.stringify({out,errs:[...new Set(errs)]},null,1)); await b.close(); })();

@@ -25,3 +25,7 @@ paid from the org fund, dividends into the fund). Earlier: raids (31), organizat
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
 
 Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).
+
+## 2026-12-15 · Visual release candidate
+
+Work on work/atelier-finish is isolated from the existing visual branch. Check the Resort browser tests for the exact revision before deployment. Physical-device and hosted-service checks remain separate.

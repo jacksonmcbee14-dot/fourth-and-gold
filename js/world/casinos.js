@@ -46,7 +46,9 @@ function casDrawB(x,id,X,Y,t){ const s=casSpots()[id], V=CAS_VENUE[id], [c1,c2,a
   else if(id==='midnight'){ x.fillStyle=c1; x.fillRect(X,Y+10,w,h-10); x.fillStyle=c2; x.fillRect(X-2,Y+4,w+4,8); x.globalAlpha=.5+.5*Math.sin(t*4); x.fillStyle=acc; x.fillRect(X,Y+12,w,1); x.fillRect(X,Y+h-1,w,1); x.globalAlpha=1;
     for(let k=0;k<5;k++){ x.fillStyle=Math.sin(t*2+k)>.3?'#e0c0ff':'#5a3a8a'; x.fillRect(X+6+k*8,Y+20,2,2); } x.fillStyle='#000'; x.fillRect(X+D+3,Y+h-12,10,12); x.fillStyle=acc; x.fillRect(X+D+3,Y+h-12,10,1); ptext(x,'♠',X+w/2-2,Y+26,acc); }
   else if(id==='cellar'){ x.fillStyle='#4a3420'; x.fillRect(X+2,Y+5,12,9); x.fillStyle='#6a4a2a'; for(let k=0;k<4;k++) x.fillRect(X+2,Y+5+k*2+1,12,1); x.fillStyle='#8a8a90'; x.fillRect(X+7,Y+8,2,3);
-    if(Math.sin(t*2)>.5){ x.fillStyle='#ffd84a'; x.fillRect(X+12,Y+3,1,1); } } }
+    if(Math.sin(t*2)>.5){ x.fillStyle='#ffd84a'; x.fillRect(X+12,Y+3,1,1); } }
+  venueTrim(x,id,X,Y,w,h,D,t);
+}
 function casGlint(x,X,Y,t){ if(Math.sin(t*3)>.6){ x.fillStyle='#fff6c0'; x.fillRect(X+7,Y+6,1,4); x.fillRect(X+5,Y+8,5,1); } }
 if(typeof storyGroundDraw==='function'){ const _sgdCas=storyGroundDraw; storyGroundDraw=function(ctx,t,cx,cy,VW,VH){ const C=btCasino(), S2=casSpots(), me=GR.me, night=wdDay(t).label==='Night'||wdDay(t).label==='Dusk';
   for(const [id,s] of Object.entries(S2)){ if(id==='lodge') continue; const X=s.x*16-cx, Y=s.y*16-cy; if(X<-80||Y<-80||X>VW+20||Y>VH+20) continue;
@@ -114,7 +116,10 @@ function casInterior(id){ ixClose(); grPause(); CAS.inside=id; const V=CAS_VENUE
     drawPerson(ctx,'player',d>.6?'walk'+(t*9|0)%4:'idle0',typeof lodgeLook==='function'?lodgeLook():null,me.x,me.y,me.face); });
   const spots=[{id:'bj',x:18,y:150,w:60,h:36,label:'Blackjack',at:[48,196]},{id:'tour',x:114,y:132,w:60,h:54,label:'Tournaments',at:[144,196]},{id:'bar',x:110,y:48,w:74,h:44,label:'Bar',at:[146,128]}]
     .concat(typeof bizControls==='function'&&bizControls(id)?[{id:'office',x:6,y:240,w:44,h:44,label:'Owner’s office',at:[40,280]}]:[]).concat(reg.map(p=>({id:'reg:'+p.id,x:p.x-9,y:p.y-PERSON_H-10,w:18,h:PERSON_H+12,label:'',at:[p.x+12,p.y]})));
-  spots.forEach(s=>{ const b=document.createElement('button'); b.className='gs-safe-hot'; b.textContent=s.label; b.dataset.cas=s.id; b.style.cssText='left:'+s.x/PW*100+'%;top:'+s.y/PH*100+'%;width:'+s.w/PW*100+'%;height:'+s.h/PH*100+'%'; host.appendChild(b); });
+  spots.forEach(s=>{ const b=document.createElement('button'); b.className='gs-safe-hot'; if(s.label){
+      const name=document.createElement('span');name.textContent=s.label;b.appendChild(name);
+    }else b.setAttribute('aria-label',RGC[s.id.slice(4)].name);
+    b.dataset.cas=s.id; b.style.cssText='left:'+s.x/PW*100+'%;top:'+s.y/PH*100+'%;width:'+s.w/PW*100+'%;height:'+s.h/PH*100+'%'; host.appendChild(b); });
   c.addEventListener('click',ev=>{ const r=c.getBoundingClientRect(), px=(ev.clientX-r.left)/r.width*PW, py=(ev.clientY-r.top)/r.height*PH; if(py>294&&px>70&&px<122){ casLeave(); return; } if(py>=124) walk(px,py); });
   el.addEventListener('click',ev=>{ const b=ev.target.closest('[data-cas]'); if(!b) return; const a=b.dataset.cas; if(a==='exit') return casLeave(); const s=spots.find(z=>z.id===a); if(!s) return; walk(...s.at,()=>casUse(a,id)); });
   CAS.ui={el,loop}; loop.start(); }

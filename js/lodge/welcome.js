@@ -71,7 +71,7 @@ function drawExteriorStatic(){
     x.fillStyle=g;x.fillRect(gx-29,137,58,58);
   }
   if(!SEASON.snow) seasonRecolor(x);
-  return EXT_BG=c;
+  return EXT_BG=Atelier.room(c,'welcome');
 }
 // Outside of winter, the snowy ground, roof and trees turn into the season's colours.
 function seasonRecolor(x){

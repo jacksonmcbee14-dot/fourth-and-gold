@@ -25,8 +25,14 @@ const fake={
   const play=async(win)=>A.evaluate(async win=>{ const z=ms=>new Promise(r=>setTimeout(r,ms)); await raidRefresh(); phoneOpen('raids'); await z(300); const x=RAID.v.raids.find(r=>r.status==='accepted'); ACT.raidGo({dataset:{v:x.id}}); await z(500);
     const r=OPS.run; GR.me.x=r.start[0]*16+8; GR.me.y=r.start[1]*16+15; await z(700); const info={job:r.J.name,guards:r.guards.filter(g=>!g.dog&&!g.cam).length,dogs:r.guards.filter(g=>g.dog).length,cams:r.guards.filter(g=>g.cam).length,dials:r.J.stages[1].dials,comp:r.comp,take:r.take};
     if(!win){ r.stam=0; opsAlarm(r); r.guards.forEach(g=>{ g.stun=0; }); const g=r.guards.find(g=>!g.dog&&!g.cam); g.x=GR.me.x+4; g.y=GR.me.y; await z(2600); info.ended=!OPS.run; await z(500); info.modal=document.querySelector('#fgModal .cel-t')?.textContent; return info; }
-    r.guards.forEach(g=>{ if(!g.cam) g.stun=999; else g.jam=999; }); GR.me.x=r.obj[0]*16+8; GR.me.y=r.obj[1]*16+15; r.hold=true; await z(2900); r.hold=false; opsDialOpen(r); while(r.dial){ r.dial.ang=r.dial.targets[r.dial.i]; opsDialTap(r); await z(60); }
-    GR.me.x=r.exit[0]*16+8; GR.me.y=r.exit[1]*16+15; await z(800); info.ended=!OPS.run; info.modal=document.querySelector('#fgModal .cel-t')?.textContent; return info; },win);
+    r.guards.forEach(g=>{ if(!g.cam) g.stun=999; else g.jam=999; }); GR.me.x=r.obj[0]*16+8; GR.me.y=r.obj[1]*16+15; r.hold=true;
+    for(let tick=0;tick<120&&r.stage===0;tick++)await z(100);
+    r.hold=false;
+    if(r.stage!==1)throw Error('First objective did not finish: '+r.phase);
+    opsDialOpen(r); while(r.dial){ r.dial.ang=r.dial.targets[r.dial.i]; opsDialTap(r); await z(60); }
+    GR.me.x=r.exit[0]*16+8; GR.me.y=r.exit[1]*16+15; for(let tick=0;tick<50&&OPS.run;tick++)await z(100);
+    if(OPS.run)throw Error('Raid still active: '+r.phase);
+    info.ended=!OPS.run; info.modal=document.querySelector('#fgModal .cel-t')?.textContent; return info; },win);
   // raid 1: staked, attacker wins
   out.offer=await A.evaluate(async()=>{ phoneOpen('raids'); await new Promise(r=>setTimeout(r,700)); document.querySelector('.raid-name').value='Bea'; const btn=document.querySelector('[data-a=raidOffer]:not([data-v="0"])'); const stake=+btn.dataset.v, b0=S.bank; await ACT.raidOffer(btn); return {stake,escrow:b0-S.bank}; });
   out.accept=await B.evaluate(async()=>{ await raidRefresh(); const x=RAID.v.raids[0]; const b0=S.bank; await ACT.raidAns({dataset:{v:x.id,ok:'1'}}); return {status:RAID.v.raids[0].status,escrow:b0-S.bank}; });

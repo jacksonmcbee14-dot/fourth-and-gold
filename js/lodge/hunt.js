@@ -139,7 +139,7 @@ function huPaint(){ const M=HU_MARSH[HUNT.m], Wd=wdGen(), o=Wd.L.find(L=>L.k==='
   if(R.id==='ridge'||R.id==='springs'){ for(let xx=0;xx<VW;xx+=2){ const h=Math.round(H0-8-Math.abs(Math.sin(xx*.021+1.3))*40-Math.sin(xx*.07+3.9)*10); R_(xx,h,2,3,'#e8f0ff'); } }
   if(R.id==='caves') for(let k=0;k<16;k++){ const xx=Math.floor(r()*VW), h=10+Math.floor(r()*50); for(let yy=0;yy<h;yy++) R_(xx-Math.floor((h-yy)/8),yy,1+Math.floor((h-yy)/4),1,'#1a1030'); }
   const tree=R.tree==='palm'?'palm':R.tree==='blossom'?'blossom':R.tree==='jungle'?'jungle':R.tree==='crystal'?'crystal':R.tree==='willow'?'willow':R.tree==='oak'?'oak':R.tree==='deadpine'?'deadpine':R.tree==='snowpine'?'snowpine':'pine';
-  for(let xx=-8;xx<VW;xx+=10+Math.floor(r()*6)){ x.save(); x.globalAlpha=.9; wdTree(x,xx,H0-12+Math.floor(r()*4),tree,Math.floor(r()*255)); x.restore(); }
+  for(let xx=-8;xx<VW;xx+=10+Math.floor(r()*6)){ x.save(); x.globalAlpha=.9; Atelier.tree(x,xx,H0-12+Math.floor(r()*4),tree,Math.floor(r()*255)); x.restore(); }
   const wc=R.id==='bayou'?['#2a3a2a','#3a4a32']:R.id==='springs'?['#2a9a9a','#5ad0c8']:R.id==='caves'?['#14183a','#20285a']:['#2a3a6a','#3a5a8a']; R_(0,H0+4,VW,VH-H0-4,wc[0]);
   for(let yy=H0+6;yy<VH;yy+=3){ x.fillStyle=wc[1]; for(let xx=(yy*7)%11;xx<VW;xx+=11+((yy*3)%9)) x.fillRect(xx,yy,4+((xx+yy)%5),1); }
   if(R.id!=='caves'){ for(let yy=0;yy<14;yy++) R_(sx-10+yy%3,H0+6+yy*3,20-yy,1,scol); }

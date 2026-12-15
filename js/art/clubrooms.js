@@ -60,7 +60,7 @@ const Clubrooms = (() => {
     for(const a of [48,144]){oval(a,173,32,16,dark);oval(a,168,32,16,trim);oval(a,167,30,14,'#244b43');oval(a,167,24,10,'#42675a');oval(a,167,23,9,'#254e45');for(let k=-1;k<=1;k++){box(a+k*8,169,4,5,'#ebdcc0');box(a+k*8+1,170,1,2,'#995c50');}}
     for(let i=0;i<4;i++){const y=200+i*22;box(175,y,16,19,dark);frame(176,y+1,14,14,trim);box(178,y+3,10,7,'#47646b');for(let k=0;k<3;k++)box(179+k*3,y+5,2,3,'#d4bd8a');box(178,y+15,8,2,accent);}
     box(77,297,38,23,dark);frame(79,299,34,19,trim);ptext(x,'EXIT',87,305,'#f3e2bf');
-    plates.set(id,c);return c;
+    Atelier.room(c,id);plates.set(id,c);return c;
   }
   function wallURL(id){if(!urls.has(id)){const c=document.createElement('canvas');c.width=192;c.height=76;c.getContext('2d').drawImage(plate(id),0,0);urls.set(id,c.toDataURL());}return urls.get(id);}
   return {plate,wallURL,has:id=>Object.hasOwn(styles,id)};
@@ -88,7 +88,9 @@ function resortPit(game){
   if(PIT_SCENES.has(game)) return PIT_SCENES.get(game);
   const c=document.createElement('canvas');c.width=192;c.height=34;
   const x=c.getContext('2d'), box=(a,b,w,h,col)=>rect(x,a,b,w,h,col);
-  x.drawImage(Fireside.gallery(),0,26,192,58,0,0,192,31);
+  const hall={roulette:'gilt',poker:'midnight',craps:'cellar'}[game];
+  if(hall)x.drawImage(Clubrooms.plate(hall),0,0,192,76,0,0,192,32);
+  else x.drawImage(Fireside.gallery(),0,26,192,58,0,0,192,31);
   box(0,24,192,10,'#322728');box(0,24,192,2,'#c59d6d');
   for(const [a,who] of [[26,'merchant'],[97,'bartender'],[161,'player']]){
     drawPerson(x,who,'idle0',who==='player'?{c:'#394f61',h:'#695044'}:null,a,29,a>100?-1:1);
@@ -121,6 +123,18 @@ function resortCabinet(kind){
   for(let y=-8;y<=8;y++){const w=8-Math.abs(y);box(76-w,11+y,w*2+1,1,brass);}
   for(let y=-5;y<=5;y++){const w=5-Math.abs(y);box(76-w,11+y,w*2+1,1,blue);}
   box(75,8,2,6,'#f1dcb1');box(73,10,6,2,'#f1dcb1');
+  // Split the marquee into a mirrored jackpot skyline and a pinball orbit.
+  for(const side of [-1,1])for(let i=0;i<7;i++){
+   const a=76+side*(17+i*7);
+   if(kind==='slots'){
+    const h=4+(i*5)%9;
+    box(a-2,19-h,5,h,shadow);box(a-1,19-h,1,h,brass);
+    for(let j=2;j<h;j+=3)box(a+1,19-h+j,1,1,'#ffda91');
+   }else{
+    const b=11+Math.round(Math.cos(i*.7)*5);
+    box(a-2,b-2,5,5,shadow);box(a-1,b-1,3,3,'#d69283');box(a-1,b-1,1,1,'#fff4cf');
+   }
+  }
   cabinetArt.set(kind,c);return c;
 }
 let slotMarqueeURL;

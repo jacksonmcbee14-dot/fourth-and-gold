@@ -52,7 +52,7 @@ function drawHomeBg(tier,room,wins,cams,finish='original'){
   const P=Object.assign({},HOME_PAL[tier]||HOME_PAL[0],ROOM_FINISHES[finish]||{}), c=document.createElement('canvas'); c.width=PW; c.height=PH; const x=c.getContext('2d'); x.imageSmoothingEnabled=false;
   const steel=room==='vault', turf=room==='green';
   // walls
-  for(let xx=0;xx<PW;xx+=7){ rect(x,xx,0,7,172,steel?((xx/7)%2?'#3a3a44':'#34343d'):(xx/7)%2?P.w1:P.w2); rect(x,xx,0,1,172,steel?'#2a2a30':P.wl); }
+  for(let xx=0;xx<PW;xx+=7){ rect(x,xx,0,7,172,steel?((xx/7)%2?'#3a3a44':'#34343d'):(xx/7)%2?P.w1:P.w2); rect(x,xx,0,1,172,steel?'#2a2a30':xx%28===0?'#1a0e2660':'#ffdfac12'); }
   if(steel) for(let y=14;y<150;y+=18) for(let xx=4;xx<PW;xx+=14) rect(x,xx,y,1,1,'#8a929e');
   // ceiling: the attic slopes, or a flat ceiling with crown moulding in bigger homes
   if(tier===0&&!steel){ for(let i=0;i<34;i++){ rect(x,0,i,34-i,1,LP.wal0); rect(x,PW-34+i,i,34-i,1,LP.wal0); } rect(x,0,0,PW,6,LP.wal0); for(const bx of [40,92,144]) rect(x,bx,0,6,10,LP.wal3); }
@@ -63,7 +63,7 @@ function drawHomeBg(tier,room,wins,cams,finish='original'){
   for(let y=172;y<PH;y+=5){
     if(turf){ rect(x,0,y,PW,5,(y/5)%2?'#5aa850':'#519c48'); continue; }
     if(steel){ rect(x,0,y,PW,5,(y/5)%2?'#4a4a52':'#44444c'); rect(x,0,y+4,PW,1,'#2a2a30'); continue; }
-    if(P.floor==='marble'){ for(let xx=0;xx<PW;xx+=10) rect(x,xx,y,10,5,((xx/10|0)+(y/5|0))%2?P.f1:P.f2); continue; }
+    if(P.floor==='marble'){ for(let xx=0;xx<PW;xx+=10) rect(x,xx,y,10,5,((xx/10|0)+(y/10|0))%2?P.f1:P.f2); continue; }
     if(P.floor==='herring'){ for(let xx=0;xx<PW;xx+=8) rect(x,xx,y,8,5,((xx/8|0)+(y/5|0))%2?P.f1:P.f2); rect(x,0,y+4,PW,1,P.fl); continue; }
     rect(x,0,y,PW,5,(y/5)%2?P.f1:P.f2); rect(x,0,y+4,PW,1,P.fl); for(let xx=((y/5)%3)*22;xx<PW;xx+=64) rect(x,xx,y,1,4,P.fl);
   }
@@ -93,7 +93,7 @@ function drawHomeBg(tier,room,wins,cams,finish='original'){
   if(room==='game'){ ptext(x,'GAME ROOM',96-ptextW('GAME ROOM')/2,16,'#ff3ad0'); rect(x,40,24,112,1,'#3affd0'); }
   if(turf){ ptext(x,'PUTTING GREEN',96-ptextW('PUTTING GREEN')/2,40,'#f3ead8'); }
   if(room==='bed'){ ptext(x,'BEDROOM',96-ptextW('BEDROOM')/2,16,P.trim); }
-  return HOME_BG[key]=c;
+  return HOME_BG[key]=Atelier.room(c,'home/'+room,tier);
 }
 drawRoomStatic=function(){ return drawHomeBg(homeTier(),curRoom(),home().windows,Math.min(home().windows,camsOwned()),roomFinish(curRoom())); };
 // Visitors can look around every room of your home except the vault room, in your home's style.

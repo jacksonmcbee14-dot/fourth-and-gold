@@ -41,3 +41,7 @@ Section numbers refer to MASTER_SPEC.md. "Verified" = functionally tested (see T
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
 
 Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).
+
+## 2026-12-15 · Visual release candidate
+
+The art pass covers Grounds, lodge, properties, clubs, activity plates, sports, league, casino, race, park, training and shop views. CI covers both phone and desktop. Check current workflow results for verification.

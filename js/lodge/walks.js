@@ -6,12 +6,13 @@
 const WK={el:null,c:null,ctx:null,loop:null,bg:null,g:null,park:null};
 const WK_DUR=60;
 function wkBg(){ if(WK.bg) return WK.bg; const c=document.createElement('canvas'); c.width=PW; c.height=PH; const x=c.getContext('2d');
-  for(let y=0;y<PH;y+=8) rect(x,0,y,PW,8,(y/8)%2?'#4a9a42':'#52a64a');
+  for(let y=0;y<PH;y+=8) rect(x,0,y,PW,8,(y/8)%2?'#417852':'#437a53');
   const path=[[0,300],[40,270],[70,230],[60,180],[100,150],[150,130],[170,90],[140,50],[96,20],[60,0]];
   for(let i=0;i<path.length-1;i++){ const [x1,y1]=path[i],[x2,y2]=path[i+1]; for(let k=0;k<=1;k+=.02){ const px=x1+(x2-x1)*k, py=y1+(y2-y1)*k; rect(x,px-7,py-7,14,14,'#d9c48a'); } }
   for(let yy=-16;yy<=16;yy++){ const w=Math.round(30*Math.sqrt(1-(yy/16.5)**2)); rect(x,40-w,90+yy,w*2,1,(yy&1)?'#3a90c8':'#3ab0d0'); }
   for(let yy=-12;yy<=12;yy++){ const w=Math.round(22*Math.sqrt(1-(yy/12.5)**2)); rect(x,150-w,210+yy,w*2,1,(yy+12)%3?'#72c86c':'#66bc62'); } rect(x,150,196,1,14,'#f3ead8'); rect(x,151,196,6,4,'#e0203a');
-  for(const [tx,ty] of [[20,30],[170,20],[12,150],[178,160],[30,220],[120,280],[178,270],[100,90]]){ rect(x,tx-1,ty,3,8,'#6b3a1f'); for(let yy=-8;yy<=0;yy++){ const w=Math.round(8*Math.sqrt(1-((yy+4)/8.5)**2)); rect(x,tx-w,ty-4+yy,w*2,1,(yy&1)?'#2a6a2a':'#2e7a30'); } }
+  for(const [tx,ty] of [[20,30],[170,20],[12,150],[178,160],[30,220],[120,280],[178,270],[100,90]])Atelier.tree(x,tx-7,ty-7,tx>130?'blossom':'oak',tx);
+  ActivityArt.park(x);
   rect(x,120,170,18,3,'#8a5a2a'); rect(x,121,173,2,4,'#6b3a1f'); rect(x,135,173,2,4,'#6b3a1f');
   return WK.bg=c; }
 const wkOk=(x,y)=>x>6&&x<PW-6&&y>40&&y<PH-6&&!(((x-40)/30)**2+((y-90)/16)**2<1);

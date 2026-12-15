@@ -1,0 +1,107 @@
+/* Evening at the lodge. Shared materials, retaining each game's own layout. */
+:root {
+ --bg:#0d191f;--bg2:#162830;--panel:#19262a;--panel2:#243639;
+ --gold:#e3b671;--gold2:#ffdfab;--goldd:#a37644;--text:#f9efda;
+ --muted:#c1baab;--dimtext:#b5aea0;--line:#efca8629;--line2:#efca8659;
+ --cran:#87394a;--cran2:#ab4a55;--win:#70d6a7;--r:8px;
+ --serif:"Instrument Serif","Iowan Old Style",Georgia,serif;
+ --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --mono:"SFMono-Regular",Consolas,monospace;
+ --enamel:linear-gradient(165deg,#24393afc,#111f29fc 68%,#17232bf9);
+ --bevel:inset 0 1px #ffe8bc22,inset 0 -2px #03081377,0 4px 11px #02080e44;
+}
+body{font-variant-numeric:tabular-nums}
+body .lodge[data-mode],body .grounds{background:radial-gradient(ellipse at 50% 35%,#30454a,#121b27 48%,#090f18 82%)}
+.lodge .lg-title{font:400 clamp(24px,min(11vw,5.8vh),49px)/.88 var(--serif);letter-spacing:.09em;text-shadow:0 2px #382337,0 3px 12px #070d1a;color:#fff1cc}
+.lodge .lg-title span{color:var(--gold);font-style:italic}
+.lg-title:after{content:"";display:block;margin:10px auto;width:38%;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.lg-hud,.gr-top{background:linear-gradient(#0c1624b8,transparent)}
+.lg-bottom{background:linear-gradient(transparent,#0c1624d9)}
+.lodge .lg-btn,.golf .lg-btn,.gr-top .gr-back,.wd-btns button,.lg-directory-list button,.wd-dest-btn,.lg-tab,.hp-tab,.resort-phone .ph-tabs button{
+ border-radius:5px;border:1px solid var(--line2);background:var(--enamel);color:var(--text);box-shadow:var(--bevel);font-family:var(--sans)
+}
+.lodge .lg-btn.lg-gold,.golf .lg-btn.lg-gold,.lg-tab.on,.hp-tab.on,.resort-phone .ph-tabs button.on,.gr-act.on{
+ background:linear-gradient(#ffe1a4,#e2ad66);color:#241d21;border-color:#ffde9b;box-shadow:inset 0 -3px #9a673c,0 3px 10px #120f1955;text-shadow:none
+}
+.lg-choice .lg-btn{letter-spacing:.035em;min-height:44px}
+.lodge .lg-bank,.gr-zone small,.lg-lvl,.bank .mono{font-family:var(--mono);letter-spacing:.02em;color:#ffe3a4}
+.gr-zone b{letter-spacing:.025em;text-shadow:0 2px 3px #081227}
+.gr-zone small{text-shadow:0 1px 3px #000,0 0 6px #000}
+.lg-labels .lg-directory,.lg-tray,.sheet,.resort-phone,.tabbar,.lg-dlg{
+ background:var(--enamel);border:1px solid var(--line2);border-radius:10px;box-shadow:inset 0 0 0 3px #102029, inset 0 0 0 4px #e4bc7222,0 12px 44px #05091288
+}
+.lg-directory-list button[data-spot]{padding-left:34px;border-left:2px solid var(--gold);overflow-wrap:anywhere}
+.lg-directory-list svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);fill:var(--gold2);width:18px;height:18px}
+.lg-directory-list [data-spot] span{color:var(--muted)}
+.lg-directory-list button[data-spot=links],.lg-directory-list button[data-spot=league]{border-left-color:#7ac9b0}
+.lg-directory-list button[data-spot=wheel],.lg-directory-list button[data-spot=fireside]{border-left-color:#ee927a}
+.lg-item,.rg-card,.lg-set,.hp-tile,.mk-row,.gu-row,.rg-game,.card{
+ border-radius:7px;border-color:var(--line2);box-shadow:inset 0 1px #ffe9bd13,0 3px 10px #09131b26
+}
+.resort-phone .ph-tabs{overflow-x:auto;scrollbar-width:thin}
+.resort-phone .ph-tabs button{flex:1 0 auto;padding-inline:10px}
+.tabbar button.on{border-radius:5px;color:var(--gold2);background:#ffc57915;box-shadow:inset 0 -2px var(--gold)}
+button:focus-visible{outline:2px solid #fce1a7;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+ .lg-directory,.ph-body,.lg-choice .lg-btn,.lg-dlg,.gr-act.on{animation:fg-enter .24s ease-out both}
+ @keyframes fg-enter{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+ .lg-btn,.wd-btns button,.lg-directory-list button,.lg-item{transition:filter .13s,scale .13s}
+ :is(.lg-btn,.wd-btns button,.lg-directory-list button,.lg-item):active{scale:.97;filter:brightness(1.23)}
+}
+@media(max-width:365px){.lg-directory-list button[data-spot]{padding-left:25px}.lg-directory-list svg{width:13px;left:5px}.wd-btns{gap:3px}}
+.office-view{display:block;width:100%;height:auto;max-height:17vh;object-fit:cover;object-position:center 45%;image-rendering:pixelated;border-bottom:2px solid var(--gold);margin-bottom:12px}
+/* Playfield chrome. The main view and shop reserve space before the image decodes. */
+.activity-strip{display:block;image-rendering:pixelated;width:100%;height:auto;max-height:90px;object-fit:cover;object-position:center 70%;border-block:2px solid var(--goldd);margin:0 auto 10px;pointer-events:none}
+.lg-dialog .activity-strip,.lg-shop .activity-strip{flex:none;max-height:clamp(38px,7vh,62px);margin:4px auto}
+.lg-dialog,.lg-shop,.gf-card,.op-hud,.ix-menu,.cw-msg,.sh-cmd{
+ border-color:var(--line2);box-shadow:inset 0 0 0 2px #0c1721,0 4px 18px #090e2099;border-radius:6px
+}
+.grounds .ix-menu,.grounds .op-hud{background:var(--enamel);border:1px solid var(--gold);border-left:4px solid var(--gold);text-align:left}
+.op-hud .op-meter{border-radius:0;background:repeating-linear-gradient(90deg,#060f19 0 6px,#1d3942 6px 8px)}
+.ix-menu button,.op-btns button,.rg-btns button,.lg-tab,.lg-sub,.gd-tabs button,.lg-drink{min-height:44px;border-radius:4px}
+.resort-phone{background:linear-gradient(145deg,#152c31,#0b171e);border:4px solid #475052;border-radius:9px;outline:1px solid #c59b69}
+.ph-signal{display:flex;align-items:center;justify-content:space-between;background:#0b1720;color:#f8d390;font:600 12px var(--mono);padding:6px 10px;border-bottom:1px solid #bc965a77;margin-bottom:10px}
+.ph-signal i{width:13px;height:10px;background:linear-gradient(90deg,#80dbbc 0 3px,transparent 3px 5px,#80dbbc 5px 8px,transparent 8px 10px,#80dbbc 10px);clip-path:polygon(0 66%,38% 66%,38% 33%,76% 33%,76% 0,100% 0,100% 100%,0 100%)}
+.resort-phone .ph-tabs{position:relative;margin:0 0 8px;scrollbar-width:none}
+.resort-phone .ph-tabs button{border:0;border-bottom:2px solid transparent;box-shadow:none;background:none;border-radius:0}
+.resort-phone .ph-tabs button.on{background:#f3c26e18;border-color:var(--gold);color:var(--gold2);box-shadow:none}
+.resort-phone .rg-card{box-shadow:none;padding-block:12px}
+.resort-phone .contact-portrait{background:linear-gradient(155deg,var(--t),#14212c 80%);border:1px solid var(--t);image-rendering:pixelated}
+.grounds :is(.wd-btns button,.rg-cbtn){width:44px;height:44px;padding:0;border-radius:5px;border:1px solid var(--line2);background:var(--enamel);color:var(--gold2)}
+.wd-btns svg,.rg-cbtn svg{width:19px;height:19px;fill:currentColor}
+.grounds .gr-zone{min-width:0;line-height:1.1}
+.grounds .gr-zone b{font-size:clamp(15px,4.3vw,20px)}
+.grounds .gr-zone small{font-size:10px}
+.grounds .gr-top{gap:4px}
+.grounds .wd-btns{gap:3px}
+.grounds .gr-back{min-height:44px;padding-inline:7px}
+.cas-in[data-venue] .gs-safe-hot{border:none;background:transparent;text-shadow:0 2px 2px #080919,0 0 5px #000;box-shadow:none;color:#fff2cc}
+.cas-in[data-venue] .gs-safe-hot:is(:hover,:focus-visible){background:linear-gradient(transparent 40%,#ffd79538);box-shadow:inset 0 -2px #ffd58a}
+#toast{width:max-content;max-width:calc(100vw - 24px);white-space:normal;text-align:center;overflow-wrap:anywhere;line-height:1.35;border-radius:6px}
+@media(max-height:620px){.lg-dialog .activity-strip,.lg-shop .activity-strip{display:none}}
+.cw-ov{background:radial-gradient(ellipse at center,#233a3e,#0c161e 78%)}
+.cw-ov canvas{border-color:#987849;background:#0b141e}
+.cw-ov header,.cw-act,.cw-say{margin-inline:auto;width:min(100%,680px)}
+.cw-ov header button,.cw-act button,.cw-say button{border-radius:4px;min-height:44px}
+@media(max-height:470px) and (min-width:680px){
+ .cw-ov{display:grid;grid-template-columns:1fr minmax(245px,34%);grid-template-rows:auto 1fr auto auto}
+ .cw-ov header{grid-column:1/-1}
+ .cw-ov canvas{grid-row:2/5;height:100%;min-height:0}
+ .cw-msg,.cw-act,.cw-say{grid-column:2}
+}
+/* Leave room for the actual table on portrait screens. */
+body[data-venue] #themeChip .room-picture{height:clamp(82px,13vh,132px)}
+body[data-venue] #themeChip .room-sign{top:calc(clamp(82px,13vh,132px) - 73px);gap:1px}
+body[data-venue] .room-sign strong{font-size:clamp(23px,6.4vw,30px)}
+body[data-venue] .room-sign small{font-size:8px}
+.gd .gd-hero{border-radius:8px;box-shadow:inset 0 1px #ffe7a642,inset 0 -3px #16112388,0 5px 18px #07101955}
+.gd .gd-hero .gd-go{border-radius:4px;background:linear-gradient(#ffe4a5,#e3af67);box-shadow:inset 0 -3px #885239;color:#261828}
+.gd .gd-hero-top{font-family:var(--mono);font-size:11px}
+.gd .gd-vs .gd-team .gd-badge{border-radius:6px;box-shadow:inset 0 0 0 2px #ffffff22,inset 0 -4px #080d1938}
+@media(max-height:540px){body[data-venue] .room-sign>span{display:none}}
+.cas-in[data-venue] button.gs-safe-hot>span{
+ display:inline-block;max-width:100%;font:600 clamp(10px,2.8vw,13px)/1.15 var(--sans);
+ padding:3px 6px;color:#ffefcf;background:#101822ed;border-bottom:1px solid var(--gold);
+ box-shadow:0 2px 5px #06091655;pointer-events:none
+}
+.cas-in[data-venue] button.gs-safe-hot:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}
