@@ -81,7 +81,7 @@ function cwConsole(){ cwConsoleClose(); const el=document.createElement('div'); 
   el.innerHTML='<header><button data-cw="x" aria-label="Close console">‹</button><b>Overwatch · Crew '+esc(CW.s.code)+'</b><span class="cw-st"></span></header><canvas width="192" height="200"></canvas><p class="cw-msg"></p>'
     +'<div class="cw-act"><button data-cw="jam">Jam radio</button><button data-cw="lure">Lure</button><button data-cw="bypass" class="gold">Hold bypass</button><button data-cw="reset">Reset tamper</button><button data-cw="ping">Ping</button></div>'
     +'<div class="cw-say"><button data-cw="say" data-v="go">“Go now”</button><button data-cw="say" data-v="wait">“Hold”</button><button data-cw="say" data-v="help">“I’ve got you”</button></div>';
-  document.body.appendChild(el); const cv=el.querySelector('canvas'), x=cv.getContext('2d'); x.imageSmoothingEnabled=false; CW.ui={el,raf:0}; const sm=new Map();
+  document.body.appendChild(el); const cv=el.querySelector('canvas'), x=cv.getContext('2d'); x.imageSmoothingEnabled=false; const sm=new Map(); CW.ui={el,raf:0,positions:sm};
   const cool=(k,s)=>{ const left=(CW.cool[k]||0)-Date.now(); if(left>0){ cwToast('Ready in '+Math.ceil(left/1000)+'s'); return false; } CW.cool[k]=Date.now()+s*1000; return true; };
   const worldAt=e=>{ const r=cv.getBoundingClientRect(), V=CW.view; if(!V||!V.D) return null; // The feed is object-fit:contain. Ignore the unused side or top bars.
     const scale=Math.min(cv.clientWidth/cv.width,cv.clientHeight/cv.height);
@@ -92,7 +92,8 @@ function cwConsole(){ cwConsoleClose(); const el=document.createElement('div'); 
     return [V.D[0]*16+8-96+px, V.D[1]*16+40-100+py]; };
   cv.addEventListener('pointerdown',e=>{ const w=worldAt(e); if(!w) return; const V=CW.view;
     if(CW.arm){ const k=CW.arm; CW.arm=null; cwEmit(k,{x:Math.round(w[0]),y:Math.round(w[1])}); cwToast(k==='lure'?'Noise placed.':'Pinged.'); tone(900,.03,'square',.02); return; }
-    let best=-1, bd=14; (V.g||[]).forEach((g,i)=>{ const d=Math.hypot(g[0]-w[0],g[1]-6-w[1]); if(d<bd){ bd=d; best=i; } }); CW.sel=best; if(best>=0) cwToast('Guard '+(best+1)+' selected'); });
+    let best=-1, bd=14; (V.g||[]).forEach((g,i)=>{ const sprite=sm.get('g'+i);
+      const d=Math.hypot((sprite?.x??g[0])-w[0],(sprite?.y??g[1])-6-w[1]); if(d<bd){ bd=d; best=i; } }); CW.sel=best; if(best>=0) cwToast('Guard '+(best+1)+' selected'); });
   el.addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-cw]'); if(!b) return; const a=b.dataset.cw, V=CW.view||{};
     if(a==='x'){ cwConsoleClose(); return; }
     if(a==='bypass'){ CW.bypass=true; b.classList.add('on'); const st=CW.view&&CW.view.power; if(st!=null&&st<100&&(CW.cool.bypassEv||0)<Date.now()){ CW.cool.bypassEv=Date.now()+8000; cwEmit('bypass'); } return; }

@@ -89,3 +89,13 @@ button:focus-visible{outline:2px solid #fce1a7;outline-offset:2px}
  .cw-ov canvas{grid-row:2/5;height:100%;min-height:0}
  .cw-msg,.cw-act,.cw-say{grid-column:2}
 }
+/* Leave room for the actual table on portrait screens. */
+body[data-venue] #themeChip .room-picture{height:clamp(82px,13vh,132px)}
+body[data-venue] #themeChip .room-sign{top:calc(clamp(82px,13vh,132px) - 73px);gap:1px}
+body[data-venue] .room-sign strong{font-size:clamp(23px,6.4vw,30px)}
+body[data-venue] .room-sign small{font-size:8px}
+.gd .gd-hero{border-radius:8px;box-shadow:inset 0 1px #ffe7a642,inset 0 -3px #16112388,0 5px 18px #07101955}
+.gd .gd-hero .gd-go{border-radius:4px;background:linear-gradient(#ffe4a5,#e3af67);box-shadow:inset 0 -3px #885239;color:#261828}
+.gd .gd-hero-top{font-family:var(--mono);font-size:11px}
+.gd .gd-vs .gd-team .gd-badge{border-radius:6px;box-shadow:inset 0 0 0 2px #ffffff22,inset 0 -4px #080d1938}
+@media(max-height:540px){body[data-venue] .room-sign>span{display:none}}

@@ -30,13 +30,20 @@ const fake={
     return {cards:n,crewS:!!r.crewS,guards:r.guards.length,take:Math.round(r.take)}; });
   await z(2500);
   await B.screenshot({path:D+'/coop-ow.png'});
+  await B.waitForFunction(()=>CW.view?.g?.length&&CW.ui.positions.has('g0'));
   const target=await B.evaluate(()=>{
     const V=CW.view,cv=document.querySelector('.cw-ov canvas'),r=cv.getBoundingClientRect();
     const unit=Math.min(cv.clientWidth/192,cv.clientHeight/200);
-    const choices=V.g.map(([x,y],i)=>({x:x-(V.D[0]*16+8),y:y-6-(V.D[1]*16+40),i}));
+    const choices=V.g.map((g,i)=>{
+      const {x,y}=CW.ui.positions.get('g'+i);
+      return {x:x-(V.D[0]*16+8),y:y-6-(V.D[1]*16+40),i};
+    });
     const hit=choices.find(g=>Math.abs(g.x)<92&&Math.abs(g.y)<96);
     if(!hit)throw Error('No visible actor');
-    return {x:r.left+r.width/2+hit.x*unit,y:r.top+r.height/2+hit.y*unit,touch:navigator.maxTouchPoints>0};
+    const x=r.left+r.width/2+hit.x*unit,y=r.top+r.height/2+hit.y*unit;
+    const cover=document.elementFromPoint(x,y);
+    if(cover!==cv)throw Error('Feed blocked by '+cover?.className);
+    return {x,y,touch:navigator.maxTouchPoints>0};
   });
   const input=target.touch?B.touchscreen:B.mouse;
   if(target.touch)await input.tap(target.x,target.y);else await input.click(target.x,target.y);

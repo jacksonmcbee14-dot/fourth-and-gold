@@ -22,7 +22,7 @@ function gdHero(lg){
   return `<section class="gd-hero" style="--a:${me.col||'#7a1a20'};--b:${op.col||'#1a2a4a'}">
     <div class="gd-hero-top">${live?`<span class="livebadge">LIVE</span> ${esc(g.clock||'')}`:`📅 ${esc(short(when(g.t,g.tba)))}${g.tv?' · 📺 '+esc(g.tv):''}`}</div>
     <div class="gd-vs"><button class="gd-team" data-a="qb" data-g="${g.id}" data-s="${meA?'a':'h'}" ${ok?'':'disabled'}>${badge(me,1)}<b>${esc(me.name)}</b>${live?`<em>${meA?g.as:g.hs}</em>`:''}</button>
-      <div class="gd-mid">${live?'<i>–</i>':ring(p,pct(p),78,7,'#ffd84a')}</div>
+      <div class="gd-mid">${live?'<i>–</i>':ring(p,'Win',78,7,'#ffd84a')}</div>
       <button class="gd-team" data-a="qb" data-g="${g.id}" data-s="${meA?'h':'a'}" ${ok?'':'disabled'}>${badge(op,1)}<b>${esc(op.name)}</b>${live?`<em>${meA?g.hs:g.as}</em>`:''}</button></div>
     ${ok?`<button class="gd-go" data-a="qb" data-g="${g.id}" data-s="${meA?'a':'h'}">🔥 Bet ${esc(me.name)} · win +${k$(winAt(st,o))}</button>`:''}</section>`; }
 function gdBoost(){ if(typeof boostGame!=='function') return ''; const B=boostGame(); if(!B) return '';

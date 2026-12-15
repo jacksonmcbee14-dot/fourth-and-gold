@@ -1,8 +1,16 @@
 // Headless playtest of the Regulars (NPC relationships + real-game matches). Usage: python3 -m http.server 8765 & node tools/regulars-playtest.cjs [screenshotDir]
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()!=='error')return;
+ const url=m.location().url||'';
+ if(process.env.RESORT_OFFLINE==='1'&&m.text().includes('net::ERR_NAME_NOT_RESOLVED')&&!url.startsWith('http://localhost:8765/')){
+   console.warn('Offline external request',url.split('?')[0]);return;
+ }
+ errs.push('console: '+m.text()+' '+url.split('?')[0])});
 const D=process.argv[2]||'/tmp';
 // Isolate external assets and live feeds. Local game resource failures still surface.
-await p.route('https://**',route=>{
+p.on('requestfailed',r=>{
+ if(r.url().startsWith('http://localhost:8765/')&&['script','stylesheet','image'].includes(r.resourceType()))errs.push('Local asset unavailable: '+r.url());
+});
+await p.route(/^https:\/\//,route=>{
  const css=route.request().resourceType()==='stylesheet';
  return route.fulfill({status:200,contentType:css?'text/css':'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:css?'':'{}'});
 });
