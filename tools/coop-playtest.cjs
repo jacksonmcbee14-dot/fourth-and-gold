@@ -30,8 +30,19 @@ const fake={
     return {cards:n,crewS:!!r.crewS,guards:r.guards.length,take:Math.round(r.take)}; });
   await z(2500);
   await B.screenshot({path:D+'/coop-ow.png'});
-  out.jam=await B.evaluate(async()=>{ const V=CW.view; const cv=document.querySelector('.cw-ov canvas'), r=cv.getBoundingClientRect(); const g=V.g[0], px=(g[0]-(V.D[0]*16+8-96))/192*r.width+r.left, py=(g[1]-6-(V.D[1]*16+40-100))/200*r.height+r.top;
-    cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:px,clientY:py,bubbles:true})); document.querySelector('[data-cw=jam]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); return {sel:CW.sel,status:document.querySelector('.cw-st').textContent}; });
+  const target=await B.evaluate(()=>{
+    const V=CW.view,cv=document.querySelector('.cw-ov canvas'),r=cv.getBoundingClientRect();
+    const unit=Math.min(cv.clientWidth/192,cv.clientHeight/200);
+    const choices=V.g.map(([x,y],i)=>({x:x-(V.D[0]*16+8),y:y-6-(V.D[1]*16+40),i}));
+    const hit=choices.find(g=>Math.abs(g.x)<92&&Math.abs(g.y)<96);
+    if(!hit)throw Error('No visible actor');
+    return {x:r.left+r.width/2+hit.x*unit,y:r.top+r.height/2+hit.y*unit,touch:navigator.maxTouchPoints>0};
+  });
+  const input=target.touch?B.touchscreen:B.mouse;
+  if(target.touch)await input.tap(target.x,target.y);else await input.click(target.x,target.y);
+  out.jam=await B.evaluate(()=>({sel:CW.sel,status:document.querySelector('.cw-st').textContent}));
+  if(out.jam.sel<0)throw Error('Visible actor could not be selected');
+  await B.locator('[data-cw=jam]')[target.touch?'tap':'click']();
   await z(2200); out.jamApplied=await A.evaluate(()=>OPS.run.guards.some(g=>g.jam>0));
   out.lock=await A.evaluate(async()=>{ const r=OPS.run; r.guards.forEach(g=>g.stun=999); GR.me.x=r.obj[0]*16+8; GR.me.y=r.obj[1]*16+15; await new Promise(z=>setTimeout(z,300)); opsDialOpen(r); return {dialBlocked:!r.dial,lock:r.powerLock}; });
   await B.evaluate(()=>document.querySelector('[data-cw=bypass]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))); await z(5500);

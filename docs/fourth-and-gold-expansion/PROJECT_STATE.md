@@ -32,3 +32,7 @@ Casino (slots, roulette, blackjack, video poker, craps, pinball; themes/decks; t
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
 
 Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).
+
+## 2026-12-15 · Visual release candidate
+
+The renderer uses cached scenery and pixel portraits. js/art/activities.js loads before startup. Gameplay still owns positions, wagers and persistent state. The co-op console maps input to the contained image.

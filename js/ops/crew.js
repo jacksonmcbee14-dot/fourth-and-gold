@@ -83,7 +83,13 @@ function cwConsole(){ cwConsoleClose(); const el=document.createElement('div'); 
     +'<div class="cw-say"><button data-cw="say" data-v="go">“Go now”</button><button data-cw="say" data-v="wait">“Hold”</button><button data-cw="say" data-v="help">“I’ve got you”</button></div>';
   document.body.appendChild(el); const cv=el.querySelector('canvas'), x=cv.getContext('2d'); x.imageSmoothingEnabled=false; CW.ui={el,raf:0}; const sm=new Map();
   const cool=(k,s)=>{ const left=(CW.cool[k]||0)-Date.now(); if(left>0){ cwToast('Ready in '+Math.ceil(left/1000)+'s'); return false; } CW.cool[k]=Date.now()+s*1000; return true; };
-  const worldAt=e=>{ const r=cv.getBoundingClientRect(), V=CW.view; if(!V||!V.D) return null; const px=(e.clientX-r.left)/r.width*192, py=(e.clientY-r.top)/r.height*200; return [V.D[0]*16+8-96+px, V.D[1]*16+40-100+py]; };
+  const worldAt=e=>{ const r=cv.getBoundingClientRect(), V=CW.view; if(!V||!V.D) return null; // The feed is object-fit:contain. Ignore the unused side or top bars.
+    const scale=Math.min(cv.clientWidth/cv.width,cv.clientHeight/cv.height);
+    if(!scale)return null;
+    const px=(e.clientX-r.left-r.width/2)/scale+cv.width/2;
+    const py=(e.clientY-r.top-r.height/2)/scale+cv.height/2;
+    if(px<0||py<0||px>=cv.width||py>=cv.height)return null;
+    return [V.D[0]*16+8-96+px, V.D[1]*16+40-100+py]; };
   cv.addEventListener('pointerdown',e=>{ const w=worldAt(e); if(!w) return; const V=CW.view;
     if(CW.arm){ const k=CW.arm; CW.arm=null; cwEmit(k,{x:Math.round(w[0]),y:Math.round(w[1])}); cwToast(k==='lure'?'Noise placed.':'Pinged.'); tone(900,.03,'square',.02); return; }
     let best=-1, bd=14; (V.g||[]).forEach((g,i)=>{ const d=Math.hypot(g[0]-w[0],g[1]-6-w[1]); if(d<bd){ bd=d; best=i; } }); CW.sel=best; if(best>=0) cwToast('Guard '+(best+1)+' selected'); });

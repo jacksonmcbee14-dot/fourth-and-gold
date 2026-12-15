@@ -123,6 +123,18 @@ function resortCabinet(kind){
   for(let y=-8;y<=8;y++){const w=8-Math.abs(y);box(76-w,11+y,w*2+1,1,brass);}
   for(let y=-5;y<=5;y++){const w=5-Math.abs(y);box(76-w,11+y,w*2+1,1,blue);}
   box(75,8,2,6,'#f1dcb1');box(73,10,6,2,'#f1dcb1');
+  // Split the marquee into a mirrored jackpot skyline and a pinball orbit.
+  for(const side of [-1,1])for(let i=0;i<7;i++){
+   const a=76+side*(17+i*7);
+   if(kind==='slots'){
+    const h=4+(i*5)%9;
+    box(a-2,19-h,5,h,shadow);box(a-1,19-h,1,h,brass);
+    for(let j=2;j<h;j+=3)box(a+1,19-h+j,1,1,'#ffda91');
+   }else{
+    const b=11+Math.round(Math.cos(i*.7)*5);
+    box(a-2,b-2,5,5,shadow);box(a-1,b-1,3,3,'#d69283');box(a-1,b-1,1,1,'#fff4cf');
+   }
+  }
   cabinetArt.set(kind,c);return c;
 }
 let slotMarqueeURL;

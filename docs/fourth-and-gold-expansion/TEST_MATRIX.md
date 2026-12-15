@@ -35,3 +35,7 @@
 Fireside Club visual review branch — [asset manifest, compatibility notes, visual tests and comparison captures](../fireside/HANDOFF.md).
 
 Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER.md) and [visual handoff](../visual/HANDOFF.md).
+
+## 2026-12-15 · Visual release candidate
+
+Run Resort browser tests on the branch. Phone uses 390 × 844 with touch and 2x density. Desktop uses 1440 × 900. Crew tests apply update 29 to temporary PGlite players and verify two claims and replay rejection. Other social RPC tests use in-memory doubles. No hosted credentials are needed.

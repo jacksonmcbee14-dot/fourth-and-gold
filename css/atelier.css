@@ -79,3 +79,13 @@ button:focus-visible{outline:2px solid #fce1a7;outline-offset:2px}
 .cas-in[data-venue] .gs-safe-hot:is(:hover,:focus-visible){background:linear-gradient(transparent 40%,#ffd79538);box-shadow:inset 0 -2px #ffd58a}
 #toast{width:max-content;max-width:calc(100vw - 24px);white-space:normal;text-align:center;overflow-wrap:anywhere;line-height:1.35;border-radius:6px}
 @media(max-height:620px){.lg-dialog .activity-strip,.lg-shop .activity-strip{display:none}}
+.cw-ov{background:radial-gradient(ellipse at center,#233a3e,#0c161e 78%)}
+.cw-ov canvas{border-color:#987849;background:#0b141e}
+.cw-ov header,.cw-act,.cw-say{margin-inline:auto;width:min(100%,680px)}
+.cw-ov header button,.cw-act button,.cw-say button{border-radius:4px;min-height:44px}
+@media(max-height:470px) and (min-width:680px){
+ .cw-ov{display:grid;grid-template-columns:1fr minmax(245px,34%);grid-template-rows:auto 1fr auto auto}
+ .cw-ov header{grid-column:1/-1}
+ .cw-ov canvas{grid-row:2/5;height:100%;min-height:0}
+ .cw-msg,.cw-act,.cw-say{grid-column:2}
+}

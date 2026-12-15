@@ -1,6 +1,11 @@
 // Headless playtest of the Regulars (NPC relationships + real-game matches). Usage: python3 -m http.server 8765 & node tools/regulars-playtest.cjs [screenshotDir]
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
 const D=process.argv[2]||'/tmp';
+// Isolate external assets and live feeds. Local game resource failures still surface.
+await p.route('https://**',route=>{
+ const css=route.request().resourceType()==='stylesheet';
+ return route.fulfill({status:200,contentType:css?'text/css':'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:css?'':'{}'});
+});
 await p.goto('http://localhost:8765/');await p.waitForTimeout(2000);
 const out={};
 const z=ms=>p.waitForTimeout(ms);
@@ -35,7 +40,12 @@ out.race=await p.evaluate(async()=>{ const z=ms=>new Promise(r=>setTimeout(r,ms)
 // introductions + favors + invitations
 out.social=await p.evaluate(async()=>{ const z=ms=>new Promise(r=>setTimeout(r,ms)); rgAdj('teddy',{f:30}); const a=RG.actors.get('teddy'); GR.me.x=a.x-14; GR.me.y=a.y; const m=rgMenu(a); const labels=m.actions.map(x=>x.label);
   const intro=m.actions.find(x=>/Introduce me/.test(x.label)); intro&&intro.fn(); await z(300); const metOssie=rgMet('ossie');
-  const nh=m.actions.find(x=>x.label==='Need a hand?'); if(!nh) return {labels,menu:m.title+' '+m.sub,fav:JSON.stringify(S.npc.fav),rel:JSON.stringify(rgRel('teddy'))}; nh.fn(); await z(1200); IX.t.actions[0].fn(); const fav=JSON.stringify(S.npc.fav.teddy);
+  const nh=m.actions.find(x=>x.label==='Need a hand?'); if(!nh) return {labels,menu:m.title+' '+m.sub,fav:JSON.stringify(S.npc.fav),rel:JSON.stringify(rgRel('teddy'))}; nh.fn();
+  for(let i=0;i<40&&IX.t?.sub!=='Favor';i++){
+    GR.me.path=null;GR.me.x=a.x-14;GR.me.y=a.y;await z(75);
+  }
+  if(IX.t?.sub!=='Favor')throw Error('Favor interaction missing');
+  IX.t.actions[0].fn(); const fav=JSON.stringify(S.npc.fav.teddy);
   fgEmit('blackjack',{units:1,bet:tableMin()*2,min:tableMin(),wins:3,losses:0,pushes:0}); const owed=rgRel('teddy').owed;
   const m2=rgMenu(a); const call=m2.actions.find(x=>x.label==='Call in a favor'); call&&call.fn(); await z(300);
   // invitation: force the director

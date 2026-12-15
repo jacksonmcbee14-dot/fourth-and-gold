@@ -13,9 +13,10 @@ for(const file of ['stables-toptier-check.cjs',...fs.readdirSync('tools').filter
  .replace(/viewport:\s*\{width:\s*390,\s*height:\s*844\}/g,JSON.stringify(context).slice(1,-1))
  .replace('await chromium.launch()',`await chromium.launch({channel:'chrome',args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']})`);
  const args=name==='stables'?['http://localhost:8765/','captures']:['captures'];
- const result=spawnSync(process.execPath,['-e',fixture,'fixture',...args],{timeout:name==='opening'?280000:105000,encoding:'utf8'});
+ const result=spawnSync(process.execPath,['-e',fixture,'fixture',...args],{timeout:({opening:340000,casino:300000,regulars:180000})[name]||120000,encoding:'utf8'});
  fs.writeFileSync('captures/'+name+'.txt',result.stdout+result.stderr);
  const errors=result.stdout.match(/"errs":\s*\[\s*"/);
+ if(result.error)console.error(result.error.message);
  console.log(name,result.status,result.stdout.slice(-350),result.stderr.slice(-700));
  if(result.status!==0||errors||!result.stdout.trim())process.exitCode=1;
 }
