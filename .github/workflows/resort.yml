@@ -31,4 +31,3 @@ jobs:
         with:
           name: screens-${{ matrix.screen }}-${{ matrix.suite }}
           path: captures
-

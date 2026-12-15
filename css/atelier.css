@@ -99,3 +99,9 @@ body[data-venue] .room-sign small{font-size:8px}
 .gd .gd-hero-top{font-family:var(--mono);font-size:11px}
 .gd .gd-vs .gd-team .gd-badge{border-radius:6px;box-shadow:inset 0 0 0 2px #ffffff22,inset 0 -4px #080d1938}
 @media(max-height:540px){body[data-venue] .room-sign>span{display:none}}
+.cas-in[data-venue] button.gs-safe-hot>span{
+ display:inline-block;max-width:100%;font:600 clamp(10px,2.8vw,13px)/1.15 var(--sans);
+ padding:3px 6px;color:#ffefcf;background:#101822ed;border-bottom:1px solid var(--gold);
+ box-shadow:0 2px 5px #06091655;pointer-events:none
+}
+.cas-in[data-venue] button.gs-safe-hot:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}

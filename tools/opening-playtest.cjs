@@ -10,7 +10,7 @@ await p.evaluate(ALT=>{ window.BOT={goal:null,skip:true}; setInterval(()=>{ if(!
     const g=BOT.goal&&BOT.goal(); if(!g){ GR.joy=null; return; } const dx=g[0]-GR.me.x, dy=g[1]-GR.me.y, d=Math.hypot(dx,dy); if(BOT.pathT>0){ BOT.pathT--; GR.joy=null; if(!(GR.me.path&&GR.me.path.length)) BOT.pathT=0; return; } GR.joy=d<4?null:{dx:dx/d,dy:dy/d}; const k=(GR.me.x|0)+','+(GR.me.y|0); if(GR.joy&&k===BOT.lastK){ if(++BOT.stuck>12){ BOT.stuck=0; GR.joy=null; wdWalkTo(Math.floor(g[0]/16),Math.floor((g[1]-1)/16)); BOT.pathT=40; BOT.paths=(BOT.paths||0)+1; } } else BOT.stuck=0; BOT.lastK=k; },50); },ALT);
 const res={};
 // fresh-ish player with money, auto first encounter when stepping out back
-await p.evaluate(()=>{ S.bank=5e7; S.howto={}; save(); LG_ACT.enter&&LG_ACT.enter(); });await p.waitForTimeout(1200);
+await p.evaluate(()=>{ S.bank=5e7; S.howto={}; S.daily={day:dayKey(),streak:1}; localStorage.setItem(WELCOME_KEY,'1'); save(); LG_ACT.enter&&LG_ACT.enter(); });await p.waitForTimeout(1200);
 await p.evaluate(()=>{ try{closeModal()}catch(e){} document.querySelectorAll('.lvlup,.xppop').forEach(e=>e.remove()); const n=[...document.querySelectorAll('button')].find(b=>/Not now/.test(b.textContent)); n&&n.click(); goSpot(SPOTS.find(s=>s[0]==='links')); });
 await p.waitForTimeout(1500); res.autoStart=await p.evaluate(()=>!!OPEN.run&&OPEN.run.n===0);
 await p.screenshot({path:D+'/b1.png'});

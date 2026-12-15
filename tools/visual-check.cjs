@@ -15,8 +15,10 @@ for(const file of ['stables-toptier-check.cjs',...fs.readdirSync('tools').filter
  const args=name==='stables'?['http://localhost:8765/','captures']:['captures'];
  const result=spawnSync(process.execPath,['-e',fixture,'fixture',...args],{env:{...process.env,RESORT_OFFLINE:'1'},timeout:({opening:340000,casino:300000,regulars:180000})[name]||120000,encoding:'utf8'});
  fs.writeFileSync('captures/'+name+'.txt',result.stdout+result.stderr);
+ const incomplete=name==='opening'&&((result.stdout.match(/"done":\s*true/g)||[]).length<5);
+ if(incomplete){console.error('Incomplete campaign run');process.exitCode=1}
  const errors=result.stdout.match(/"errs":\s*\[\s*"/);
  if(result.error)console.error(result.error.message);
- console.log(name,result.status,result.stdout.slice(-350),result.stderr.slice(-700));
+ console.log(name,result.status,result.stdout.slice(name==='activity'?-850:-350),result.stderr.slice(-700));
  if(result.status!==0||errors||!result.stdout.trim())process.exitCode=1;
 }

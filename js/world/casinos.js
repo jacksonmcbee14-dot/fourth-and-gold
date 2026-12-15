@@ -116,7 +116,10 @@ function casInterior(id){ ixClose(); grPause(); CAS.inside=id; const V=CAS_VENUE
     drawPerson(ctx,'player',d>.6?'walk'+(t*9|0)%4:'idle0',typeof lodgeLook==='function'?lodgeLook():null,me.x,me.y,me.face); });
   const spots=[{id:'bj',x:18,y:150,w:60,h:36,label:'Blackjack',at:[48,196]},{id:'tour',x:114,y:132,w:60,h:54,label:'Tournaments',at:[144,196]},{id:'bar',x:110,y:48,w:74,h:44,label:'Bar',at:[146,128]}]
     .concat(typeof bizControls==='function'&&bizControls(id)?[{id:'office',x:6,y:240,w:44,h:44,label:'Owner’s office',at:[40,280]}]:[]).concat(reg.map(p=>({id:'reg:'+p.id,x:p.x-9,y:p.y-PERSON_H-10,w:18,h:PERSON_H+12,label:'',at:[p.x+12,p.y]})));
-  spots.forEach(s=>{ const b=document.createElement('button'); b.className='gs-safe-hot'; b.textContent=s.label; b.dataset.cas=s.id; b.style.cssText='left:'+s.x/PW*100+'%;top:'+s.y/PH*100+'%;width:'+s.w/PW*100+'%;height:'+s.h/PH*100+'%'; host.appendChild(b); });
+  spots.forEach(s=>{ const b=document.createElement('button'); b.className='gs-safe-hot'; if(s.label){
+      const name=document.createElement('span');name.textContent=s.label;b.appendChild(name);
+    }else b.setAttribute('aria-label',RGC[s.id.slice(4)].name);
+    b.dataset.cas=s.id; b.style.cssText='left:'+s.x/PW*100+'%;top:'+s.y/PH*100+'%;width:'+s.w/PW*100+'%;height:'+s.h/PH*100+'%'; host.appendChild(b); });
   c.addEventListener('click',ev=>{ const r=c.getBoundingClientRect(), px=(ev.clientX-r.left)/r.width*PW, py=(ev.clientY-r.top)/r.height*PH; if(py>294&&px>70&&px<122){ casLeave(); return; } if(py>=124) walk(px,py); });
   el.addEventListener('click',ev=>{ const b=ev.target.closest('[data-cas]'); if(!b) return; const a=b.dataset.cas; if(a==='exit') return casLeave(); const s=spots.find(z=>z.id===a); if(!s) return; walk(...s.at,()=>casUse(a,id)); });
   CAS.ui={el,loop}; loop.start(); }

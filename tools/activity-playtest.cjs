@@ -10,18 +10,27 @@ const assert=require('node:assert/strict');
   await p.goto('http://localhost:8765/');
   await p.waitForSelector('[data-lg=enter]');
   const shot=async id=>{
-   await p.waitForTimeout(120);
+   await p.waitForTimeout(380);
+   assert.equal(await p.locator('#sheet.on').count(),0,'Unexpected sheet over '+id);
    const state=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
    assert.ok(state[0]<=state[1]+1,id+' overflow '+state);
    await p.screenshot({path:process.argv[2]+'/'+id+'.png'});
    out.push(id);
   };
   await shot('welcome');
+  // Return guest fixture so onboarding and daily rewards cannot obscure the captures.
+  await p.evaluate(()=>{
+   localStorage.setItem(WELCOME_KEY,'1');
+   S.daily={day:dayKey(),streak:1};
+  });
   const enter=p.locator('[data-lg=enter]');
   if(await p.evaluate(()=>navigator.maxTouchPoints))await enter.tap();else await enter.click();
   await p.waitForTimeout(650);
   await p.evaluate(()=>{closeModal();showLabels()});
+  await p.locator('.lg-directory').waitFor({state:'visible'});
   await shot('directory');
+  await p.locator('[data-lg=labels][aria-label="Close directory"]').click();
+  await shot('lodge');
   await p.evaluate(()=>{lodgeHub();openShop('clothes')});
   await shot('store');
   await p.evaluate(()=>{closeShop();openBar()});
@@ -32,6 +41,25 @@ const assert=require('node:assert/strict');
   await shot('range');
   await p.evaluate(()=>{closeRange();phoneOpen()});
   await shot('phone');
+  await p.evaluate(()=>{
+    closeModal();
+    const flags=gsState().deductions;
+    for(let k=0;k<5;k++)flags['openingWin'+k]=true;
+    openGrounds();openingStop();
+  });
+  await shot('grounds');
+  const metrics=await p.evaluate(async()=>{
+   const frames=[];
+   let last=performance.now();
+   for(let i=0;i<60;i++){
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const now=performance.now();frames.push(now-last);last=now;
+   }
+   frames.sort((a,b)=>a-b);
+   return {median:frames[30],p95:frames[56]};
+  });
+  console.log('Grounds frame times (ms)',metrics);
+  await p.evaluate(()=>closeGrounds());
   const counts=await p.evaluate(()=>{
    closeModal();lodgeHide();
    const marshes=HU_MARSH.map((_,i)=>{HUNT.m=i;return huPaint().width});

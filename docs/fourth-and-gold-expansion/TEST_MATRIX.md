@@ -39,3 +39,5 @@ Casino circuit and resort art expansion — [coverage tracker](../visual/TRACKER
 ## 2026-12-15 · Visual release candidate
 
 Run Resort browser tests on the branch. Phone uses 390 × 844 with touch and 2x density. Desktop uses 1440 × 900. Crew tests apply update 29 to temporary PGlite players and verify two claims and replay rejection. Other social RPC tests use in-memory doubles. No hosted credentials are needed.
+
+The phone and desktop matrix passed on 8f3641e, including the SQL crew test and actual touch or mouse selection. The next capture pass uses a returning guest so profile and daily dialogs cannot cover the tested view. The runner also checks all five campaign completion flags and samples 60 frames in the Grounds. Browser timing measures the hosted runner, not physical hardware.
