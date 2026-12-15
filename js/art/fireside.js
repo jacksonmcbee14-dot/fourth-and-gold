@@ -18,7 +18,7 @@ const Fireside = (() => {
       box(a-4,b-5,8,5,'#975d42');box(a-5,b-6,10,2,gold);
       for(let i=0;i<38;i++){const dx=Math.floor(random()*15)-7,dy=Math.floor(random()*9);line(a,b-7,a+dx,b-8-dy,['#16382e','#315942','#59805a'][i%3]);}
     };
-    draw({x,box,line,diamond,frame,pot,random}); cache.set(key,c); return c;
+    draw({x,box,line,diamond,frame,pot,random}); if(key==='room') Atelier.room(c,key); cache.set(key,c); return c;
   }
   function gallery(){return paint('gallery',192,120,({box,line,frame,diamond,random})=>{
     box(0,0,192,120,'#503128');

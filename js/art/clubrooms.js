@@ -60,7 +60,7 @@ const Clubrooms = (() => {
     for(const a of [48,144]){oval(a,173,32,16,dark);oval(a,168,32,16,trim);oval(a,167,30,14,'#244b43');oval(a,167,24,10,'#42675a');oval(a,167,23,9,'#254e45');for(let k=-1;k<=1;k++){box(a+k*8,169,4,5,'#ebdcc0');box(a+k*8+1,170,1,2,'#995c50');}}
     for(let i=0;i<4;i++){const y=200+i*22;box(175,y,16,19,dark);frame(176,y+1,14,14,trim);box(178,y+3,10,7,'#47646b');for(let k=0;k<3;k++)box(179+k*3,y+5,2,3,'#d4bd8a');box(178,y+15,8,2,accent);}
     box(77,297,38,23,dark);frame(79,299,34,19,trim);ptext(x,'EXIT',87,305,'#f3e2bf');
-    plates.set(id,c);return c;
+    Atelier.room(c,id);plates.set(id,c);return c;
   }
   function wallURL(id){if(!urls.has(id)){const c=document.createElement('canvas');c.width=192;c.height=76;c.getContext('2d').drawImage(plate(id),0,0);urls.set(id,c.toDataURL());}return urls.get(id);}
   return {plate,wallURL,has:id=>Object.hasOwn(styles,id)};

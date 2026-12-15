@@ -20,7 +20,7 @@ function prng(seed){let a=seed|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 /* ---------- People: one pixel template, recoloured per person (paper-doll) ---------- */
 const BODY_TOP=[
   "............", "............", "............",           // 3 spare rows for hats (wardrobe, later pass)
-  "....hhhh....", "...hhhhhh...", "...hssssh...", "...skssks...", "...ssssss...", "....ssss....",
+  "...hhhhh....", "..hhhhhhhh..", "..hhhssssh..", "..hsskssks..", "...ssssss...", "....ssss....",
 ];
 const TORSO={
   idle:  ["...wwwwww...","..cwwccccc..",".cccccbcccc.",".cccccbcccc.",".cccccbcccc.",".sccccbcccs.","..ccccbccc..","..CCCCCCCC.."],
@@ -52,6 +52,23 @@ function personSprite(who,frame,colors){
   const pal=Object.assign({},PEOPLE[who]||PEOPLE.player,colors||{});
   const [t,l]=PFRAMES[frame]||PFRAMES.idle0;
   const rows=BODY_TOP.map((r,i)=>frame==='idle1'&&i===6?r.replace(/k/g,'s'):r).concat(TORSO[t],LEGS[l]);
+  // Pose-specific tailoring keeps the twelve-pixel wardrobe grid.
+  if(who==='merchant'){rows[3]='....hhhh....';rows[7]='..hhsssshh..';rows[8]='...hhhhhh...'}
+  if(who==='bartender'){rows[3]='...hhhhhh...';rows[8]='....shhhs...'}
+  if(t==='idle'||t.startsWith('swing')){
+    rows[9]='...CwwwwC...';
+    rows[10]=who==='bartender'?'..cbwwwwbc..':'..CcCwwCcC..';
+    rows[11]='.ccCcCbCccc.';
+    rows[12]='.ccCccbccCc.';
+    rows[15]='..CcccbccC..';
+    rows[16]='..CCCbbCCC..';
+  }
+  if(frame==='walk2')rows[19]='..oo....pp..';
+  if(frame==='walk0')rows[19]='..pp....oo..';
+  if(frame==='walk1'||frame==='walk3'){
+    for(let i=16;i>3;i--)rows[i]=rows[i-1];
+    rows[3]='............';
+  }
   const c=document.createElement('canvas'); c.width=12; c.height=rows.length; const x=c.getContext('2d');
   rows.forEach((r,y)=>[...r].forEach((ch,xx)=>{ if(ch!=='.'&&pal[ch]){ x.fillStyle=pal[ch]; x.fillRect(xx,y,1,1); } }));
   // Subtle directional shading only on opaque sprite pixels; outfits and gear remain unchanged.
@@ -64,6 +81,7 @@ function personSprite(who,frame,colors){
   x.fillStyle='rgba(48,22,31,.28)';
   for(const [a,b] of [[7,4],[8,5],[7,7],[6,8],[8,12],[8,13],[7,18]]) x.fillRect(a,b,1,1);
   x.globalCompositeOperation='source-over';
+  if(who==='bartender'){rect(x,4,9,2,2,pal.b);rect(x,7,9,2,2,pal.b)}
   if(colors&&colors._gear&&typeof drawGear==='function') drawGear(x,colors._gear,frame);   // hats, glasses, watch, carried item (js/lodge/shop.js)
   return SPR_CACHE[key]=c;
 }

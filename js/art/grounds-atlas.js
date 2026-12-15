@@ -2,7 +2,7 @@
 function paintGroundsLandmark(ctx,o,X,Y){
   const w=o.w*16,h=o.h*16,door=(o.door[0]-o.x)*16+8;
   const region=REG[o.reg], stone='#a69b87', wood='#735443', cream='#d6cab1', gold='#d3af70', dark='#34363a';
-  const roof={ridge:'#657783',springs:'#708492',summit:'#494557',caves:'#49465a',orchard:'#77585d',cove:'#58757b'}[region.id]||'#416058';
+  const roof=({links:'#315959',ridge:'#4b5d74',lakes:'#336474',birch:'#7b6144',frost:'#839eaf',steam:'#497f81',canyon:'#995449',grotto:'#574275',sakura:'#a55667',dunes:'#a56741',skyline:'#414469'})[o.course]||{ridge:'#657783',springs:'#708492',summit:'#494557',caves:'#49465a',orchard:'#77585d',cove:'#58757b'}[region.id]||'#416058';
   ctx.save();ctx.translate(X,Y);
   const r=(a,b,c,d,col)=>rect(ctx,a,b,c,d,col);
   const line=(a,b,c,d,col)=>{const n=Math.max(1,Math.abs(c-a),Math.abs(d-b));for(let i=0;i<=n;i++)r(Math.round(a+(c-a)*i/n),Math.round(b+(d-b)*i/n),1,1,col);};
@@ -69,6 +69,7 @@ function paintGroundsPath(x,X,Y,R,v){
   }
 }
 function paintHQArchitecture(x){
+  for(let i=0;i<14;i++){rect(x,80,121+i*14,33,12,"#20303a6e");rect(x,82,121+i*14,28,1,"#dca56868");}
   const b=(a,y,w,h,col)=>rect(x,a,y,w,h,col);
   for(let y=4;y<108;y+=7)for(let a=-12;a<192;a+=24){
     const dx=a+(y%2?12:0);b(dx,y,23,6,'#414b4c');b(dx+1,y,19,1,'#586261');
@@ -79,6 +80,7 @@ function paintHQArchitecture(x){
   for(let i=0;i<50;i++){const a=120+(i*13)%49,y=35+(i*7)%24;b(a,y,2+i%4,1,'#779385');}
   for(let i=0;i<28;i++)b(123+i,58-Math.floor(i/2),2,1,'#d2b483');
   for(const [a,y] of [[125,56],[138,49],[149,44]])b(a,y,2,2,'#d89a77');
+  for(const a of [42,145])Atelier.lamp(x,a,16,47,"#fbe3a352");
   for(let y=121;y<320;y+=7){b(78,y,1,5,'#a39476');b(113,y,1,5,'#a39476');}
 }
 

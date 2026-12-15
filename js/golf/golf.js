@@ -107,6 +107,8 @@ const toW=(X,Y,cam=GOLF.cam)=>[cam.cx+(X-PW/2)/cam.s, cam.cy-(Y-PH/2)/cam.s];
 function paintCourse(){
   const H=GOLF.H, cam=GOLF.cam, P=GPAL[SEASON.id]||GPAL.holiday;
   const c=document.createElement('canvas'); c.width=PW; c.height=PH; const x=c.getContext('2d');
+  const course=GOLF.o?.course;
+  const species={birch:'willow',frost:'snowpine',steam:'snowpine',canyon:'jungle',grotto:'crystal',sakura:'blossom',dunes:'palm',skyline:'deadpine',lakes:'oak',ridge:'pine'}[course];
   const img=x.createImageData(PW,PH), D=img.data, hex={};
   const rgb=h=>hex[h]||(hex[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
   const KIND=['rough','fair','tee','green','sand','water','oob'], T=new Uint8Array(PW*PH);
@@ -147,9 +149,10 @@ function paintCourse(){
   for(const t of [...H.trees].sort((a,b)=>b[1]-a[1])){ const [X,Y]=toS(t[0],t[1],cam), r=t[2]*cam.s;
     x.fillStyle='rgba(0,0,0,.18)'; x.beginPath(); x.ellipse(X+r*.3,Y+r*.25,r*.8,r*.35,0,0,7); x.fill();
     rect(x,X-Math.max(1,r*.12),Y-r*.2,Math.max(2,r*.24),r*.45,'#4a3220');
-    const layers=3; for(let i=0;i<layers;i++){ const w=r*(1-i*.28), top=Y-r*.25-i*r*.42-r*.5;
-      for(let yy=0;yy<r*.6;yy++){ const ww=w*(yy/(r*.6)); rect(x,X-ww,top+yy,ww*2,1,P.leaf[(i+yy)%2?0:1]); }
-      rect(x,X-w*.6,top+r*.55,w*.3,1,P.tip);rect(x,X-w*.45,top+r*.42,Math.max(1,w*.15),1,P.tip); }
+    x.save();x.translate(Math.round(X),Math.round(Y+r*.26));
+    x.imageSmoothingEnabled=false;x.scale(r/10,r/14);
+    Atelier.tree(x,-8,-14,species||(SEASON.snow?'snowpine':SEASON.id==='spring'?'blossom':'pine'),Math.abs(Math.round(t[0]*7+t[1])));
+    x.restore();
   }
   return c;
 }

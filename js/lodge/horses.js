@@ -104,7 +104,7 @@ function hrFinish(R){ R.phase='done'; const H=S.horse; const order=R.finish.conc
     <div class="gf-row"><button class="lg-btn lg-gold" data-hr="${R.practice?'practice':'race'}" data-v="${R.track}">AGAIN</button><button class="lg-btn" data-hr="tab" data-v="horse">STABLE</button></div>`);
   HR.race=null; hrBar(); }
 function hrDraw(t,dt){ const x=HR.ctx, R=HR.race;
-  if(!R){ rect(x,0,0,PW,PH,'#7fb0d8'); rect(x,0,200,PW,120,'#4a9a42'); for(let i=0;i<PW;i+=24){ rect(x,i,186,2,16,'#f3ead8'); } rect(x,0,186,PW,2,'#f3ead8'); rect(x,20,120,50,66,'#9a2a35'); rect(x,16,112,58,10,'#6b3a1f'); rect(x,36,150,18,36,'#3a1a10');
+  if(!R){ x.drawImage(paddock(),0,0);
     if(S.horse) drawHorse(x,S.horse,130,236,(t*2|0)%2,3,S.horse.silk,t); else ptext(x,'BUY A HORSE!',56,230,'#ffffff'); return; }
   hrRun(R,dt); const T=HTRACKS[R.track], me=R.field[0], cam=me.pos;
   rect(x,0,0,PW,110,T.sky); for(let i=0;i<5;i++){ const cx=((i*61-cam*.1)%240+240)%240-20; rect(x,cx,30+i*7,26,6,'#ffffff'); rect(x,cx+4,26+i*7,16,5,'#ffffff'); }
@@ -113,6 +113,8 @@ function hrDraw(t,dt){ const x=HR.ctx, R=HR.race;
     for(let yy=peak;yy<91;yy++){const w=(yy-peak)*.9;rect(x,mx-w,yy,w*2+1,1,R.track==='snow'?'#a1b6c3':'#557e8c');}
     if(R.track==='snow')for(let yy=peak;yy<peak+9;yy++)rect(x,mx-(yy-peak)*.85,yy,(yy-peak)*1.7+1,1,'#e9edf0');}
   rect(x,0,90,PW,20,'#2a6a2a'); for(let i=0;i<10;i++){ const sx=((i*40-cam*.3)%400+400)%400-20; rect(x,sx,94,24,16,'#3a8a3a'); }
+  const species=({petal:'blossom',glacier:'snowpine',snow:'snowpine',bog:'willow',sands:'palm',meadow:'oak'})[R.track]||'pine';
+  for(let i=0;i<14;i++)Atelier.tree(x,Math.round((i*18-cam*.14%252+252)%252)-26,76,species,i);
   for(let bx=-30;bx<PW+40;bx+=44){const sx=bx-((cam*.2)%44);rect(x,sx,79,36,19,'#4a3020');rect(x,sx-2,76,40,4,'#bda575');
     for(let j=0;j<8;j++){const xx=sx+3+j*4;rect(x,xx,83,2,3,['#c9ad69','#a75939','#d9d4bd','#596f87'][j%4]);rect(x,xx,86,2,5,'#352d29');}
     rect(x,sx+17,66,1,10,'#efe5cf');rect(x,sx+18,66,7,4,'#b13b36');}

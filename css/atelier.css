@@ -1,0 +1,52 @@
+/* Evening at the lodge. Shared materials, retaining each game's own layout. */
+:root {
+ --bg:#0d191f;--bg2:#162830;--panel:#19262a;--panel2:#243639;
+ --gold:#e3b671;--gold2:#ffdfab;--goldd:#a37644;--text:#f9efda;
+ --muted:#c1baab;--dimtext:#b5aea0;--line:#efca8629;--line2:#efca8659;
+ --cran:#87394a;--cran2:#ab4a55;--win:#70d6a7;--r:8px;
+ --serif:"Instrument Serif","Iowan Old Style",Georgia,serif;
+ --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --mono:"SFMono-Regular",Consolas,monospace;
+ --enamel:linear-gradient(165deg,#24393afc,#111f29fc 68%,#17232bf9);
+ --bevel:inset 0 1px #ffe8bc22,inset 0 -2px #03081377,0 4px 11px #02080e44;
+}
+body{font-variant-numeric:tabular-nums}
+body .lodge[data-mode],body .grounds{background:radial-gradient(ellipse at 50% 35%,#30454a,#121b27 48%,#090f18 82%)}
+.lodge .lg-title{font:400 clamp(24px,min(11vw,5.8vh),49px)/.88 var(--serif);letter-spacing:.09em;text-shadow:0 2px #382337,0 3px 12px #070d1a;color:#fff1cc}
+.lodge .lg-title span{color:var(--gold);font-style:italic}
+.lg-title:after{content:"";display:block;margin:10px auto;width:38%;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.lg-hud,.gr-top{background:linear-gradient(#0c1624b8,transparent)}
+.lg-bottom{background:linear-gradient(transparent,#0c1624d9)}
+.lodge .lg-btn,.golf .lg-btn,.gr-top .gr-back,.wd-btns button,.lg-directory-list button,.wd-dest-btn,.lg-tab,.hp-tab,.resort-phone .ph-tabs button{
+ border-radius:5px;border:1px solid var(--line2);background:var(--enamel);color:var(--text);box-shadow:var(--bevel);font-family:var(--sans)
+}
+.lodge .lg-btn.lg-gold,.golf .lg-btn.lg-gold,.lg-tab.on,.hp-tab.on,.resort-phone .ph-tabs button.on,.gr-act.on{
+ background:linear-gradient(#ffe1a4,#e2ad66);color:#241d21;border-color:#ffde9b;box-shadow:inset 0 -3px #9a673c,0 3px 10px #120f1955;text-shadow:none
+}
+.lg-choice .lg-btn{letter-spacing:.035em;min-height:44px}
+.lodge .lg-bank,.gr-zone small,.lg-lvl,.bank .mono{font-family:var(--mono);letter-spacing:.02em;color:#ffe3a4}
+.gr-zone b{letter-spacing:.025em;text-shadow:0 2px 3px #081227}
+.gr-zone small{text-shadow:0 1px 3px #000,0 0 6px #000}
+.lg-labels .lg-directory,.lg-tray,.sheet,.resort-phone,.tabbar,.lg-dlg{
+ background:var(--enamel);border:1px solid var(--line2);border-radius:10px;box-shadow:inset 0 0 0 3px #102029, inset 0 0 0 4px #e4bc7222,0 12px 44px #05091288
+}
+.lg-directory-list button[data-spot]{padding-left:34px;border-left:2px solid var(--gold);overflow-wrap:anywhere}
+.lg-directory-list svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);fill:var(--gold2);width:18px;height:18px}
+.lg-directory-list [data-spot] span{color:var(--muted)}
+.lg-directory-list button[data-spot=links],.lg-directory-list button[data-spot=league]{border-left-color:#7ac9b0}
+.lg-directory-list button[data-spot=wheel],.lg-directory-list button[data-spot=fireside]{border-left-color:#ee927a}
+.lg-item,.rg-card,.lg-set,.hp-tile,.mk-row,.gu-row,.rg-game,.card{
+ border-radius:7px;border-color:var(--line2);box-shadow:inset 0 1px #ffe9bd13,0 3px 10px #09131b26
+}
+.resort-phone .ph-tabs{overflow-x:auto;scrollbar-width:thin}
+.resort-phone .ph-tabs button{flex:1 0 auto;padding-inline:10px}
+.tabbar button.on{border-radius:5px;color:var(--gold2);background:#ffc57915;box-shadow:inset 0 -2px var(--gold)}
+button:focus-visible{outline:2px solid #fce1a7;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+ .lg-directory,.ph-body,.lg-choice .lg-btn,.lg-dlg,.gr-act.on{animation:fg-enter .24s ease-out both}
+ @keyframes fg-enter{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+ .lg-btn,.wd-btns button,.lg-directory-list button,.lg-item{transition:filter .13s,scale .13s}
+ :is(.lg-btn,.wd-btns button,.lg-directory-list button,.lg-item):active{scale:.97;filter:brightness(1.23)}
+}
+@media(max-width:365px){.lg-directory-list button[data-spot]{padding-left:25px}.lg-directory-list svg{width:13px;left:5px}.wd-btns{gap:3px}}
+.office-view{display:block;width:100%;height:auto;max-height:17vh;object-fit:cover;object-position:center 45%;image-rendering:pixelated;border-bottom:2px solid var(--gold);margin-bottom:12px}

@@ -40,7 +40,7 @@ function bizSell(v,n){ const b=bizS()[v]; n=Math.min(n,b.shares); if(n<=0) retur
 function bizOffice(v){ const b=bizS()[v], own=b.shares>=51, P=BIZ_PRICE[v], ev=bizEvent(v);
   const orgCtl=bizOrgShares(v)>=51; if(!own&&orgCtl){ phoneOpen('biz'); return; }
   const act=(label,a,cost,dis)=>'<button class="btn wide '+(dis?'':'gold')+'" data-a="bizDo" data-v="'+v+'" data-k="'+a+'" '+(dis||S.bank<cost?'disabled':'')+'>'+esc(label)+(cost?' · '+esc(k$(cost)):'')+'</button>';
-  modal('<div class="fgm-k">Owner’s office · '+esc(CAS_VENUE[v].name)+'</div><p class="muted" style="text-align:center">You hold '+b.shares+'/100 shares · today’s profit '+esc(k$(bizDaily(v)))+' for you'+(b.handsDay===dayKey()&&b.hands?' (incl. '+Math.min(30,b.hands)+'% turnover from your hands)':'')+'</p>'
+  modal('<img class="office-view" alt="" src="'+Clubrooms.wallURL(v)+'"><div class="fgm-k">Owner’s office · '+esc(CAS_VENUE[v].name)+'</div><p class="muted" style="text-align:center">You hold '+b.shares+'/100 shares · today’s profit '+esc(k$(bizDaily(v)))+' for you'+(b.handsDay===dayKey()&&b.hands?' (incl. '+Math.min(30,b.hands)+'% turnover from your hands)':'')+'</p>'
     +'<div class="fgm-row" style="flex-direction:column;gap:8px">'
     +act(b.policy==='open'?'Make it members-only again (−revenue, quieter)':'Open the doors to the public (+20% revenue)','policy',0)
     +act(b.staff<3?'Hire '+['a dealer','a doorman','a floor host'][b.staff]+' (+10% revenue)':'Fully staffed','staff',5*P,b.staff>=3)

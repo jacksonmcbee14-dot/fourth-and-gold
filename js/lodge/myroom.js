@@ -70,7 +70,7 @@ function drawRoomStatic(){
   // stairs down
   const D=ROOM_STAIRS; rect(x,D.x,D.y,D.w,D.h,LP.ink); for(let i=0;i<4;i++) rect(x,D.x,D.y+6+i*10,D.w-i*8,3,LP.wal4); rect(x,D.x+D.w-2,D.y-10,2,D.h+10,LP.brass1); rect(x,D.x,D.y-10,D.w,2,LP.brass1);
   ptext(x,'DOWN',6,D.y-8,LP.brass2);
-  return ROOM_BG=c;
+  return ROOM_BG=Atelier.room(c,'suite');
 }
 const placed=()=> (Array.isArray(S.lodge.room)?S.lodge.room:[]).filter(p=>p&&ITEM[p.id]&&owns(p.id)); // Rendering must never prune a saved layout.
 function clampDecor(it,x,y){

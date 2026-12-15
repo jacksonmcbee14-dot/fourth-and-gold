@@ -46,7 +46,9 @@ function casDrawB(x,id,X,Y,t){ const s=casSpots()[id], V=CAS_VENUE[id], [c1,c2,a
   else if(id==='midnight'){ x.fillStyle=c1; x.fillRect(X,Y+10,w,h-10); x.fillStyle=c2; x.fillRect(X-2,Y+4,w+4,8); x.globalAlpha=.5+.5*Math.sin(t*4); x.fillStyle=acc; x.fillRect(X,Y+12,w,1); x.fillRect(X,Y+h-1,w,1); x.globalAlpha=1;
     for(let k=0;k<5;k++){ x.fillStyle=Math.sin(t*2+k)>.3?'#e0c0ff':'#5a3a8a'; x.fillRect(X+6+k*8,Y+20,2,2); } x.fillStyle='#000'; x.fillRect(X+D+3,Y+h-12,10,12); x.fillStyle=acc; x.fillRect(X+D+3,Y+h-12,10,1); ptext(x,'♠',X+w/2-2,Y+26,acc); }
   else if(id==='cellar'){ x.fillStyle='#4a3420'; x.fillRect(X+2,Y+5,12,9); x.fillStyle='#6a4a2a'; for(let k=0;k<4;k++) x.fillRect(X+2,Y+5+k*2+1,12,1); x.fillStyle='#8a8a90'; x.fillRect(X+7,Y+8,2,3);
-    if(Math.sin(t*2)>.5){ x.fillStyle='#ffd84a'; x.fillRect(X+12,Y+3,1,1); } } }
+    if(Math.sin(t*2)>.5){ x.fillStyle='#ffd84a'; x.fillRect(X+12,Y+3,1,1); } }
+  venueTrim(x,id,X,Y,w,h,D,t);
+}
 function casGlint(x,X,Y,t){ if(Math.sin(t*3)>.6){ x.fillStyle='#fff6c0'; x.fillRect(X+7,Y+6,1,4); x.fillRect(X+5,Y+8,5,1); } }
 if(typeof storyGroundDraw==='function'){ const _sgdCas=storyGroundDraw; storyGroundDraw=function(ctx,t,cx,cy,VW,VH){ const C=btCasino(), S2=casSpots(), me=GR.me, night=wdDay(t).label==='Night'||wdDay(t).label==='Dusk';
   for(const [id,s] of Object.entries(S2)){ if(id==='lodge') continue; const X=s.x*16-cx, Y=s.y*16-cy; if(X<-80||Y<-80||X>VW+20||Y>VH+20) continue;

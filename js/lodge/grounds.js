@@ -104,14 +104,8 @@ function wdTile(x,X,Y,t,R,vv,nb){ const g=R.g, rnd=k=>(Math.imul(vv+1,(k+3)*2654
     case T_.REED: if(nb.wet) water(R.w[0],R.w[1]); else ground(); for(let k=0;k<4;k++){ const rx=X+2+rnd(k)%12, ry=Y+3+rnd(k+1)%5; x.fillStyle='#6a7a2a'; x.fillRect(rx,ry+2,1,8); x.fillStyle='#5a3a1a'; x.fillRect(rx,ry,1,3); } break;
     case T_.ROCK: ground(); x.fillStyle='#5a5a66'; x.fillRect(X+3,Y+6,10,8); x.fillRect(X+4,Y+5,8,1); x.fillStyle='#8a8a98'; x.fillRect(X+4,Y+6,5,3); x.fillStyle='#b8b8c6'; x.fillRect(X+5,Y+6,2,1); x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(X+3,Y+14,10,1); break;
     case T_.WALL: x.fillStyle='#2a1c3c'; x.fillRect(X,Y,16,16); x.fillStyle='#3c2a54'; for(let k=0;k<16;k+=4) x.fillRect(X+((k/4)%2?0:4),Y+k,8,3); x.fillStyle='#5a4278'; x.fillRect(X,Y,16,1); if(vv%4===0){ px(x,X+rnd(1),Y+rnd(2),'#7af0ff'); px(x,X+Math.min(15,rnd(1)+1),Y+rnd(2),'#ff7ae0'); } break;
-    case T_.TREE: if(R.id==='cove'){ x.fillStyle='#ecd6a0'; x.fillRect(X,Y,16,16); } else ground(); wdTree(x,X,Y,R.tree,vv); break;
+    case T_.TREE: if(R.id==='cove'){ x.fillStyle='#ecd6a0'; x.fillRect(X,Y,16,16); } else ground();  break;
   } }
-function wdTree(x,X,Y,type,vv){ x.fillStyle='rgba(0,0,0,.25)'; x.fillRect(X+3,Y+14,10,2);
-  if(type==='pine'||type==='snowpine'||type==='deadpine') paintGroundsConifer(x,X,Y,type,vv);
-  else if(type==='oak'||type==='blossom'||type==='jungle') resortBroadleaf(x,X,Y,type,vv);
-  else if(type==='palm'){ x.fillStyle='#8a5a2a'; for(let k=0;k<10;k++) x.fillRect(X+7+Math.round(Math.sin(k*.3)*1.5),Y+5+k,2,1); x.fillStyle='#2a8a3a'; for(const [a,b,w] of [[2,4,5],[9,4,5],[4,2,8],[1,6,3],[12,6,3]]) x.fillRect(X+a,Y+b,w,2); px(x,X+7,Y+6,'#6a3a1a'); px(x,X+9,Y+6,'#6a3a1a'); }
-  else if(type==='willow'){ x.fillStyle='#4a3a28'; x.fillRect(X+7,Y+9,2,6); x.fillStyle='#4a6a2a'; x.fillRect(X+3,Y+2,10,5); x.fillStyle='#6a8a3a'; for(let k=0;k<6;k++) x.fillRect(X+2+k*2,Y+4,1,6+((vv+k)%4)); x.fillStyle='#8aaa4a'; x.fillRect(X+5,Y+2,5,1); }
-  else if(type==='crystal'){ for(const [a,h,c,c2] of [[4,9,'#3ad0f0','#bff6ff'],[8,12,'#c05ae0','#ffc0ff'],[11,7,'#3ad0f0','#bff6ff']]){ x.fillStyle=c; x.fillRect(X+a,Y+15-h,3,h); x.fillStyle=c2; x.fillRect(X+a,Y+15-h,1,h-1); px(x,X+a+1,Y+14-h,c2); } } }
 function wdBld(x,o,X,Y){
   if(o.k==='home') x.drawImage(Fireside.exterior(),X,Y);
   else paintGroundsLandmark(x,o,X,Y);
@@ -123,11 +117,17 @@ function wdChunk(cx,cy){ const key=cx+','+cy+':'+wdStars(); let c=WC.get(key); i
   for(let ty=Y0;ty<Y0+CH&&ty<H;ty++) for(let tx=X0;tx<X0+CH&&tx<W;tx++){ const i=Wd.I(tx,ty), t=Wd.map[i], R=REG[Wd.reg[i]], at=(a,b)=>{ const xx=tx+a, yy=ty+b; return xx<0||yy<0||xx>=W||yy>=H?T_.G:Wd.map[Wd.I(xx,yy)]; };
     const nb=[!wet(at(0,-1))&&at(0,-1)!==T_.REED,!wet(at(1,0))&&at(1,0)!==T_.REED,!wet(at(0,1))&&at(0,1)!==T_.REED,!wet(at(-1,0))&&at(-1,0)!==T_.REED]; nb.wet=wet(at(1,0))||wet(at(-1,0))||wet(at(0,1))||wet(at(0,-1));
     wdTile(x,(tx-X0)*T,(ty-Y0)*T,t,R,Wd.v[i],nb);
+    Atelier.tile(x,(tx-X0)*T,(ty-Y0)*T,t,R,Wd.v[i],tx,ty,at);
     const lodge=Wd.L[0];
     const fringe=Math.min(tx-lodge.x+2,lodge.x+lodge.w+1-tx,ty-lodge.y+1,lodge.y+lodge.h+3-ty);
     if(fringe>=0)
       Fireside.court(x,(tx-X0)*T,(ty-Y0)*T,t,Wd.v[i],[at(0,-1),at(1,0),at(0,1),at(-1,0)],fringe); }
-  for(const o of Wd.L){ const X=(o.x-X0)*T, Y=(o.y-Y0)*T; if(X>T*CH+40||Y>T*CH+40||X+o.w*T<-40||Y+o.h*T<-60) continue; wdBld(x,o,X,Y); }
+  // Bleed tree crowns across cache boundaries, in depth order.
+  for(let ty=Y0;ty<Math.min(H,Y0+CH+2);ty++)for(let tx=Math.max(0,X0-1);tx<Math.min(W,X0+CH+1);tx++){
+    const i=Wd.I(tx,ty);
+    if(Wd.map[i]===T_.TREE)Atelier.tree(x,(tx-X0)*T,(ty-Y0)*T,REG[Wd.reg[i]].tree,Wd.v[i]);
+  }
+  for(const o of Wd.L){ const X=(o.x-X0)*T, Y=(o.y-Y0)*T; if(X>T*CH+40||Y>T*CH+40||X+o.w*T<-40||Y+o.h*T<-60) continue; wdBld(x,o,X,Y); Atelier.facade(x,o,X,Y); }
   for(let ty=Y0;ty<Y0+CH&&ty<H;ty++) for(let tx=X0;tx<X0+CH&&tx<W;tx++){ const ri=Wd.reg[Wd.I(tx,ty)]; if(regOpen(ri)) continue; x.fillStyle='rgba(12,10,26,.8)'; x.fillRect((tx-X0)*T,(ty-Y0)*T,T,T); if(Wd.v[Wd.I(tx,ty)]%7===0){ x.fillStyle='rgba(180,180,220,.12)'; x.fillRect((tx-X0)*T+2,(ty-Y0)*T+6,10,3); } }
   REG.forEach((R,ri)=>{ if(regOpen(ri)) return; const [ax,ay]=R.at; if(ax>=X0&&ax<X0+CH&&ay>=Y0&&ay<Y0+CH){ const lx=(ax-X0)*T, ly=(ay-Y0)*T, s='STAR '+R.stars, n=R.name.toUpperCase(); ptext(x,s,lx-ptextW(s)/2,ly,'#ffd84a'); ptext(x,n,lx-ptextW(n)/2,ly+8,'#c8c0e0'); } });
   WC.set(key,c); if(WC.size>48) WC.delete(WC.keys().next().value); return c; }
@@ -165,10 +165,15 @@ function wdFree(px,py){ for(const [ox,oy] of [[-4,-1],[4,-1],[-4,-5],[4,-5]]) if
 function wdDay(t){const phase=(Date.now()/720000)%1;return {light:Math.cos((phase-.5)*Math.PI*2),label:phase<.25?'Dawn':phase<.65?'Day':phase<.8?'Dusk':'Night'};}
 function wdLife(x,t,cx,cy,Wd,VW,VH){
   for(let i=0;i<Wd.L.length;i++){const o=Wd.L[i];if(!regOpen(o.reg)||!['home','golf','track','stables','dogpark','lookout','soak'].includes(o.k))continue;
-    const [dx,dy]=o.door, phase=(t*.18+i*.37)%2, tx=dx+(phase<1?-1:1),ty=dy;
-    const ok=wdPass(tx,ty), px=(ok?tx:dx)*16+8+Math.round(Math.sin(t*.8+i)*3)-cx,py=dy*16+14-cy;
+    const [dx,dy]=o.door, phase=t*.76+i*2.3, side=Math.sin(phase);
+    const direction=wdPass(dx+1,dy)?1:wdPass(dx-1,dy)?-1:0;
+    if(!direction)continue;
+    const px=dx*16+8+direction*16+Math.round(side*5)-cx,py=dy*16+14-cy;
+    if(Math.hypot(GR.me.x-cx-px,GR.me.y-cy-py)<11)continue;
     if(px<0||py<0||px>VW||py>VH)continue;
-    drawPerson(x,i%2?'merchant':'bartender','idle'+(Math.sin(t*.8+i)>.97?1:0),null,px,py,i%2?1:-1);
+    const step=Math.abs(Math.cos(phase))>.32;
+    const frame=step?'walk'+((t*5+i|0)%4):'idle'+(Math.sin(t*3+i)>.96?1:0);
+    drawPerson(x,i%2?'merchant':'bartender',frame,{c:['#b36549','#537282','#46705d','#815076'][i%4]},px,py,Math.cos(phase)>0?1:-1);
   }
 }
 function wdAtmosphere(x,t,dt,R,VW,VH){
@@ -186,7 +191,7 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
     if(!m.path.length&&m.arrive){ const a=m.arrive; m.arrive=null; setTimeout(a,80); } }
   { // camera: on you, or eased onto a story character (GR.focus) and smoothly back
     const fx=GR.focus?GR.focus[0]:m.x, fy=GR.focus?GR.focus[1]:m.y, tx=Math.max(0,Math.min(WD.W*T-VW,fx-VW/2)), ty=Math.max(0,Math.min(WD.H*T-VH,fy-VH/2-10));
-    if(!GR.camF||(!GR.focus&&!GR.camEase)) GR.camF=[tx,ty]; else { const k=1-Math.exp(-dt*5); GR.camF[0]+=(tx-GR.camF[0])*k; GR.camF[1]+=(ty-GR.camF[1])*k; }
+    if(!GR.camF||S.resortEco||Math.hypot(tx-GR.camF[0],ty-GR.camF[1])>Math.max(VW,VH)&&!GR.focus) GR.camF=[tx,ty]; else { const k=1-Math.exp(-dt*(GR.focus?5:10)); GR.camF[0]+=(tx-GR.camF[0])*k; GR.camF[1]+=(ty-GR.camF[1])*k; }
     if(GR.focus) GR.camEase=1; else if(GR.camEase&&Math.hypot(tx-GR.camF[0],ty-GR.camF[1])<1.5) GR.camEase=0;
     GR.cam[0]=Math.round(GR.camF[0]); GR.cam[1]=Math.round(GR.camF[1]); }
   const [cx,cy]=GR.cam; x.fillStyle='#000'; x.fillRect(0,0,VW,VH);
@@ -194,6 +199,21 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
   if(m.path&&m.path.length){const [px,py]=m.path[m.path.length-1], ax=px*T+8-cx,ay=py*T+8-cy; if(ax>=0&&ay>=0&&ax<VW&&ay<VH){x.strokeStyle='#ffe6a2';x.globalAlpha=.5+.25*Math.sin(t*7);x.strokeRect(ax-5,ay-5,10,10);x.globalAlpha=1;}}
   const t0x=Math.floor(cx/T), t0y=Math.floor(cy/T);
   for(let ty=t0y;ty<=t0y+VH/T+1;ty++) for(let tx=t0x;tx<=t0x+VW/T+1;tx++){ if(tx>=WD.W||ty>=WD.H) continue; const i=Wd.I(tx,ty), tt=Wd.map[i]; if(tt!==T_.WATER&&tt!==T_.DEEP&&tt!==T_.HOT) continue; if(!regOpen(Wd.reg[i])) continue;
+    if(!S.resortEco&&ty>0){
+      const upper=Wd.map[i-WD.W],a=tx*T-cx,b=ty*T-cy;
+      if(upper===T_.TREE||upper===T_.BLD){
+        for(let j=0;j<6;j++){
+          const wave=Math.round(Math.sin(t*2+tx+j)*1.5);
+          rect(x,a+2+wave+j*.5,b+j*2,12-j,2,upper===T_.TREE?'#10293975':'#e8ba7244');
+        }
+      }
+      if(Wd.v[i]%9===0){
+        const ring=(t*.8+Wd.v[i]*.033)%1;
+        x.globalAlpha=(1-ring)*.55;
+        for(let j of [-1,1])rect(x,a+7+j*ring*6,b+7,3,1,'#d4fcff');
+        rect(x,a+6,b+7-ring*3,4,1,'#d4fcff');x.globalAlpha=1;
+      }
+    }
     const ph=(t*1.6+Wd.v[i]*.05)%3; if(ph<1){ x.fillStyle='rgba(255,255,255,.7)'; x.fillRect(tx*T-cx+(Wd.v[i]%10)+Math.floor(ph*4),ty*T-cy+(Wd.v[i]%12)+2,3,1); }
     if(tt===T_.HOT&&Wd.v[i]%3===0){ const q=(t*.6+Wd.v[i]*.01)%1; x.fillStyle=`rgba(255,255,255,${.35*(1-q)})`; x.fillRect(tx*T-cx+6,ty*T-cy+4-q*18,Math.max(1,4-q*2),3); } }
   const home=Wd.L[0]; for(let k=0;k<4;k++){ const q=((t*.5+k/4)%1); x.fillStyle=`rgba(200,200,210,${.5*(1-q)})`; x.fillRect(Math.round((home.x*T+home.w*T-22)-cx+Math.sin(t+k)*3),Math.round(home.y*T-cy-q*30),3+Math.round(q*3),3); }
@@ -227,6 +247,7 @@ function wdDraw(t,dt){ const x=GR.ctx, m=GR.me, Wd=wdGen(), {T,CH}=WD, VW=GR.VW,
   if(R.dark){ const g=x.createRadialGradient(m.x-cx,m.y-cy-10,12,m.x-cx,m.y-cy-10,95); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,10,.72)'); x.fillStyle=g; x.fillRect(0,0,VW,VH); }
   wdWeather(x,t,dt,R);
   wdAtmosphere(x,t,dt,R,VW,VH);
+  Atelier.light(x,t,cx,cy,VW,VH,Wd);
   if(!S.resortEco){for(let i=0;i<5;i++){const xx=((i*93+t*3)% (VW+18))-9,yy=(i*41+Math.sin(t*.5+i)*5)%VH;rect(x,xx,yy,1,1,'rgba(255,240,175,.32)');}}
   if(typeof resortFootstep==='function'&&((m.path&&m.path.length)||m.moving))resortFootstep(Wd.map[Wd.I(mtx,mty)]);
   if(ri!==GR.ri){ GR.ri=ri; GR.atmosLabel=''; wdHud(true); }
